@@ -1,4 +1,7 @@
 node_modules/
+
+# Editorial checkout from luanmonteiro-content. Not a submodule.
+/content/
 .wrangler/
 .dev.vars
 .env

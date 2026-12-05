@@ -20,8 +20,8 @@
 
 ```
 Fonte editorial (CONTENT_DIR)           Repositório da aplicação (GitHub, público)
- content/ hoje                           packages/editorial/  packages/contract-api/
- luanmonteiro-content depois (P12)       site/  api/  docs/  .github/workflows/
+ luanmonteiro-content (privado)          packages/editorial/  packages/contract-api/
+                                         site/  api/  docs/  .github/workflows/
           │                                             │
           └── Content Layer + contentRevision ──────────┤
                                                         ▼ build
@@ -48,7 +48,7 @@ Fonte editorial (CONTENT_DIR)           Repositório da aplicação (GitHub, pú
 
 | Componente | Diretório | Responsabilidade | Depende de | Não depende de | Dono |
 |---|---|---|---|---|---|
-| Conteúdo (fonte editorial) | `content/` (via `CONTENT_DIR`; futuramente `luanmonteiro-content`) | Textos, dados, imagens, arquivos, `home.yaml`, `navigation.yaml`. Sem código | [Contrato de conteúdo](contracts/content.md), [catálogo](contracts/editorial-catalog.md) | Astro, Cloudflare, API, código da aplicação | Autor (Gemini redige textos sobre o próprio projeto, sob aprovação) |
+| Conteúdo (fonte editorial) | `luanmonteiro-content` (lido por `CONTENT_DIR`) | Textos, dados, imagens, arquivos, `home.yaml`, `navigation.yaml`. Sem código | [Contrato de conteúdo](contracts/content.md), [catálogo](contracts/editorial-catalog.md) | Astro, Cloudflare, API, código da aplicação | Autor (Gemini redige textos sobre o próprio projeto, sob aprovação) |
 | Pacote editorial | `packages/editorial/` | Schemas de conteúdo e componentes, renderização para HTML semântico, plugins de Markdown, tokens CSS, Custom Elements, textos de interface por idioma | unified, Zod | Astro, Cloudflare | Codex |
 | Contrato da API | `packages/contract-api/` | Tipos e schemas de requisições e respostas | Zod | Astro, Hono, Cloudflare | Grok |
 | Site | `site/` | Leitura da fonte editorial (Content Layer), índice editorial, layouts e templates genéricos, adaptadores Astro do catálogo, rotas automáticas, mapa de rotas públicas, páginas livres, busca, SEO/GEO | Pacotes acima, fonte editorial (só por `CONTENT_DIR`) | D1, provedor de e-mail, qualquer conteúdo específico | Codex |
@@ -126,7 +126,7 @@ A v1 publica somente em `pt-BR`. A arquitetura evita decisões que impediriam ou
 
 ```
 /
-├── content/                      fonte editorial, sem código (D28, D29)
+├── content/                      checkout da fonte editorial no pipeline; não versionado aqui (D28, D29)
 │   ├── publications/  projects/  ventures/  resources/  pages/
 │   ├── _templates/               exemplos para copiar (não é gerador)
 │   ├── home.yaml                 opcional
@@ -156,7 +156,7 @@ A v1 publica somente em `pt-BR`. A arquitetura evita decisões que impediriam ou
 [D28](adr/README.md) e [D29](adr/README.md); justificativa no [ADR 0028](adr/0028-editorial-system.md).
 
 **Leitura (site):**
-- `CONTENT_DIR` aponta para a fonte editorial. O padrão é `content/` na raiz do repositório da aplicação. É o único caminho pelo qual a aplicação conhece o conteúdo.
+- `CONTENT_DIR` aponta para a fonte editorial. No pipeline, o checkout ocupa `content/` na raiz da aplicação e não é versionado. É o único caminho pelo qual a aplicação conhece o conteúdo.
 - `site/src/content.config.ts` define uma coleção por chave técnica, com o loader `glob()` na base `{CONTENT_DIR}/{collection}`, e `home.yaml` e `navigation.yaml` com o loader `file()`. Os schemas vêm de `packages/editorial/`. O site só os envolve, por exemplo com `image()` para validar imagens relativas.
 - A renderização usa `render()` do Astro, com os plugins de Markdown do pacote editorial registrados na configuração de Markdown e na integração `@astrojs/mdx`. É uma única cadeia para `.md` e `.mdx`.
 - Um **índice editorial** único, montado no build com somente entradas publicadas, resolve URLs pelo mapa de rotas, datas, descrições, séries, relações e assuntos. Todas as saídas o consomem ([contrato de conteúdo §14](contracts/content.md#14-fonte-única-das-saídas)).
@@ -170,15 +170,15 @@ A v1 publica somente em `pt-BR`. A arquitetura evita decisões que impediriam ou
 - O checkout da fonte editorial no pipeline traz o histórico completo (`fetch-depth: 0`), porque as datas padrão vêm do Git.
 - Nenhuma saída depende do relógio do build.
 
-**Hoje (um repositório):** o conteúdo está em `content/`. Um push em `main` que altera `content/` dispara o fluxo do site, que valida, gera, publica e sincroniza. A revisão do conteúdo é o próprio commit.
-
-**Depois de P12 (dois repositórios):**
-- `luanmonteiro-content` tem a estrutura da fonte editorial na raiz e um único workflow mínimo. Esse workflow avisa o repositório da aplicação a cada push em `main` e a cada PR, com o commit ([P13](adr/README.md), delegada ao Grok).
-- O fluxo do site faz o checkout da aplicação (`main`) e do conteúdo no commit recebido, com `actions/checkout` (`repository`, `ref`). Depois define `CONTENT_DIR` e segue as mesmas etapas.
+**Dois repositórios ([P12](adr/README.md), [P13](adr/README.md)):**
+- `luanmonteiro-content` é privado e tem a estrutura da fonte editorial na raiz. Um único workflow avisa o repositório da aplicação a cada push em `main` e a cada pull request, com o commit. Outros branches não disparam o pipeline.
+- O fluxo do site faz o checkout da aplicação e do conteúdo com `actions/checkout` (`repository`, `ref`). O conteúdo entra com histórico completo. Depois define `CONTENT_DIR` e segue as mesmas etapas.
 - Um push na aplicação usa o `main` do conteúdo naquele momento e registra o commit.
-- `workflow_dispatch` com `appRef` e `contentRef` reproduz qualquer build registrado.
+- Um push em `main` do conteúdo pede publicação. Um pull request só valida e gera as saídas.
+- A publicação em produção só ocorre no ref `main` da aplicação, e somente se `appRevision` e `contentRevision` ainda forem as pontas de `main`. Esses builds compartilham o grupo `site-production` e não são cancelados; um build antigo não publica por cima de uma revisão mais nova.
+- `workflow_dispatch` com `appRef` e `contentRef` reproduz qualquer build registrado. Os modos `preview` e `reproduce` não publicam.
 - **Sem Git submodules** e **sem arquivo de referência fixada.** Nenhuma publicação exige atualizar referências entre repositórios.
-- Um PR no repositório de conteúdo gera prévia, como hoje um PR que altera `content/`.
+- O aviso usa um token com Actions: write só no repositório da aplicação. A leitura do conteúdo privado usa uma deploy key somente leitura, guardada como segredo. Nenhum segredo entra no Git.
 
 ---
 
@@ -186,7 +186,7 @@ A v1 publica somente em `pt-BR`. A arquitetura evita decisões que impediriam ou
 
 | Fluxo | Gatilhos | Etapas | Segredos |
 |---|---|---|---|
-| **Site** | Mudanças em `content/`, `packages/`, `site/`, `package.json`, `bun.lock`. Depois de P12, também o aviso do repositório de conteúdo ([§6.1](#61-fonte-editorial-e-repositório-de-conteúdo)) | Checkout da fonte editorial com histórico completo → instalação com lockfile congelado → validação de conteúdo e tipos → build Astro, com registro das revisões → índice Pagefind → verificação de links internos → prévia (PR) ou publicação (`main`) → sincronização dos conteúdos avaliáveis com a API (`main`) | Token de publicação Cloudflare, token interno da API. Depois de P12, token de escopo mínimo para o aviso entre repositórios |
+| **Site** | Mudanças em `packages/`, `site/`, `package.json`, `bun.lock`, e o aviso do repositório editorial ([§6.1](#61-fonte-editorial-e-repositório-de-conteúdo)) | Checkout da aplicação e da fonte editorial com histórico completo → instalação com lockfile congelado → validação de conteúdo e tipos → build Astro, com registro das revisões → índice Pagefind → verificação de links internos → prévia (PR) ou publicação (`main`, só se as revisões ainda forem as pontas) → sincronização dos conteúdos avaliáveis com a API (`main`) | Token de publicação Cloudflare, token interno da API, deploy key de leitura do conteúdo. O aviso usa um token com Actions: write só no repositório da aplicação |
 | **API** | Mudanças em `api/`, `packages/contract-api/`, `package.json`, `bun.lock` | Instalação → tipos → testes → migrações D1 → publicação | Token de publicação Cloudflare |
 | **Newsletter** | Manual, com identificador da edição e público (`test` ou `subscribers`) | Obtém a edição renderizada → chama o endpoint de envio repetidamente até `completed` | Token interno da API |
 
@@ -327,6 +327,7 @@ Antes do primeiro envio real da newsletter: **P01**, **P02** e **P03** resolvida
 
 | Data | Mudança |
 |---|---|
+| 2026-12-05 | Separação operacional (P12, P13): a fonte editorial passa ao repositório privado `luanmonteiro-content`. O pipeline faz o checkout por `CONTENT_DIR`, registra as duas revisões e publica só as pontas de `main` |
 | 2026-12-05 | Sistema editorial (D28–D31): fonte editorial independente via `CONTENT_DIR` e Content Layer, descoberta automática, templates genéricos, rotas automáticas, índice editorial único, séries, relações, assuntos, mídia, rascunhos, metadados mínimos, separação futura do repositório de conteúdo sem submodules, builds reproduzíveis. Stack, API, infraestrutura, D25, D26 e D27 preservados |
 | 2026-12-05 | Integração do backend: D25 registra o roteamento na mesma origem. D26, D27 e os contratos permanecem |
 | 2026-12-05 | Nomenclatura técnica em inglês, documentação em português, conteúdo e URLs públicas em pt-BR, preparação para internacionalização sem implementação (D26, D27). Documentos renomeados para inglês |

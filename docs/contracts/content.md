@@ -28,20 +28,20 @@ Primeiro parágrafo, que também vira a descrição da publicação.
 …
 ```
 
-Salvo como `content/publications/como-organizei-os-contratos.md`, o arquivo aparece em `/publicacoes/como-organizei-os-contratos`.
+Salvo como `publications/como-organizei-os-contratos.md` na raiz da fonte editorial, o arquivo aparece em `/publicacoes/como-organizei-os-contratos`.
 
 - O único metadado obrigatório é `title`. Todos os outros têm um padrão automático ou são opcionais.
 - Não há lista de registro, comando a executar, código a editar nem referência entre repositórios a atualizar.
 - Séries, capa, galeria, assuntos, relações e layout são opcionais.
-- Não há CLI, gerador de publicações, CMS, painel nem ferramenta de autoria. Os arquivos de `content/_templates/` são exemplos para copiar.
+- Não há CLI, gerador de publicações, CMS, painel nem ferramenta de autoria. Os arquivos de `_templates/` são exemplos para copiar.
 
 ---
 
 ## 1. Fonte editorial
 
 - O conteúdo é um **diretório com a estrutura deste contrato**. Não contém código, estilos, scripts, `package.json` nem dependências.
-- A aplicação lê esse diretório somente pela configuração `CONTENT_DIR`. O padrão é `content/`, na raiz deste repositório. Nada na aplicação aponta para o conteúdo por outro caminho.
-- Hoje a fonte editorial fica em `content/`. No futuro, irá para o repositório `luanmonteiro-content`, com a mesma estrutura na raiz ([D29](../adr/README.md), [P12](../adr/README.md)). Essa mudança não altera nenhum arquivo de conteúdo nem nenhuma URL.
+- A aplicação lê esse diretório somente pela configuração `CONTENT_DIR`. No pipeline, o checkout ocupa `content/` e `CONTENT_DIR` aponta para ele. Nada na aplicação aponta para um conteúdo específico por outro caminho.
+- A fonte editorial é o repositório privado `luanmonteiro-content`, com esta estrutura na raiz ([D29](../adr/README.md), [P12](../adr/README.md)). Não há submodule nem revisão fixada no repositório da aplicação. A separação não altera arquivos de conteúdo nem URLs.
 - **Revisão do conteúdo** é o commit da fonte editorial usado no build. Todo build a registra (§15).
 
 ---
@@ -77,7 +77,7 @@ Páginas livres em Astro estão na seção 13.
 - **Reservado para traduções futuras, não aceito na v1:** `index.{locale}.md` / `index.{locale}.mdx` no mesmo pacote.
 - Referências a arquivos são sempre relativas ao próprio pacote. Entre conteúdos, a referência é por identificador ou por link relativo (§12).
 - Nomes de arquivos anexados (imagens, PDFs, dados) são editoriais e podem estar em português.
-- Arquivos em `files/` e `data/` são publicados sob a URL do conteúdo, com os segmentos do mapa de rotas (ex.: `content/publications/otcc-001/files/relatorio.pdf` → `/publicacoes/otcc-001/arquivos/relatorio.pdf`), com a mesma permanência. Isso só vale para entradas publicadas (§8).
+- Arquivos em `files/` e `data/` são publicados sob a URL do conteúdo, com os segmentos do mapa de rotas (ex.: `publications/otcc-001/files/relatorio.pdf` → `/publicacoes/otcc-001/arquivos/relatorio.pdf`), com a mesma permanência. Isso só vale para entradas publicadas (§8).
 
 ---
 
@@ -133,7 +133,7 @@ Os campos `projects` (de publicações e recursos) e `venture` (de projetos) for
 Só `publications` forma séries. Uma **série** é uma publicação cujo pacote contém outras publicações. A hierarquia vem das pastas, sem metadado:
 
 ```
-content/publications/construcao-do-luanmonteiro-com/   série
+publications/construcao-do-luanmonteiro-com/   série
 ├── index.md                                            apresentação da série
 ├── images/
 ├── planejamento-da-arquitetura/                        parte

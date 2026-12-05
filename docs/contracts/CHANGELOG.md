@@ -4,6 +4,16 @@ Mudanças nos contratos de [`content.md`](content.md), [`editorial-catalog.md`](
 
 ---
 
+## 2026-12-05 — Separação do repositório editorial (P12, P13)
+
+**Decisões:** [P12, P13](../adr/README.md). **Arquitetura:** [§6.1](../architecture.md#61-fonte-editorial-e-repositório-de-conteúdo).
+
+O autor pediu a separação. A fonte passa a ser o repositório privado `luanmonteiro-content`, com a mesma estrutura na raiz. Os caminhos de exemplo do contrato deixam de ter o prefixo `content/`, porque esse prefixo era o diretório dentro do repositório da aplicação. Metadados, URLs, validações, coleções e o critério de publicar pelo GitHub não mudam.
+
+O pipeline da aplicação faz o checkout, define `CONTENT_DIR` e registra `appRevision` e `contentRevision`. O detalhe operacional está na arquitetura e em [`docs/operations/infrastructure.md`](../operations/infrastructure.md).
+
+---
+
 ## 2026-12-05 — Sistema editorial (D28–D31)
 
 **Decisões:** [D28, D29, D30, D31](../adr/README.md), com contexto e alternativas no [ADR 0028](../adr/0028-editorial-system.md). **Arquitetura:** [§6.1](../architecture.md#61-fonte-editorial-e-repositório-de-conteúdo). **Contratos:** [conteúdo](content.md) (revisão ampla), [catálogo](editorial-catalog.md) e [API](api.md) (esclarecimentos).

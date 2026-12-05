@@ -10,7 +10,7 @@ Regras para agentes que trabalham neste repositório. Antes de qualquer mudança
 | **Codex** | Desenvolvimento e implementação visual | `site/`, `packages/editorial/` |
 | **Grok** | Implementação operacional, automação e testes | `api/`, `packages/contract-api/`, `.github/workflows/`, configurações do Wrangler, `package.json` e `bun.lock` da raiz, infraestrutura de testes |
 | **Gemini** | Documentação online e do repositório | `README.md`, `docs/guides/`, `docs/operations/` (com insumos técnicos do Grok), revisão textual das fichas do catálogo, publicações sobre o próprio projeto (com aprovação do autor) |
-| **Autor** | Aprovação e conteúdo | `content/` (fonte editorial; futuramente o repositório `luanmonteiro-content`), decisões pendentes |
+| **Autor** | Aprovação e conteúdo | repositório `luanmonteiro-content` (fonte editorial), decisões pendentes |
 
 - Mudanças fora da própria área se limitam a correções triviais e são explicadas na descrição do PR.
 - Uma necessidade em outra área vira pedido ao dono da área, não alteração direta.

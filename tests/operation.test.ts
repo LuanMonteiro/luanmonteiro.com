@@ -7,6 +7,8 @@ import { portOf, upstreamOf, upstreamPath } from "../scripts/dev/proxy";
 import { D1_PLACEHOLDER_ID, D1_PREVIEW_ID, decidePublication, readJsonc } from "../scripts/lib/publication";
 import { confirmAudience, readEdition, repeatUntilComplete } from "../scripts/newsletter/send";
 import { brokenLinks, pathCandidates } from "../scripts/site/links";
+import { decideTipPublication } from "../scripts/site/publication-guard";
+import { assertRevision, recordedRevisionsMatch } from "../scripts/site/revisions";
 import { sendManifest } from "../scripts/site/sync-content";
 import { hasAstroConfig } from "../scripts/site/verify";
 import { violationsInText, violationsInTree } from "../scripts/check-boundaries";
@@ -179,6 +181,71 @@ describe("newsletter and sync", () => {
       version: "abc1234",
       contents: [{ id: "publications/otcc-001", rateable: true }],
     });
+  });
+});
+
+describe("editorial revisions", () => {
+  const app = "a".repeat(40);
+  const content = "b".repeat(40);
+  const newer = "c".repeat(40);
+
+  it("accepts recorded commits and rejects a missing revision", () => {
+    expect(assertRevision("APP_REVISION", app)).toBe(app);
+    expect(assertRevision("APP_REVISION", app.toUpperCase())).toBe(app);
+    expect(() => assertRevision("CONTENT_REVISION", "")).toThrow("CONTENT_REVISION");
+    expect(() => assertRevision("CONTENT_REVISION", "main")).toThrow("missing or invalid");
+    expect(recordedRevisionsMatch({ appRevision: app, contentRevision: content }, { version: content }, app, content)).toBeNull();
+    expect(recordedRevisionsMatch({ appRevision: newer, contentRevision: content }, { version: content }, app, content)).toContain("appRevision");
+    expect(recordedRevisionsMatch({ appRevision: app, contentRevision: content }, { version: newer }, app, content)).toContain("version");
+  });
+
+  it("publishes only when the build is still both main tips", () => {
+    expect(
+      decideTipPublication({
+        requested: true,
+        applicationRevision: app,
+        applicationMain: app,
+        contentRevision: content,
+        contentMain: content,
+      }).publish,
+    ).toBe(true);
+    expect(
+      decideTipPublication({
+        requested: false,
+        applicationRevision: app,
+        applicationMain: app,
+        contentRevision: content,
+        contentMain: content,
+      }).publish,
+    ).toBe(false);
+    const stale = decideTipPublication({
+      requested: true,
+      applicationRevision: app,
+      applicationMain: app,
+      contentRevision: content,
+      contentMain: newer,
+    });
+    expect(stale.publish).toBe(false);
+    expect(stale.failure).toBe("skip");
+    expect(stale.reason).toContain(newer);
+    expect(
+      decideTipPublication({
+        requested: true,
+        applicationRevision: app,
+        applicationMain: null,
+        contentRevision: content,
+        contentMain: content,
+      }).reason,
+    ).toContain("no main");
+    expect(
+      decideTipPublication({
+        requested: true,
+        applicationRevision: "not-a-commit",
+        applicationMain: app,
+        contentRevision: content,
+        contentMain: content,
+      }).failure,
+    ).toBe("blocked");
   });
 });
 

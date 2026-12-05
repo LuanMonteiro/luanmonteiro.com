@@ -49,11 +49,34 @@ Os scripts de publicação e de dry-run passam `--no-autoconfig`. O autoconfig d
 
 Dry-run não envia o Worker. O diretório de saída fica em `/tmp`.
 
-O site, enquanto não houver `astro.config`, avisa que o Marco 1 é do Codex e pula build, Pagefind, links, publicação e sincronização. Para o dry-run sem `dist/`, o script cria apenas `site/dist/404.html`, ignorado pelo Git.
+O build do site existe. `site:check` valida o conteúdo, gera o Astro, exige `site/dist/rateable-content.json` e roda o Pagefind sobre `site/dist`. O formato do manifesto é o corpo de `PUT /api/internal/content`. O pipeline não inventa essa lista. Sem o manifesto, ou sem o binário do Pagefind, a verificação falha com mensagem clara. A sincronização só roda depois da publicação autorizada.
 
-Quando o build real existir, `site/dist/rateable-content.json` é obrigatório. O formato é o corpo de `PUT /api/internal/content`. O pipeline não inventa essa lista: ela sai do build do site. Sem o manifesto, a sincronização falha.
+## Fonte editorial separada (P12, P13)
 
-Pagefind (D15) não está instalado. O pipeline só tenta usá-lo depois de um build real e falha com mensagem clara se o binário não existir. Não foi baixado aqui por falta de espaço em disco.
+A fonte versionada é o repositório privado `luanmonteiro-content`. A aplicação não contém o conteúdo nem uma revisão fixada. Não há submodule.
+
+- O fluxo `Site` faz checkout da aplicação e, com a deploy key somente leitura `CONTENT_CHECKOUT_KEY`, checkout do conteúdo em `content/` com histórico completo. `CONTENT_DIR=content`.
+- `APP_REVISION` e `CONTENT_REVISION` vêm desses checkouts. O build grava as duas em `build-info.json`. A `version` do manifesto é a revisão editorial. Em CI, revisão ausente ou divergente falha a verificação.
+- Push e pull request da aplicação usam o `main` editorial daquele momento.
+- O workflow `Editorial` do repositório de conteúdo dispara `workflow_dispatch` do fluxo `Site`. Push em `main` usa `mode=publish`. Pull request usa `mode=preview`. Outros branches não disparam.
+- Publicar exige o ref `main` da aplicação e as duas revisões ainda iguais às pontas de `main`. O grupo `site-production` não cancela o build em andamento. Se a ponta mudou, a publicação é ignorada e o build mais novo publica.
+- `workflow_dispatch` com `appRef` e `contentRef` reproduz um build. `preview` e `reproduce` não publicam.
+- Enquanto o pipeline da aplicação está em `integration/v1` e não existe `main` remoto, a variável `APP_WORKFLOW_REF=integration/v1` no repositório editorial aponta o disparo para essa integração. Apagá-la faz o disparo voltar para `main`. Isso não pede ação do autor a cada texto.
+- Desenvolvimento local, para quem mexe no código: clonar `luanmonteiro-content` com histórico completo em `content/`. O diretório está no `.gitignore`. O autor não faz isso.
+
+Permissões, no menor escopo que o GitHub aceita:
+
+| Credencial | Onde fica | Alcance | Não fica |
+|---|---|---|---|
+| `CONTENT_CHECKOUT_KEY` | Segredo do repositório da aplicação | Deploy key somente leitura de `luanmonteiro-content` | No Git |
+| `SITE_DISPATCH_TOKEN` | Segredo do repositório editorial | Fine-grained PAT: só `luanmonteiro.com`, Actions: read and write | No Git |
+| `GITHUB_TOKEN` do fluxo | Efêmero | `contents: read` no próprio repositório | Não dispara o outro repositório |
+
+O branch padrão da aplicação é `dev/frontend`, que não tem workflows. O GitHub só registra `workflow_dispatch` de um workflow presente no branch padrão. Push em `integration/v1` executa o arquivo desse commit. O disparo vindo do repositório editorial depende de o workflow estar registrado.
+
+Os logs do repositório público podem mostrar rotas geradas por uma prévia. O repositório editorial é privado; um rascunho com `draft: true` não entra nas saídas, mas o log do Astro no repositório público pode citar um caminho validado. Não há artefato com o HTML da prévia.
+
+A permissão padrão de `GITHUB_TOKEN` no repositório da aplicação continua `read`. O token local desta sessão tem o escopo `workflow`, necessário para enviar alterações em `.github/workflows/`.
 
 Edições da newsletter, fora do contrato de conteúdo e bloqueadas por P01 para geração: `editions/{edition}/subject.txt`, `html.html` e `text.txt`. O fluxo manual recusa `audience=subscribers` sem a confirmação exata `send`, porque o adaptador `log` concluiria a edição sem entregar e-mail.
 
@@ -71,7 +94,7 @@ Logs da plataforma ligados, com `invocation_logs` desligados, traces desligados,
 | P04 e P07 | Resolver antes de apontar o domínio |
 | D1 remoto | Não criado. Os `database_id` de produção e prévia são marcadores |
 | Zona e publicação | Sem autorização e sem a zona na conta, nenhum deploy |
-| Astro e Pagefind | Marco 1 visual é do Codex. Busca ainda sem binário |
+| Astro e Pagefind | O build e o Pagefind rodam em `site:check`. A publicação continua bloqueada sem token, conta e autorização |
 | Privacidade | A página `/privacidade` é do Marco 2 e é obrigatória antes de ativar a newsletter |
 
 Não criar o banco remoto, não publicar e não trocar o adaptador de e-mail sem decisão do autor.

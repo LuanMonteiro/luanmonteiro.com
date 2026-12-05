@@ -79,4 +79,4 @@ Publicar exige, hoje, um desenvolvedor. O conteúdo deixou de ser o ativo indepe
 - `date` vem do primeiro commit do arquivo. Rascunhos mantidos por muito tempo devem receber `date` explícito ao serem publicados. O guia de publicação (Gemini) explica isso.
 - O pipeline precisa do histórico completo da fonte editorial.
 - As URLs de assunto são listagens derivadas, fora da garantia de imutabilidade.
-- A separação do repositório (P12) passa a ser só operacional: mover `content/` e ajustar o pipeline. Nenhum arquivo de conteúdo, URL ou código de renderização muda.
+- A separação do repositório (P12) passa a ser só operacional: mover `content/` e ajustar o pipeline. Nenhum arquivo de conteúdo, URL ou código de renderização muda. Executada em 2026-12-05 no repositório privado `luanmonteiro-content` (P12, P13).
