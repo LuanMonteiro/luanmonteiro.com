@@ -1,5 +1,6 @@
 ---
 title: Investigação técnica OTCC 001
+draft: true
 type: investigation
 related:
   - projects/operon-task-community-edition

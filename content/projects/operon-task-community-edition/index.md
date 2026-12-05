@@ -1,5 +1,6 @@
 ---
 title: Operon Task CE
+draft: true
 description: Página de apresentação preparada para receber a descrição e os materiais do projeto.
 cover:
   image: ./images/capa.svg

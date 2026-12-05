@@ -55,6 +55,7 @@ describe('sistema editorial da Content Layer', () => {
   test('Markdown mínimo, mídia, série, relação, assuntos, rascunhos e saídas', () => {
     const result = build();
     expect(result.status).toBe(0);
+    expect(readFileSync(path.join(dist, 'index.html'), 'utf8')).toContain('<link rel="canonical" href="https://luanmonteiro.com/"');
     expect(existsSync(path.join(dist, 'publicacoes', 'so-um-arquivo.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-etapa.html'))).toBe(true);

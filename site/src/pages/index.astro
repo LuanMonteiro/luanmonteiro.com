@@ -19,7 +19,7 @@ const highlights = configuredHighlights.length
 const recentEntries = [...index.entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
 const collections = contentCollectionKeys.filter((key) => index.entries.some((entry) => entry.collection === key)).map((key) => ({ label: messages.collections[key], href: collectionUrl(key) }));
 ---
-<SiteLayout title={messages.home.title} description={messages.home.featuredSummary}>
+<SiteLayout title={messages.home.title} description={messages.home.featuredSummary} canonical="/">
   <div class="page-width home-main">
     <header class="home-topline">
       <div><p class="eyebrow">luanmonteiro.com</p><h1 class="serif">{messages.home.featured}</h1></div>

@@ -1,5 +1,5 @@
 intro: Publicações e projetos reunidos em um só lugar, com acesso direto por formato.
 highlights:
-  - ref: publications/otcc-001
-  - ref: projects/operon-task-community-edition
   - ref: projects/luanmonteiro-com
+  - ref: publications/construcao-do-luanmonteiro-com
+  - ref: publications/arquitetura-v1
