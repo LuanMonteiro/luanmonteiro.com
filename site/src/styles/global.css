@@ -33,7 +33,7 @@ a { color: inherit; }
 .nav-menu a:hover,.nav-menu a[aria-current="page"] { color: var(--navy); background: #f1f4f7; }
 main { flex: 1; }
 .site-footer { margin-top: 5rem; border-top: 1px solid var(--rule); background: #f7f8fa; }
-.footer-inner { min-height: 7.5rem; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2rem; color: var(--muted); font-size: .74rem; }
+.footer-inner { min-height: 7.5rem; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; color: var(--muted); font-size: .74rem; }
 .footer-brand { color: var(--ink); font-weight: 650; }
 .footer-links { display: flex; gap: 1.25rem; }
 .site-footer a { text-decoration: none; }
