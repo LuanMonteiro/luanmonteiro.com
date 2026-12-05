@@ -55,8 +55,8 @@ jobs:
         run: |
           {
             echo "### Site source revisions"
-            echo "- App: `${APP_REVISION}`"
-            echo "- Content: `${CONTENT_REVISION}`"
+            echo "- App revision: ${APP_REVISION}"
+            echo "- Content revision: ${CONTENT_REVISION}"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
