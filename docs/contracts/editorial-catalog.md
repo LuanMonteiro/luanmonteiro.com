@@ -1,6 +1,6 @@
 # Contrato do catálogo editorial
 
-- **Status:** Aceito em 2026-12-03. Revisado em 2026-12-05: nomes de componentes e propriedades em inglês, textos de interface em dicionários por idioma ([CHANGELOG](CHANGELOG.md)).
+- **Status:** Aceito em 2026-12-03. Revisado em 2026-12-05: nomes de componentes e propriedades em inglês, textos de interface em dicionários por idioma. Revisado de novo em 2026-12-05 para o sistema editorial ([D28, D30](../adr/README.md)): cadeia única de renderização, formato do item de galeria e referências pelo índice editorial ([CHANGELOG](CHANGELOG.md)).
 - **Partes:** autores (humanos e agentes) ↔ pacote editorial (Codex) ↔ site (Codex).
 - **Implementação:** `packages/editorial/`.
 - **Decisões visuais:** do Codex, com aprovação do autor no Marco 1.
@@ -35,6 +35,8 @@ O **registro** do catálogo é um mapa simples `name → definition`. Os plugins
 - Usa o que já existe: unified (remark/rehype), hastscript e Zod.
 - Abstrações compartilhadas entre componentes só quando três componentes precisarem delas.
 
+**Cadeia única de renderização:** os mesmos plugins de Markdown do pacote editorial ficam registrados na configuração de Markdown do Astro e na integração MDX. Assim, `render()` da Content Layer produz o mesmo resultado para `.md` e `.mdx` ([arquitetura §6.1](../architecture.md#61-fonte-editorial-e-repositório-de-conteúdo)).
+
 **Adicionar um componente** = criar a pasta, registrar no mapa e incluir a demonstração. Os adaptadores Astro são genéricos e não exigem mudança por componente, exceto nos componentes de composição em MDX (seção 6).
 
 ---
@@ -44,8 +46,8 @@ O **registro** do catálogo é um mapa simples `name → definition`. Os plugins
 | Superfície | Uso | Regras |
 |---|---|---|
 | **Markdown** | Padrão | CommonMark + GFM + blocos do catálogo |
-| **MDX** | Composições com conteúdo aninhado, ou interatividade ligada à posição no texto | Sem `import`, `export` ou expressões. Componentes do catálogo são injetados pelo layout. Primeira linha: comentário justificando o uso de MDX |
-| **Página Astro** | Páginas livres | Liberdade total ([contrato de conteúdo, seção 7](content.md#7-páginas-livres-em-astro)). Pode usar o catálogo pelos adaptadores Astro |
+| **MDX** | Composições com conteúdo aninhado, ou interatividade ligada à posição no texto | Sem `import`, `export` ou expressões. Componentes do catálogo são injetados pelo layout. Primeira linha: comentário justificando o uso de MDX. Processado pela integração oficial `@astrojs/mdx` ([D28](../adr/README.md)) |
+| **Página Astro** | Páginas livres | Liberdade total ([contrato de conteúdo, seção 13](content.md#13-páginas-livres-em-astro)). Pode usar o catálogo pelos adaptadores Astro |
 
 ---
 
@@ -130,7 +132,8 @@ Composições além destas (assimetrias, sobreposições, narrativas visuais) s�
 | `downloads` | arquivos do pacote em `files/` | Dados | 2 |
 | `diagram` | fonte do diagrama, `description` obrigatória, `width` | Dados | 2, ou 1 se usado |
 | `columns`, `grid`, `section` | seção 6.2 | Composição | 2 (`grid` pode ser antecipado para a Home) |
-| `gallery`, `chart` | — | Dados | Especificados; implementação quando um conteúdo pedir |
+| `gallery` | itens: `image`, `alt`, `caption?`, `credit?`, mais `width`. O mesmo formato de item dos metadados `cover` e `gallery` ([contrato de conteúdo §9](content.md#9-imagens-capa-galeria-e-compartilhamento)) | Dados | Quando um conteúdo pedir |
+| `chart` | — | Dados | Especificado; implementação quando um conteúdo pedir |
 
 Propriedades com `?` são opcionais. Os detalhes de cada uma ficam na ficha do componente.
 
@@ -158,7 +161,7 @@ O núcleo não conhece o Astro. Ele recebe pelo `context`:
 |---|---|---|
 | `resolveImage` | caminho relativo → `src`, `srcset`, `width`, `height` | Otimização de imagens do Astro |
 | `readData` | caminho relativo → linhas (CSV) ou objeto (JSON/YAML) | Leitura no build |
-| `resolveReference` | identificador → URL pública e título | Coleções do Astro + mapa de rotas |
+| `resolveReference` | identificador → URL pública e título | Índice editorial (só entradas publicadas) + mapa de rotas. Identificador inexistente ou rascunho falha o build |
 | `locale` e `t` (dicionário) | chave → texto de interface | Dicionário `pt-BR` |
 
 ---

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Regras para agentes que trabalham neste repositório. Antes de qualquer mudança, leia [`docs/architecture.md`](docs/architecture.md), o contrato correspondente em [`docs/contracts/`](docs/contracts/) e o [CHANGELOG dos contratos](docs/contracts/CHANGELOG.md).
+Regras para agentes que trabalham neste repositório. Antes de qualquer mudança, leia [`docs/architecture.md`](docs/architecture.md), o contrato correspondente em [`docs/contracts/`](docs/contracts/) e o [CHANGELOG dos contratos](docs/contracts/CHANGELOG.md). Para o sistema editorial, leia também o [ADR 0028](docs/adr/0028-editorial-system.md).
 
 ## Responsabilidades
 
@@ -10,10 +10,11 @@ Regras para agentes que trabalham neste repositório. Antes de qualquer mudança
 | **Codex** | Desenvolvimento e implementação visual | `site/`, `packages/editorial/` |
 | **Grok** | Implementação operacional, automação e testes | `api/`, `packages/contract-api/`, `.github/workflows/`, configurações do Wrangler, `package.json` e `bun.lock` da raiz, infraestrutura de testes |
 | **Gemini** | Documentação online e do repositório | `README.md`, `docs/guides/`, `docs/operations/` (com insumos técnicos do Grok), revisão textual das fichas do catálogo, publicações sobre o próprio projeto (com aprovação do autor) |
-| **Autor** | Aprovação e conteúdo | `content/`, decisões pendentes |
+| **Autor** | Aprovação e conteúdo | `content/` (fonte editorial; futuramente o repositório `luanmonteiro-content`), decisões pendentes |
 
 - Mudanças fora da própria área se limitam a correções triviais e são explicadas na descrição do PR.
 - Uma necessidade em outra área vira pedido ao dono da área, não alteração direta.
+- Exceção registrada: a migração única dos dados do Marco 1 de `site/src/data/` e dos templates para `content/` é feita pelo Codex, autorizada por D28.
 
 ## Contratos
 
@@ -37,6 +38,9 @@ A implementação acompanha o contrato, nunca o contrário.
 8. Nenhuma tecnologia ou dependência estrutural nova sem entrada no registro de decisões.
 9. O build deve falhar com mensagem clara diante de conteúdo inválido. Nunca relaxar uma validação para fazer o build passar.
 10. Nenhum texto de interface fixado em componentes ou na API. Os textos vêm dos dicionários por idioma (`pt-BR`).
+11. **Publicar é escrever.** Markdown e arquivos ao lado, enviados pelo GitHub, inclusive pelo editor web, sem terminal. Nenhuma mudança pode exigir do autor comando, registro manual, edição de código, configuração extensa ou atualização de referências entre repositórios. Único metadado obrigatório: `title`. Sem CLI, gerador, CMS, painel ou ferramenta de autoria (D31).
+12. **O código não conhece conteúdo específico.** Nenhum identificador, slug ou caminho de conteúdo em `site/` ou `packages/` fora de testes e fixtures. Templates escolhidos por coleção e layout; rotas, listagens, relações e séries vêm da fonte editorial (D28).
+13. **Uma fonte, todas as saídas.** A aplicação lê o conteúdo somente por `CONTENT_DIR`, pela Content Layer do Astro, sem Git submodules. Páginas, listagens, RSS, sitemap, JSON-LD, `llms.txt`, Pagefind e manifesto de avaliações derivam do mesmo índice editorial. Rascunhos não entram em nenhuma saída (D28–D30).
 
 ## Idiomas e nomenclatura
 
@@ -54,3 +58,4 @@ Detalhes em [`docs/architecture.md` §5](docs/architecture.md#5-idiomas-nomencla
 - Toda mudança entra por PR, com prévia publicada para mudanças em `site/` ou `content/`.
 - O PR indica qual contrato ou decisão implementa.
 - Marco atual: **Marco 1 (validação visual)**. Não implementar itens do Marco 2 antes da aprovação, exceto nas frentes independentes listadas em [`docs/architecture.md` §12](docs/architecture.md#12-execução-por-marcos).
+- A correção do sistema editorial (D28–D31) integra o Marco 1. As ações por agente estão no [CHANGELOG dos contratos](docs/contracts/CHANGELOG.md).

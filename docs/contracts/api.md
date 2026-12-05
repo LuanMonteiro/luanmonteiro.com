@@ -1,6 +1,6 @@
 # Contrato da API
 
-- **Status:** Aceito em 2026-12-03. Revisado em 2026-12-05: endpoints, campos, códigos, tabelas e interfaces em inglês; páginas públicas da newsletter em português ([CHANGELOG](CHANGELOG.md)).
+- **Status:** Aceito em 2026-12-03. Revisado em 2026-12-05: endpoints, campos, códigos, tabelas e interfaces em inglês; páginas públicas da newsletter em português. Esclarecido em 2026-12-05 para o sistema editorial (D28–D30): origem de `version` e de `contents` na sincronização, sem mudança de formato ([CHANGELOG](CHANGELOG.md)).
 - **Partes:** site (widget de estrelas, páginas da newsletter — Codex) ↔ API (Grok) ↔ pipelines (Grok).
 - **Implementação dos tipos e schemas:** `packages/contract-api/`.
 
@@ -33,7 +33,7 @@
 
 - **Endpoints públicos de escrita** exigem `Origin` da própria origem ou `Sec-Fetch-Site: same-origin`, e corpo de até 2 KB.
 - **Endpoints internos** (`/api/internal/*`) exigem `Authorization: Bearer <token>`. O token é um segredo por ambiente, armazenado no Cloudflare e no GitHub Secrets.
-- `{collection}` usa as **chaves técnicas** do [contrato de conteúdo](content.md#1-coleções-e-mapa-de-rotas) (`publications`, `resources`...), nunca os segmentos públicos.
+- `{collection}` usa as **chaves técnicas** do [contrato de conteúdo](content.md#2-coleções-e-mapa-de-rotas) (`publications`, `resources`...), nunca os segmentos públicos.
 
 ---
 
@@ -147,6 +147,8 @@ Assunto e corpo dos e-mails de confirmação vêm de modelos por idioma (`pt-BR`
 }
 ```
 
+- `version` é a revisão do conteúdo (`contentRevision`, commit da fonte editorial), registrada pelo build ([contrato de conteúdo §15](content.md#15-revisão-e-reprodutibilidade)). O formato não muda.
+- `contents` lista publicações, inclusive partes e etapas de séries, e recursos, **somente publicados**. Sai do índice editorial único. Um rascunho nunca entra, e um conteúdo que volta a ser rascunho fica inativo, como qualquer ausente.
 - Substitui o conjunto inteiro (idempotente).
 - Conteúdos ausentes da lista ficam inativos: os votos são preservados, mas novos votos e consultas retornam 404.
 - É o mecanismo de **validação da existência** do conteúdo avaliado. A API não consulta o site em tempo de execução.

@@ -1,113 +1,255 @@
 # Contrato de conteúdo
 
-- **Status:** Aceito em 2026-12-03. Revisado em 2026-12-05: nomes técnicos em inglês e preparação para internacionalização ([CHANGELOG](CHANGELOG.md)).
+- **Status:** Aceito em 2026-12-03. Revisado em 2026-12-05 para nomes técnicos em inglês e preparação para internacionalização. Revisado de novo em 2026-12-05 para o sistema editorial ([D28–D31](../adr/README.md), [ADR 0028](../adr/0028-editorial-system.md)): fonte independente, descoberta automática, metadados mínimos, séries, relações, assuntos, mídia e rascunhos ([CHANGELOG](CHANGELOG.md)).
 - **Partes:** autores (humanos e agentes) ↔ pacote editorial e site.
-- **Implementação dos schemas:** `packages/editorial/` (Codex).
+- **Implementação dos schemas:** `packages/editorial/` (Codex). Leitura e índice editorial: `site/` (Codex).
 - **Mudanças:** por proposta no registro de decisões, com aprovação do autor. Toda mudança entra no [CHANGELOG](CHANGELOG.md).
 
 Nomes técnicos (diretórios, chaves, valores enumerados) estão em inglês. Conteúdo editorial e URLs públicas estão em português ([arquitetura §5](../architecture.md#5-idiomas-nomenclatura-e-preparação-para-internacionalização)).
 
 ---
 
-## 1. Coleções e mapa de rotas
+## 0. Publicar (critério de aceitação)
+
+Para publicar, basta **escrever um arquivo Markdown**, adicionar imagens ou arquivos ao lado dele quando necessário e **enviar pelo GitHub**. A aplicação faz todo o resto: descoberta, rotas, renderização, listagens, relações, séries, SEO/GEO, RSS, sitemap, busca, sincronização com a API, build e publicação ([D31](../adr/README.md)).
+
+**Critério de aceitação:** publicar um conteúdo novo pelo editor web do GitHub, sem terminal.
+
+Exemplo completo de uma publicação:
+
+```markdown
+---
+title: Como organizei os contratos entre agentes
+---
+
+Primeiro parágrafo, que também vira a descrição da publicação.
+
+## Contexto
+…
+```
+
+Salvo como `content/publications/como-organizei-os-contratos.md`, o arquivo aparece em `/publicacoes/como-organizei-os-contratos`.
+
+- O único metadado obrigatório é `title`. Todos os outros têm um padrão automático ou são opcionais.
+- Não há lista de registro, comando a executar, código a editar nem referência entre repositórios a atualizar.
+- Séries, capa, galeria, assuntos, relações e layout são opcionais.
+- Não há CLI, gerador de publicações, CMS, painel nem ferramenta de autoria. Os arquivos de `content/_templates/` são exemplos para copiar.
+
+---
+
+## 1. Fonte editorial
+
+- O conteúdo é um **diretório com a estrutura deste contrato**. Não contém código, estilos, scripts, `package.json` nem dependências.
+- A aplicação lê esse diretório somente pela configuração `CONTENT_DIR`. O padrão é `content/`, na raiz deste repositório. Nada na aplicação aponta para o conteúdo por outro caminho.
+- Hoje a fonte editorial fica em `content/`. No futuro, irá para o repositório `luanmonteiro-content`, com a mesma estrutura na raiz ([D29](../adr/README.md), [P12](../adr/README.md)). Essa mudança não altera nenhum arquivo de conteúdo nem nenhuma URL.
+- **Revisão do conteúdo** é o commit da fonte editorial usado no build. Todo build a registra (§15).
+
+---
+
+## 2. Coleções e mapa de rotas
 
 | Chave técnica | Diretório | Segmento público (`pt-BR`) | Definição | Layout padrão |
 |---|---|---|---|---|
-| `publications` | `content/publications/` | `/publicacoes/` | Artigos, investigações, documentação e outros textos | `technical` ou `editorial`, conforme `type` |
-| `projects` | `content/projects/` | `/projetos/` | Iniciativas técnicas, pessoais ou experimentais, com ou sem finalidade comercial | `project` |
-| `ventures` | `content/ventures/` | `/empreendimentos/` | Empresas e iniciativas empresariais | `project` |
-| `resources` | `content/resources/` | `/recursos/` | Ferramentas, arquivos, materiais, referências e conteúdos disponibilizados | `editorial` |
-| `pages` | `content/pages/` | raiz (`/{slug}`) | Páginas simples sem coleção | `freeform` |
+| `publications` | `publications/` | `/publicacoes/` | Artigos, investigações, documentação, séries e outros textos | `technical` para `type` `investigation` ou `documentation`; senão `editorial` |
+| `projects` | `projects/` | `/projetos/` | Iniciativas técnicas, pessoais ou experimentais, com ou sem finalidade comercial | `project` |
+| `ventures` | `ventures/` | `/empreendimentos/` | Empresas e iniciativas empresariais | `project` |
+| `resources` | `resources/` | `/recursos/` | Ferramentas, arquivos, materiais, referências e conteúdos disponibilizados | `editorial` |
+| `pages` | `pages/` | raiz (`/{slug}`) | Páginas simples sem coleção | `freeform` |
+
+Os diretórios são relativos à fonte editorial. Arquivos de dados na raiz da fonte: `home.yaml` e `navigation.yaml` (§10).
 
 - O **mapa de rotas** (chave técnica → segmento público, por idioma) fica em um único lugar do site e é a única ponte entre nomes técnicos e URLs.
 - Os segmentos públicos dos arquivos de pacote também estão no mapa: `files` → `arquivos`, `data` → `dados`.
+- Enquanto os layouts `editorial` e `freeform` não existirem (Marco 2), o site usa `technical` no lugar deles.
 
-Páginas livres em Astro estão na seção 7.
+Páginas livres em Astro estão na seção 13.
 
 ---
 
-## 2. Identificação e pacotes
+## 3. Descoberta, identificação e pacotes
 
-- **Slug:** nome da pasta (pacote) ou do arquivo (entrada simples). É editorial e público: em português, formato `[a-z0-9]+(-[a-z0-9]+)*`, sem acentos. **Imutável depois de publicado.**
-- **Identificador:** `{collection}/{slug}`, com a chave técnica da coleção (ex.: `publications/otcc-001`). Identifica o pacote, independentemente de idioma. Usado em referências, avaliações e destaques.
-- **Pacote:** pasta com `index.md` ou `index.mdx` e as subpastas opcionais `images/`, `data/` e `files/`.
+- **Descoberta automática.** Cada `index.md` ou `index.mdx` dentro de uma pasta e cada arquivo `*.md` ou `*.mdx` sob o diretório de uma coleção é uma entrada. Não existe lista de registro.
+- **Ignorados:** nomes iniciados por `_` ou `.` (ex.: `_templates/`), arquivos `README.md` e o conteúdo das pastas de pacote `images/`, `data/` e `files/`.
+- **Slug:** nome da pasta (pacote) ou do arquivo sem extensão (entrada simples). É editorial e público: em português, no formato `[a-z0-9]+(-[a-z0-9]+)*`, sem acentos. É **único na coleção**, mesmo para entradas dentro de séries (§5). **Não muda depois de publicado.** Não existe campo `slug` nos metadados.
+- **Identificador:** `{collection}/{slug}`, com a chave técnica da coleção (ex.: `publications/otcc-001`). Identifica o pacote, sem depender de idioma nem da pasta em que ele está. É usado em referências, avaliações, destaques e navegação.
+- **Pacote:** pasta com `index.md` ou `index.mdx`. Pode ter as subpastas opcionais `images/`, `data/` e `files/` e, só em `publications`, outras publicações (§5).
 - **Entrada simples:** `{slug}.md` ou `{slug}.mdx`, sem arquivos auxiliares.
-- Pastas e arquivos iniciados por `_` (ex.: `content/_templates/`) não são conteúdo e não são publicados.
 - **Reservado para traduções futuras, não aceito na v1:** `index.{locale}.md` / `index.{locale}.mdx` no mesmo pacote.
-- Referências a arquivos são sempre relativas ao próprio pacote. Entre conteúdos, a referência é por identificador.
+- Referências a arquivos são sempre relativas ao próprio pacote. Entre conteúdos, a referência é por identificador ou por link relativo (§12).
 - Nomes de arquivos anexados (imagens, PDFs, dados) são editoriais e podem estar em português.
-- Arquivos em `files/` e `data/` são publicados sob a URL do conteúdo, com os segmentos do mapa de rotas (ex.: `content/publications/otcc-001/files/relatorio.pdf` → `/publicacoes/otcc-001/arquivos/relatorio.pdf`), com a mesma permanência.
+- Arquivos em `files/` e `data/` são publicados sob a URL do conteúdo, com os segmentos do mapa de rotas (ex.: `content/publications/otcc-001/files/relatorio.pdf` → `/publicacoes/otcc-001/arquivos/relatorio.pdf`), com a mesma permanência. Isso só vale para entradas publicadas (§8).
 
 ---
 
-## 3. Metadados
+## 4. Metadados
 
-Chaves em inglês (camelCase). Valores textuais em português.
+Chaves em inglês (camelCase). Valores textuais em português. Uma chave desconhecida falha o build, e a mensagem sugere a chave válida mais próxima, para pegar erros de digitação.
 
-### 3.1 Comuns a todas as coleções
+### 4.1 Comuns a todas as coleções
 
-| Campo | Tipo | Obrigatório | Regra |
+| Campo | Obrigatório | Padrão automático | Regra |
 |---|---|---|---|
-| `title` | texto | sim | — |
-| `description` | texto | sim | Uma ou duas frases. Usada em listagens, `meta description`, RSS e `llms.txt` |
-| `date` | data `YYYY-MM-DD` | sim | Data de publicação |
-| `updated` | data | não | Exibida quando presente. Alimenta `lastmod` e `dateModified` |
-| `draft` | booleano | não (padrão `false`) | Rascunhos não são publicados, mas **ficam visíveis no repositório público** |
-| `layout` | `editorial` \| `technical` \| `project` \| `freeform` | não | Substitui o padrão da coleção |
-| `image` | caminho relativo | não | Imagem de compartilhamento. Sem ela, usa-se a imagem padrão do site |
-| `imageAlt` | texto | se `image` | — |
+| `title` | **sim** | — | — |
+| `description` | não | Primeiro parágrafo do corpo em texto puro, até 160 caracteres, cortado em fim de palavra | Usada em listagens, `meta description`, RSS e `llms.txt`. Sem parágrafo nem `description`, o build falha |
+| `date` | não | Data do primeiro commit do arquivo principal da entrada na fonte editorial | Data de publicação, `YYYY-MM-DD`, no fuso do site (`America/Sao_Paulo`). Um rascunho mantido por muito tempo deve receber `date` ao ser publicado |
+| `updated` | não | — | Exibida só quando o autor a informa. Alimenta `dateModified`. O `lastmod` do sitemap usa a data do último commit que alterou o pacote, sem exibi-la |
+| `draft` | não | `false` | §8 |
+| `layout` | não | Padrão da coleção (§2), ou herdado na série | `editorial` \| `technical` \| `project` \| `freeform` |
+| `subjects` | não | Herdado na série | §7 |
+| `related` | não | Herdado na série | §6 |
+| `cover` | não | — | §9 |
+| `gallery` | não | — | §9 |
+| `image`, `imageAlt` | não | Capa; senão, a imagem padrão do site | Compartilhamento (§9). `imageAlt` é obrigatório quando `image` está presente |
 
 O idioma do conteúdo é o `defaultLocale` (`pt-BR`). Não há campo de idioma na v1.
 
-### 3.2 Específicos
+Sem `date` e sem histórico Git disponível para a fonte editorial, o build falha com mensagem clara. O pipeline sempre fornece o histórico.
 
-| Coleção | Campo | Tipo | Obrigatório | Regra |
+### 4.2 Específicos (todos opcionais)
+
+| Coleção | Campo | Tipo | Padrão | Regra |
 |---|---|---|---|---|
-| `publications` | `type` | `article` \| `investigation` \| `documentation` \| `note` | não (padrão `article`) | `investigation` e `documentation` usam o layout `technical` e o tipo `TechArticle` |
-| | `projects` | lista de identificadores | não | Devem existir |
-| | `rateable` | booleano | não (padrão `true`) | — |
-| `projects` | `status` | `planned` \| `active` \| `paused` \| `ended` | sim | — |
-| | `repository` | URL | não | Ativa `SoftwareSourceCode` |
-| | `website` | URL | não | — |
-| | `venture` | identificador | não | Deve existir |
-| `ventures` | `website` | URL | não | — |
-| | `founded` | ano ou data | não | — |
-| `resources` | `type` | `file` \| `tool` \| `reference` \| `material` | sim | — |
-| | `file` | caminho relativo | um de `file` ou `url` | — |
-| | `url` | URL | um de `file` ou `url` | — |
-| | `projects` | lista de identificadores | não | — |
-| | `rateable` | booleano | não (padrão `true`) | — |
+| `publications` | `type` | `article` \| `investigation` \| `documentation` \| `note` | `article`, ou herdado na série | `investigation` e `documentation` usam o layout `technical` e o tipo `TechArticle` |
+| | `rateable` | booleano | `true` | — |
+| | `order` | inteiro | — | Só tem efeito dentro de uma série (§5) |
+| `projects` | `status` | `planned` \| `active` \| `paused` \| `ended` | — | Sem o campo, a situação não é exibida |
+| | `repository` | URL | — | Ativa `SoftwareSourceCode` |
+| | `website` | URL | — | — |
+| `ventures` | `website` | URL | — | — |
+| | `founded` | ano ou data | — | — |
+| `resources` | `type` | `file` \| `tool` \| `reference` \| `material` | `material` | — |
+| | `file` | caminho relativo | — | Arquivo principal oferecido pelo recurso |
+| | `url` | URL | — | Endereço principal do recurso |
+| | `rateable` | booleano | `true` | — |
 
 Os rótulos exibidos para valores enumerados (ex.: `active` → "Ativo") vêm dos dicionários de interface, nunca do conteúdo.
 
-### 3.3 Relações calculadas
-
-O build calcula e exibe as relações inversas:
-- Projeto → suas publicações e recursos.
-- Empreendimento → seus projetos.
-
-Relações nunca são declaradas nos dois lados.
+Os campos `projects` (de publicações e recursos) e `venture` (de projetos) foram substituídos por `related` (§6).
 
 ---
 
-## 4. Home
+## 5. Séries, partes e etapas
 
-Arquivo `content/home.yaml`:
+Só `publications` forma séries. Uma **série** é uma publicação cujo pacote contém outras publicações. A hierarquia vem das pastas, sem metadado:
+
+```
+content/publications/construcao-do-luanmonteiro-com/   série
+├── index.md                                            apresentação da série
+├── images/
+├── planejamento-da-arquitetura/                        parte
+│   ├── index.md
+│   ├── contratos-entre-agentes.md                      etapa
+│   └── registro-de-decisoes.md                         etapa
+└── sistema-editorial.md                                parte sem etapas
+```
+
+- **Níveis:** série (raiz), partes (nível 1) e etapas (nível 2). Mais níveis falham o build. Só pacotes (pastas) têm filhos. Uma entrada simples não tem filhos.
+- **Cada nível é uma publicação completa,** com URL, identificador, avaliação, item de RSS e presença na busca próprios.
+- **URLs planas:** `/publicacoes/{slug}` em todos os níveis. A URL não inclui a série. Pôr uma publicação numa série, ou tirá-la de lá, não muda a URL nem o identificador.
+- **Ordem entre irmãos:** primeiro as entradas com `order`, em ordem crescente. Depois as demais, por `date` crescente. O desempate é pelo slug.
+- **Numeração exibida:** "Parte N" e "Etapa N" são calculadas pela posição entre os irmãos publicados. Os rótulos vêm do dicionário `pt-BR`. O número não entra na URL nem no identificador.
+- **Ordem de leitura:** em profundidade (série → parte 1 → suas etapas → parte 2…).
+- **Navegação:** cada página da série mostra o anterior e o próximo na ordem de leitura e um link para o índice da série. A página da série mostra o **índice completo**, com partes e etapas.
+- **Herança:** partes e etapas herdam do nível acima `type` e `layout` quando não os declaram. `subjects` e `related` são somados aos do nível acima.
+- **Listagem `/publicacoes/`:** mostra as publicações independentes e as raízes das séries. Partes e etapas aparecem no índice da série e em todas as outras saídas (RSS, sitemap, busca, assuntos, relações).
+- **JSON-LD:** a série e seus filhos se relacionam por `hasPart` / `isPartOf`, com `position`.
+- Uma **publicação independente** é simplesmente uma publicação sem pai nem filhos.
+
+---
+
+## 6. Relações
+
+- O campo `related` recebe uma lista de identificadores de qualquer coleção: `related: [projects/luanmonteiro-com, ventures/i3tdm]`.
+- A relação é declarada **uma vez, em qualquer um dos lados**. O build calcula o inverso. Declarar nos dois lados não é erro: a relação é contada uma vez.
+- O significado vem do par de coleções:
+
+| De → para | Significado | JSON-LD |
+|---|---|---|
+| publicação ou recurso → projeto | Trata do projeto ou pertence a ele | `about` |
+| projeto → empreendimento | Projeto do empreendimento | `producer` |
+| qualquer outro par | Conteúdo relacionado | `mentions` |
+
+- As páginas exibem as relações agrupadas pela coleção do outro lado. Partes e etapas que só herdam a relação aparecem pela raiz da série.
+- A pertença a uma série vem das pastas (§5), nunca de `related`.
+- Uma referência a um identificador inexistente falha o build. Uma referência a um rascunho é omitida das saídas.
+
+---
+
+## 7. Assuntos
+
+- O campo `subjects` recebe uma lista de textos livres: `subjects: [Arquitetura de software, Astro]`.
+- Não há lista fixa, cadastro nem categoria obrigatória.
+- O slug do assunto é derivado do texto: minúsculas, sem acentos, kebab-case. Grafias que geram o mesmo slug são o mesmo assunto. O rótulo exibido é a grafia usada na entrada publicada mais antiga.
+- `/assuntos/{slug}` só existe quando há pelo menos uma entrada publicada com o assunto. `/assuntos` lista todos.
+- As páginas de assunto são listagens derivadas. Renomear um assunto muda a URL da listagem. A regra de URLs imutáveis cobre conteúdos e páginas do sistema, não listagens de assunto ([D30](../adr/README.md)).
+
+---
+
+## 8. Rascunhos
+
+`draft: true` exclui a entrada de **todas** as saídas do build:
+- página, listagens, home, navegação, série (índice e anterior/próximo), relações e assuntos;
+- RSS, sitemap, JSON-LD, `llms.txt`, índice Pagefind e manifesto de avaliações;
+- arquivos do pacote (`images/`, `files/`, `data/` não são copiados).
+
+Regras:
+- Vale para a publicação e para as prévias. Para ver um conteúdo antes de publicá-lo, abra um PR sem `draft`: a prévia do PR o mostra e o merge o publica.
+- O servidor de desenvolvimento local pode mostrar rascunhos com marcação visível. `astro build` nunca os inclui.
+- Na série, o rascunho vale para os descendentes: série em rascunho oculta toda a série, e parte em rascunho oculta suas etapas.
+- Um rascunho **continua visível no repositório**, enquanto ele for público.
+
+---
+
+## 9. Imagens: capa, galeria e compartilhamento
+
+São três usos independentes:
+
+| Campo | Uso | Forma |
+|---|---|---|
+| `cover` | Capa no topo do conteúdo e nos cartões das listagens | `{ image, alt, caption?, credit? }` |
+| `gallery` | Galeria do conteúdo, exibida pelo layout | Lista de `{ image, alt, caption?, credit? }` |
+| `image` + `imageAlt` | Compartilhamento (`og:image`, `image` no JSON-LD) | Caminho + texto |
+
+- Os caminhos são relativos ao pacote. O arquivo precisa existir, e `alt` é obrigatório.
+- A proporção é lida do arquivo, sem metadado.
+- **Padrão do compartilhamento:** `image`; senão, `cover.image` com `cover.alt`; senão, a imagem padrão do site. A capa e a galeria nunca vêm de `image`.
+- Um conteúdo sem capa aparece sem espaço de imagem vazio.
+- No corpo do texto, as imagens usam `![alt](./images/x.png "legenda")` ou os blocos `figure` e `gallery` do [catálogo](editorial-catalog.md). A galeria do bloco usa o mesmo formato de item.
+
+---
+
+## 10. Home e navegação
+
+### 10.1 `home.yaml` (opcional)
 
 ```yaml
 intro: |
   Texto curto em Markdown (opcional).
 highlights:
-  - ref: publications/otcc-001
+  - ref: publications/construcao-do-luanmonteiro-com
   - ref: projects/operon-task-community-edition
     label: Projeto em destaque   # opcional
 ```
 
-A ordem da lista é a ordem de exibição. Uma `ref` inexistente falha o build. A composição visual é do Codex.
+- Sem o arquivo, ou sem `highlights`, a home mostra automaticamente os conteúdos publicados mais recentes. A quantidade e a composição são do Codex.
+- A ordem da lista é a ordem de exibição.
+- Uma `ref` inexistente falha o build. Uma `ref` a um rascunho é omitida.
+
+### 10.2 `navigation.yaml` (opcional)
+
+```yaml
+about:
+  - ref: projects/luanmonteiro-com
+    label: Sobre o projeto   # opcional; padrão: título do conteúdo
+```
+
+- As coleções com conteúdo publicado entram na navegação automaticamente.
+- Os links fixos do sistema (catálogo editorial, busca) são da aplicação, e seus rótulos vêm dos dicionários.
+- O arquivo serve só para ligar a navegação a conteúdos específicos. Nenhum identificador de conteúdo fica no código.
 
 ---
 
-## 5. URLs públicas
+## 11. URLs públicas
 
 Todas em português (`pt-BR` na raiz, sem prefixo de idioma).
 
@@ -115,35 +257,41 @@ Todas em português (`pt-BR` na raiz, sem prefixo de idioma).
 |---|---|
 | `/` | Home |
 | `/{segmento}/` | Listagem da coleção (`/publicacoes/`, `/projetos/`, `/empreendimentos/`, `/recursos/`) |
-| `/{segmento}/{slug}` | Conteúdo |
+| `/{segmento}/{slug}` | Conteúdo, inclusive partes e etapas de séries |
 | `/{segmento}/{slug}/arquivos/...`, `/dados/...` | Arquivos do pacote |
 | `/{slug}` | Páginas (`pages` em Markdown, ou Astro) |
+| `/assuntos`, `/assuntos/{slug}` | Listagens de assunto (§7) |
 | `/busca`, `/newsletter` (e subpáginas `/newsletter/confirmar`, `/newsletter/descadastrar`, `/newsletter/verifique-seu-email`), `/privacidade`, `/catalogo-editorial` | Páginas do sistema |
-| `/rss.xml`, `/sitemap-index.xml`, `/llms.txt`, `/robots.txt` | Descoberta |
+| `/rss.xml`, `/sitemap-index.xml`, `/llms.txt`, `/robots.txt`, `/build-info.json` | Descoberta e registro do build |
 | `/api/...` | API (técnica, em inglês: [contrato da API](api.md)) |
 
 - **Nomes reservados** (não podem ser slugs de páginas):
   - segmentos públicos das coleções;
-  - `api`, `busca`, `newsletter`, `privacidade`, `catalogo-editorial`;
-  - nomes de arquivos de descoberta;
+  - `api`, `assuntos`, `busca`, `newsletter`, `privacidade`, `catalogo-editorial`;
+  - nomes de arquivos de descoberta e `build-info.json`;
   - qualquer slug com formato de código de idioma (`^[a-z]{2}(-[a-z]{2,4})?$`), reservado para prefixos futuros.
 
-  Colisão falha o build.
+  Uma colisão falha o build.
 - **Slug alterado em caráter excepcional:** redirecionamento 301 em `_redirects`.
 - Forma canônica da barra final: [P08](../adr/README.md).
 
 ---
 
-## 6. Corpo do conteúdo
+## 12. Corpo do conteúdo
 
 - **Markdown** (CommonMark + GFM) com os blocos do [catálogo editorial](editorial-catalog.md). É o formato padrão.
 - **MDX** opcional, com as regras do catálogo (sem `import`, `export` ou expressões).
 - **Sem HTML bruto em Markdown.** A validação rejeita.
 - O primeiro nível de título no corpo é `##`. O `h1` vem do layout.
+- **Links relativos:**
+  - para arquivos do pacote (`./files/relatorio.pdf`), viram a URL pública do arquivo;
+  - para o arquivo principal de outra entrada (`./registro-de-decisoes.md`, `../outra-publicacao/index.md`), viram a URL pública da entrada.
+
+  Assim os links funcionam tanto no GitHub quanto no site. Um link para um destino inexistente ou para um rascunho falha o build.
 
 ---
 
-## 7. Páginas livres em Astro
+## 13. Páginas livres em Astro
 
 Liberdade preservada: a página livre é a válvula para o que não cabe em template.
 
@@ -156,22 +304,51 @@ Liberdade preservada: a página livre é a válvula para o que não cabe em temp
 - **Não pode:** criar rotas sob as coleções ou sob `/api`, nem depender da API além dos dois componentes previstos (estrelas e newsletter).
 - **Portabilidade:** nenhuma garantia. Exceção deliberada, reescrita numa troca de gerador.
 
+Uma página livre é código da aplicação, não conteúdo editorial. Ela não substitui `pages/` em Markdown.
+
 ---
 
-## 8. Validações no build
+## 14. Fonte única das saídas
+
+O site monta **um único índice editorial** a partir das coleções, com somente entradas publicadas. O índice contém URLs, datas, descrições resolvidas, árvore e ordem das séries, relações com seus inversos, assuntos e mídia. Todas as saídas o consomem:
+
+- páginas e listagens, home e navegação;
+- RSS, sitemap, JSON-LD e `llms.txt`;
+- índice Pagefind, gerado sobre o HTML dessas páginas;
+- manifesto de avaliações (`rateable-content.json`, corpo de `PUT /api/internal/content`);
+- `build-info.json`.
+
+Nenhuma saída lê arquivos de conteúdo por conta própria nem mantém uma lista própria de entradas.
+
+---
+
+## 15. Revisão e reprodutibilidade
+
+- Todo build registra `contentRevision` (commit da fonte editorial) e `appRevision` (commit da aplicação) em `build-info.json`. A `version` do manifesto de avaliações é a `contentRevision`.
+- Um build com as mesmas duas revisões gera as mesmas páginas, URLs e metadados. Nenhuma saída depende do relógio do build: as datas vêm dos metadados ou do histórico Git.
+- O processo de build que garante isso está na [arquitetura, §6.1](../architecture.md#61-fonte-editorial-e-repositório-de-conteúdo).
+
+---
+
+## 16. Validações no build
 
 Falham o build:
-- Metadado ausente ou inválido.
-- Referência a identificador inexistente.
-- Caminho relativo inexistente.
-- Imagem sem texto alternativo.
+- `title` ausente; metadado inválido; chave desconhecida (com sugestão).
+- `description` impossível de derivar.
+- `date` ausente sem histórico Git disponível.
+- Referência a identificador inexistente (`related`, `home.yaml`, `navigation.yaml`, blocos do catálogo).
+- Link relativo para destino inexistente ou para rascunho.
+- Caminho relativo inexistente. Imagem, capa ou item de galeria sem texto alternativo.
+- Slug repetido na coleção, inclusive entre entradas de séries diferentes.
+- Série com mais de dois níveis, ou entradas aninhadas fora de `publications`.
 - Componente desconhecido ou com propriedades inválidas.
 - MDX com `import`, `export` ou expressões.
 - HTML bruto em Markdown.
 - Hierarquia de títulos inválida.
 - Colisão com nome reservado.
 - Arquivo `index.{locale}.*`, ainda não suportado.
+- Código na fonte editorial: arquivos `.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`, `.astro`, `.css`, `.scss`, `.vue`, `.svelte` ou `package.json`.
 
-Gera **aviso**: âncora de título que existia em conteúdo publicado e desapareceu.
+Geram **aviso**: uma âncora de título que existia em conteúdo publicado e desapareceu.
 
-As mensagens indicam arquivo, linha e, quando aplicável, a ficha do componente. São mensagens para autores e ficam em português.
+As mensagens indicam o arquivo da fonte editorial, a linha (quando aplicável) e, se houver, a ficha do componente. São mensagens para autores e ficam em português.

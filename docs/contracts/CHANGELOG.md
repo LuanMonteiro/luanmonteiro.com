@@ -4,6 +4,107 @@ Mudanças nos contratos de [`content.md`](content.md), [`editorial-catalog.md`](
 
 ---
 
+## 2026-12-05 — Sistema editorial (D28–D31)
+
+**Decisões:** [D28, D29, D30, D31](../adr/README.md), com contexto e alternativas no [ADR 0028](../adr/0028-editorial-system.md). **Arquitetura:** [§6.1](../architecture.md#61-fonte-editorial-e-repositório-de-conteúdo). **Contratos:** [conteúdo](content.md) (revisão ampla), [catálogo](editorial-catalog.md) e [API](api.md) (esclarecimentos).
+
+### Motivo
+
+O contrato previa conteúdo independente em `content/`. A `integration/v1` mantém metadados e textos em `site/src/data/` e nos templates, e só gera rotas para IDs registrados à mão. Esta mudança corrige a implementação e consolida o modelo editorial. Também fixa o critério do autor: publicar pelo editor web do GitHub, sem terminal.
+
+### O que muda no contrato de conteúdo
+
+| Antes | Depois |
+|---|---|
+| Conteúdo em `content/`, sem regra de acesso | Fonte editorial lida somente por `CONTENT_DIR` (padrão `content/`), separável em `luanmonteiro-content` |
+| Obrigatórios: `title`, `description`, `date`; `status` em projetos; `type` e `file`/`url` em recursos | Obrigatório: só `title`. `description` vem do primeiro parágrafo; `date` vem do primeiro commit; os demais são opcionais |
+| `updated` só manual | Continua manual e exibido. O `lastmod` do sitemap vem do último commit do pacote |
+| `projects` (publicações, recursos), `venture` (projetos) | `related`, em qualquer coleção, declarado em um lado e calculado no outro; o significado vem do par de coleções |
+| — | Séries, partes e etapas por pastas em `publications`, com URLs planas, `order`, anterior/próximo e índice da série |
+| — | `subjects`: assuntos em texto livre, com páginas `/assuntos` e `/assuntos/{slug}` |
+| `image`/`imageAlt` | Continuam, como compartilhamento. Novos `cover` e `gallery`, independentes. O compartilhamento usa a capa como padrão |
+| Rascunhos não publicados | Rascunhos fora de **todas** as saídas, inclusive prévias, manifesto, busca e arquivos do pacote |
+| `home.yaml` obrigatório | `home.yaml` opcional (sem ele, os mais recentes), mais `navigation.yaml` opcional |
+| Chaves desconhecidas | Falham o build, com sugestão da chave válida mais próxima |
+| Links relativos sem regra | Links para arquivos do pacote e para outras entradas viram URLs públicas |
+| — | Fonte única das saídas e `build-info.json` com `appRevision` e `contentRevision` |
+| — | `assuntos` e `build-info.json` reservados |
+
+`site/CONTRACT-PROPOSAL.md` foi absorvida por D30, com os ajustes registrados no [ADR 0028](../adr/0028-editorial-system.md#ajustes-à-proposta-do-codex-sitecontract-proposalmd).
+
+### O que **não** muda
+
+- URLs públicas existentes, mapa de rotas e slugs.
+- Layouts (`editorial`, `technical`, `project`, `freeform`), o visual aprovado no Marco 1 e os componentes do catálogo.
+- Stack, API (endpoints, campos, `IDENTIFIER_PATTERN`, `VERSION_PATTERN`), D1, Workers, pipelines e D25, D26 e D27.
+
+### Ações por agente
+
+**Codex** (`site/`, `packages/editorial/`). Faz parte do Marco 1.
+1. **Schemas** em `packages/editorial/` (Zod, sem Astro), conforme o [contrato §4–10](content.md#4-metadados), com chaves estritas e mensagens em pt-BR.
+2. **Coleções:** criar `site/src/content.config.ts` com `glob()` por coleção na base `{CONTENT_DIR}/{collection}`, padrão `content/` na raiz do repositório, e `file()` para `home.yaml` e `navigation.yaml`. Ignorar `_*`, `.*`, `README.md`, `images/`, `data/` e `files/`. O slug é o nome da pasta ou do arquivo.
+3. **Índice editorial único,** só com entradas publicadas: URLs pelo mapa de rotas, `description` derivada, datas do Git no fuso `America/Sao_Paulo`, herança e ordem de séries, ordem de leitura, relações com inversos, assuntos, mídia e padrão de compartilhamento.
+4. **Rotas e templates genéricos:**
+   - `[...path].astro` e `[collection]/index.astro` passam a ler do índice. O template sai de um mapa `layout → template`.
+   - Remover `supportedEntryIds` e a escolha de template por ID.
+   - `site-project-page.astro` deixa de existir como template de um conteúdo: o que ele tem de diferente vira seções opcionais do layout `project`, exibidas quando há dados (relações, séries, repositório).
+   - `editorial` e `freeform` usam `technical` até o Marco 2.
+5. **Retirar conteúdo do código:**
+   - Remover `site/src/data/content.ts` e `home.ts`, a entrada `aboutConfig` com ID em `navigation.ts` e o Markdown embutido em `technical-publication.astro`.
+   - Fazer a **migração única** desses dados para `content/`, autorizada por D28 na área do autor: OTCC 001, Operon Task CE e luanmonteiro.com, com capas ilustrativas, mais `home.yaml` e `navigation.yaml`. As entradas continuam ilustrativas, como estão (P14). As capas vão para as pastas `images/` dos pacotes.
+6. **Séries:** índice da série na página raiz; anterior, próximo e posição ("Parte N", "Etapa N", rótulos do dicionário) nas demais; `hasPart` e `isPartOf` com `position`.
+7. **Arquivos e links:**
+   - imagens pela otimização do Astro (`image()`);
+   - `files/` e `data/` publicados sob a URL pública, só para entradas publicadas;
+   - links relativos resolvidos para URLs públicas.
+8. **Rascunhos** fora de todas as saídas; marcação visível só no servidor de desenvolvimento.
+9. **Saídas derivadas do índice:**
+   - `sitemap.xml.ts`, com `lastmod` do Git;
+   - `rateable-content.json.ts`, com `version` = `contentRevision` em vez de `GITHUB_SHA` ou hash;
+   - páginas de assunto;
+   - `build-info.json`.
+
+   RSS, JSON-LD e `llms.txt` (Marco 2) nascem consumindo o mesmo índice.
+10. **Assuntos** a partir de `subjects` em texto livre: o slug é derivado, e o rótulo é o da entrada mais antiga.
+11. **Exemplos** em `content/_templates/`: publicação mínima, série com parte e etapa, projeto. São só arquivos para copiar.
+12. Remover `site/CONTRACT-PROPOSAL.md`, já absorvida. Atualizar `site/TECHNICAL-NAMING-REVIEW.md`, se mantido.
+13. **Aceitação, na prévia:**
+    - Um arquivo novo com só `title` em `content/publications/` aparece na página, na listagem, na home automática, no sitemap, no índice Pagefind e no manifesto, sem nenhuma mudança de código.
+    - Uma série de exemplo mostra o índice e o anterior/próximo.
+    - Um rascunho não aparece em nenhuma saída.
+    - As três páginas do Marco 1 não têm regressão visual.
+
+**Grok** (pipelines, raiz, testes):
+1. `site.yml`: checkout com `fetch-depth: 0`. Passar `CONTENT_DIR`, `CONTENT_REVISION` e `APP_REVISION` ao build. Mostrar as duas revisões no resumo do job, sem dados pessoais.
+2. `scripts/check-boundaries.ts`:
+   - a fonte editorial não contém código nem `package.json`;
+   - `site/` e `packages/` não contêm identificadores literais de conteúdo (`publications/…`, `projects/…` etc.) fora de testes e fixtures;
+   - o site não lê `content/` por caminho fixo.
+3. `scripts/site/validate-content-names.ts`: a validação do conteúdo passa a ser do build. Remover as regras duplicadas, ou manter só o que o build não cobre.
+4. **Fixture de conteúdo** em `tests/fixtures/content/` (publicação mínima, série, rascunho, relação, assunto) e um teste de build com `CONTENT_DIR` apontando para ela. Isso prova que o site não depende da localização de `content/`.
+5. `site:sync` envia o manifesto como está. A `version` já vem do build.
+6. **Depois de P12, não agora:** implementar P13 (disparo entre repositórios, prévias de PR de conteúdo, `workflow_dispatch` com `appRef` e `contentRef`).
+
+**Gemini** (`docs/guides/`, `README.md`):
+1. Escrever o guia de publicação pelo editor web do GitHub, sem terminal:
+   - publicação mínima;
+   - imagens e arquivos;
+   - série, parte e etapa;
+   - assuntos e relações;
+   - rascunho e prévia por PR;
+   - quando informar `date`.
+2. Escrever, sob aprovação do autor, a série sobre a construção do luanmonteiro.com, a primeira publicação autoral. Ela é publicada depois que o Codex entregar a correção.
+
+**Autor:** decidir P12 e P14; aprovar a prévia segundo o critério de D31.
+
+### Ordem
+
+1. Codex implementa a correção sobre `integration/v1`. Grok faz os itens 1 a 5 em paralelo. Os arquivos não se sobrepõem, exceto `tests/` (Grok), que o Codex não edita.
+2. Gemini escreve o guia a partir do contrato. Exemplos e prints são validados na prévia do Codex.
+3. A primeira série é publicada pelo editor web do GitHub, como teste do critério de D31.
+
+---
+
 ## 2026-12-05 — Integração do backend e registro de D25
 
 **Decisão:** [D25](../adr/README.md), conciliada com D26 e D27. A superfície da API não muda.
