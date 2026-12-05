@@ -1,0 +1,17 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+**/.dev.vars
+dist/
+.astro/
+.pagefind/
+coverage/
+*.log
+.DS_Store
+tmp/
+.cache/
+site/dist/
+api/worker-configuration.d.ts

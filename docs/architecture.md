@@ -65,7 +65,7 @@ GitHub (repositório público)
 | React | Ilhas interativas | Só quando um componente justificar, registrado no registro de decisões. Nenhum na v1 por padrão |
 | MDX | Superfície opcional de autoria | Sem `import`, `export` ou expressões ([catálogo](contracts/editorial-catalog.md)) |
 | Hono | Rotas da API | Acesso à plataforma só via adaptadores |
-| Workers + Static Assets | Hospedagem | Dois Workers, `site` e `api` (roteamento a verificar em P11). A limpeza diária de dados usa Cron Trigger no Worker `api`, chamando uma função de domínio independente de plataforma |
+| Workers + Static Assets | Hospedagem | Dois Workers, `site` e `api`. O site é a origem pelo Custom Domain; a API usa a Route `luanmonteiro.com/api/*`, mais específica ([D25](adr/README.md)). Confirmação ao vivo pendente da zona e da autorização de publicação. A limpeza diária de dados usa Cron Trigger no Worker `api`, chamando uma função de domínio independente de plataforma |
 | D1 | Persistência | SQL compatível com SQLite padrão. Migrações numeradas em `api/migrations/` |
 | Pagefind | Busca interna estática | Índice gerado após o build. Funciona em qualquer hospedagem estática |
 | GitHub Actions | CI/CD | Lógica em scripts do projeto. Os workflows apenas os chamam |
@@ -286,6 +286,7 @@ Antes do primeiro envio real da newsletter: **P01**, **P02** e **P03** resolvida
 
 | Data | Mudança |
 |---|---|
+| 2026-12-05 | Integração do backend: D25 registra o roteamento na mesma origem. D26, D27 e os contratos permanecem |
 | 2026-12-05 | Nomenclatura técnica em inglês, documentação em português, conteúdo e URLs públicas em pt-BR, preparação para internacionalização sem implementação (D26, D27). Documentos renomeados para inglês |
 | 2026-12-03 | Consolidação aprovada pelo autor (D24), após revisão de consistência entre os documentos |
 | 2026-12-03 | Consolidação da v1 a partir dos documentos de planejamento, com os ajustes finais do autor: busca interna, composições, linha do tempo, catálogo público, avaliações visíveis e validadas, idempotência e webhooks, retenção revisada, provedor de e-mail aberto, workspaces, páginas livres e Marco 1 de validação visual |

@@ -20,7 +20,7 @@
 | D02 | Tecnologias: Astro, TypeScript, Bun (desenvolvimento), Tailwind CSS, React sob demanda, Hono, Workers + Static Assets, D1, GitHub | 2026-12-03 | [Arquitetura §4](../architecture.md#4-tecnologias-e-regras-de-uso) |
 | ~~D03~~ | ~~Site exclusivamente em português~~ — **substituída por D26** | 2026-12-03 | — |
 | D04 | Astro com saída estática pura, sem adaptador de plataforma | 2026-12-03 | [Arquitetura §4](../architecture.md#4-tecnologias-e-regras-de-uso) |
-| D05 | Dois Workers (site e API), API em `/api/*` na mesma origem (viabilidade do roteamento: P11) | 2026-12-03 | [Arquitetura §2](../architecture.md#2-visão-geral) |
+| D05 | Dois Workers (site e API), API em `/api/*` na mesma origem. Viabilidade registrada em D25 | 2026-12-03 | [Arquitetura §2](../architecture.md#2-visão-geral) |
 | D06 | API em camadas: rotas, domínio e adaptadores | 2026-12-03 | [Contrato da API §8](../contracts/api.md#8-adaptadores) |
 | D07 | Monorepo com workspaces do Bun: `packages/*`, `site`, `api`; pacotes exportam código-fonte TypeScript (caminhos atualizados em 2026-12-05 por D27) | 2026-12-03 | [Arquitetura §6](../architecture.md#6-repositório-e-workspaces) |
 | D08 | Modelo de conteúdo, relações calculadas, URLs sem data, slugs imutáveis | 2026-12-03 | [Contrato de conteúdo](../contracts/content.md) |
@@ -40,6 +40,7 @@
 | D22 | Validação visual (Marco 1) antes do restante da plataforma | 2026-12-03 | [Arquitetura §12](../architecture.md#12-execução-por-marcos) |
 | D23 | Repositório público; licença ainda não definida | 2026-12-03 | P10 |
 | D24 | Consolidação arquitetural aprovada: arquitetura, contratos, registro de decisões e `AGENTS.md` passam a ser a referência. Planejamento preservado como histórico | 2026-12-03 | [Arquitetura](../architecture.md) |
+| D25 | Roteamento na mesma origem com dois Workers: o site é a origem pelo Custom Domain `luanmonteiro.com` (somente assets, sem script); a API usa a Route de zona `luanmonteiro.com/api/*`, mais específica. Routes têm precedência sobre Custom Domains no mesmo hostname. A mesma origem só existe na zona; `workers.dev` e as portas locais não a reproduzem. Confirmação ao vivo pendente da zona na conta e de autorização de publicação. Não altera endpoints, campos nem o modelo de dados da API. Responde P11 | 2026-12-03 | [Arquitetura §2](../architecture.md#2-visão-geral), [Operação](../operations/infrastructure.md) |
 | D26 | Conteúdo editorial, interface e e-mails aos leitores inicialmente em pt-BR, com URLs públicas em português e `pt-BR` na raiz. Arquitetura preparada para outros idiomas: `defaultLocale`, dicionários de interface, mapa de rotas, identificador de conteúdo independente de idioma, `index.{locale}.md` e slugs de código de idioma reservados. Sem traduções, seletor, rotas alternativas ou `hreflang` na v1. Substitui D03 | 2026-12-05 | [Arquitetura §5.3](../architecture.md#53-preparação-para-outros-idiomas-sem-implementação) |
 | D27 | Nomenclatura técnica em inglês (código, arquivos, diretórios, pacotes, componentes, schemas, metadados, tabelas, colunas, interfaces, endpoints, mensagens técnicas). Documentação textual e commits em português. Corrige a interpretação registrada no CHANGELOG | 2026-12-05 | [Arquitetura §5.1–5.2](../architecture.md#51-onde-se-usa-cada-idioma), [CHANGELOG](../contracts/CHANGELOG.md) |
 
@@ -64,6 +65,5 @@ Nenhuma pendência impede o desenvolvimento do Marco 1.
 
 | ID | Questão | Responsável | Critérios |
 |---|---|---|---|
-| P08 | Forma canônica da barra final nas URLs | Codex e Grok, na primeira implementação | Uma única forma, coerente entre build, servidor, `canonical` e sitemap |
+| P08 | Forma canônica da barra final nas URLs | Codex e Grok, na primeira implementação | Uma única forma, coerente entre build, servidor, `canonical` e sitemap. Servidor (Grok, 2026-12-05), ainda em aberto no conjunto: `assets.html_handling` = `auto-trailing-slash` e `not_found_handling` = `404-page`. Listagens `/{segmento}/` em `index.html`; conteúdo `/{segmento}/{slug}` em `{slug}.html`, com os segmentos públicos do mapa de rotas. O `canonical` e o sitemap continuam com o Codex. P08 não está aceita |
 | P09 | Ferramentas de gráfico e diagrama no build | Codex | [Catálogo §7](../contracts/editorial-catalog.md#7-conjunto-inicial) |
-| P11 | Precedência entre a rota `/api/*` do Worker da API e o domínio do Worker do site | Grok | Se a configuração com dois Workers não for viável, propor alternativa (Worker único ou subdomínio) antes de implementar |

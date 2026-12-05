@@ -1,0 +1,51 @@
+name: API
+
+on:
+  pull_request:
+    paths:
+      - "api/**"
+      - "packages/contract-api/**"
+      - "package.json"
+      - "bun.lock"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/api.yml"
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "packages/contract-api/**"
+      - "package.json"
+      - "bun.lock"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/api.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bun run check:types
+      - run: bun run check:boundaries
+      - run: bun test
+      - run: bun run api:migrate:local
+      - run: bun run api:check
+      - name: Publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          PUBLISH_AUTHORIZED: "1"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run api:publish

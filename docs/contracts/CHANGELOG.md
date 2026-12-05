@@ -4,6 +4,18 @@ Mudanças nos contratos de [`content.md`](content.md), [`editorial-catalog.md`](
 
 ---
 
+## 2026-12-05 — Integração do backend e registro de D25
+
+**Decisão:** [D25](../adr/README.md), conciliada com D26 e D27. A superfície da API não muda.
+
+A frase de viabilidade em [api.md §1](api.md#1-convenções) deixa de apontar para P11 e passa a apontar para D25. P11 sai das decisões delegadas porque D25 a responde. A confirmação com tráfego real continua pendente da zona `luanmonteiro.com` na conta e de autorização explícita de publicação.
+
+P08 permanece delegada. A nota do servidor entra no registro: `auto-trailing-slash` e `404-page`, com listagens e conteúdo nos segmentos públicos do mapa de rotas. O `canonical` e o sitemap continuam com o Codex.
+
+A instrução anterior desta mesma data, de descartar D25 e reapresentá-la só como proposta, fica cumprida de outro modo: o conteúdo foi preservado nos ADRs consolidados, sem reverter D26 e D27 e sem manter o texto antigo dos contratos.
+
+---
+
 ## 2026-12-05 — Nomenclatura técnica em inglês e preparação para internacionalização
 
 **Decisões:** [D26 e D27](../adr/README.md). **Arquitetura:** [§5](../architecture.md#5-idiomas-nomenclatura-e-preparação-para-internacionalização).
@@ -145,7 +157,7 @@ Os documentos de `docs/planning/` foram preservados como histórico. Somente o d
 2. Remover os duplicados em português (`pacotes/`, `testes/`, `0001_inicial.sql`, `api/src/{dominio,adaptadores,rotas,plataforma}`, `scripts/verificar-fronteiras.ts` e equivalentes).
 3. Não criar arquivos em `packages/editorial/` (área do Codex). O glob `packages/*` funciona sem ele.
 4. Atualizar os gatilhos dos workflows para `content/` e `packages/`.
-5. **Conflito previsto:** as alterações locais em `AGENTS.md` e `docs/adr/README.md` (D25 e a nota em P08) conflitam com esta mudança. Descarte-as antes de fazer o rebase e reapresente o conteúdo de D25 e P08 como proposta (descrição de PR ou `docs/operations/`), para registro pelo Claude.
+5. **Conflito previsto:** as alterações locais em `AGENTS.md` e `docs/adr/README.md` (D25 e a nota em P08) conflitam com esta mudança. Na integração do backend, o conteúdo foi preservado nos ADRs consolidados. Ver a entrada «Integração do backend e registro de D25», acima.
 6. Mover `docs/operacao/` para `docs/operations/`.
 
 **Gemini** (`README.md`, `docs/guides/`, `docs/operations/`):

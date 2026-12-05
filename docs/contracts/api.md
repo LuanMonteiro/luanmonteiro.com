@@ -8,7 +8,7 @@
 
 ## 1. Convenções
 
-- Base: `https://luanmonteiro.com/api`, mesma origem do site. A viabilidade do roteamento será verificada pelo Grok ([P11](../adr/README.md)). Uma alternativa exigiria revisão deste contrato.
+- Base: `https://luanmonteiro.com/api`, mesma origem do site. O roteamento com dois Workers está em [D25](../adr/README.md): o site é a origem pelo Custom Domain e a API usa a Route `luanmonteiro.com/api/*`. A confirmação ao vivo continua pendente da zona e da autorização de publicação. Uma alternativa exigiria revisão deste contrato.
 - Endpoints, campos JSON (camelCase), códigos e valores enumerados (snake_case) em inglês.
 - JSON UTF-8, exceto onde indicado.
 - Formato de erro:

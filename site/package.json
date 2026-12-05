@@ -1,0 +1,11 @@
+{
+  "name": "@luanmonteiro/site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8786 --ip 127.0.0.1",
+    "check": "wrangler deploy --dry-run --env=\"\" --no-autoconfig --outdir /tmp/luanmonteiro-site-dry-run",
+    "publish": "wrangler deploy --env production --no-autoconfig"
+  }
+}

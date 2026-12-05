@@ -1,0 +1,43 @@
+name: Newsletter
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: Edition identifier
+        required: true
+        type: string
+      audience:
+        description: Send audience
+        required: true
+        type: choice
+        options:
+          - test
+          - subscribers
+      confirm:
+        description: Type send for the subscribers audience
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - name: Mask internal token
+        run: echo "::add-mask::${{ secrets.API_INTERNAL_TOKEN }}"
+      - name: Send edition
+        env:
+          EDITION: ${{ inputs.edition }}
+          AUDIENCE: ${{ inputs.audience }}
+          CONFIRM: ${{ inputs.confirm }}
+          API_INTERNAL_TOKEN: ${{ secrets.API_INTERNAL_TOKEN }}
+          API_ORIGIN: https://luanmonteiro.com
+        run: bun run newsletter:send

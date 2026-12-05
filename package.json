@@ -1,0 +1,30 @@
+{
+  "name": "luanmonteiro",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.14",
+  "workspaces": ["packages/*", "site", "api"],
+  "scripts": {
+    "test": "bun test",
+    "check": "bun run check:types && bun run check:boundaries && bun test && bun run api:migrate:local && bun run api:check && bun run site:check",
+    "check:types": "bun run --filter @luanmonteiro/api types && tsc -p packages/contract-api --noEmit && tsc -p api --noEmit && tsc -p tests --noEmit",
+    "check:boundaries": "bun scripts/check-boundaries.ts",
+    "api:dev": "bun run --filter @luanmonteiro/api dev",
+    "api:migrate:local": "bun run --filter @luanmonteiro/api migrate:local",
+    "api:check": "bun run --filter @luanmonteiro/api check",
+    "api:publish": "bun scripts/api/publish.ts",
+    "site:dev": "bun run --filter @luanmonteiro/site dev",
+    "site:check": "bun scripts/site/verify.ts",
+    "site:publish": "bun scripts/site/publish.ts",
+    "site:sync": "bun scripts/site/sync-content.ts",
+    "newsletter:send": "bun scripts/newsletter/send.ts",
+    "dev:proxy": "bun scripts/dev/proxy.ts"
+  },
+  "devDependencies": {
+    "@luanmonteiro/contract-api": "workspace:*",
+    "@cloudflare/workers-types": "^4.20251203.0",
+    "@types/bun": "^1.3.14",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.54.0"
+  }
+}
