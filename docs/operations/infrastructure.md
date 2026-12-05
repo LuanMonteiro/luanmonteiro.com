@@ -72,7 +72,7 @@ Permissões, no menor escopo que o GitHub aceita:
 | `SITE_DISPATCH_TOKEN` | Segredo do repositório editorial | Fine-grained PAT: só `luanmonteiro.com`, Actions: read and write | No Git |
 | `GITHUB_TOKEN` do fluxo | Efêmero | `contents: read` no próprio repositório | Não dispara o outro repositório |
 
-O branch padrão da aplicação é `dev/frontend`, que não tem workflows. O GitHub só registra `workflow_dispatch` de um workflow presente no branch padrão. Push em `integration/v1` executa o arquivo desse commit. O disparo vindo do repositório editorial depende de o workflow estar registrado.
+O branch padrão da aplicação é `dev/frontend`, que não tem workflows. A documentação do GitHub descreve `workflow_dispatch` como disponível quando o arquivo está nesse branch. Nesta integração, o fluxo `Site` rodou pelo push em `integration/v1` e, em seguida, o disparo com `--ref integration/v1` foi aceito, nos modos `preview` e `publish`. Não é preciso mudar o branch padrão nem copiar o workflow para `dev/frontend`. Se um disparo futuro responder que o workflow não existe, a configuração única é tornar `integration/v1` o branch padrão ou colocar só o arquivo do workflow nesse branch, sem merge em `main`.
 
 Os logs do repositório público podem mostrar rotas geradas por uma prévia. O repositório editorial é privado; um rascunho com `draft: true` não entra nas saídas, mas o log do Astro no repositório público pode citar um caminho validado. Não há artefato com o HTML da prévia.
 
