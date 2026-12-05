@@ -3,6 +3,7 @@ import path from "node:path";
 import { syncRequestSchema } from "@luanmonteiro/contract-api";
 import { run } from "../lib/process";
 import { brokenLinks } from "./links";
+import { validateContentNames } from "./validate-content-names";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const site = path.join(root, "site");
@@ -55,6 +56,12 @@ function pagefindAvailable(): boolean {
 }
 
 if (import.meta.main) {
+  try {
+    validateContentNames();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Invalid content names.");
+    process.exit(1);
+  }
   if (!hasAstroConfig(site)) {
     console.warn(
       "WARNING: Astro config is missing (milestone 1, Codex). Build, Pagefind, links, publication, and sync were skipped.",
@@ -62,6 +69,11 @@ if (import.meta.main) {
     ensureFixture();
     process.exit(run("bun", ["run", "check"], site));
   }
+
+  const typeCode = run("bun", ["run", "--filter", "@luanmonteiro/site", "check:types"], root);
+  if (typeCode !== 0) process.exit(typeCode);
+  const buildCode = run("bun", ["run", "--filter", "@luanmonteiro/site", "build"], root);
+  if (buildCode !== 0) process.exit(buildCode);
 
   if (!existsSync(path.join(dist, "index.html"))) {
     console.error("BLOCKED: the site build did not produce dist/index.html.");
@@ -82,8 +94,7 @@ if (import.meta.main) {
   if (pagefindCode !== 0) process.exit(pagefindCode);
 
   const files = listHtml(dist);
-  const existing = new Set(files.map((file) => file.path));
-  const broken = brokenLinks(files, (pathname) => existing.has(pathname));
+  const broken = brokenLinks(files, (pathname) => existsSync(path.join(dist, pathname.replace(/^\/+/, ""))));
   if (broken.length > 0) {
     for (const item of broken) {
       console.error(`Broken internal link in ${item.file}: ${item.href}`);

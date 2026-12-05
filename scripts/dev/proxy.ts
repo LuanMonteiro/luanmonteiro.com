@@ -1,7 +1,13 @@
 import { request as forward, createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import publicRoutes from "../../site/src/data/public-routes.json" with { type: "json" };
 
 const PORTS = { api: 8787, site: 8786 } as const;
+const collectionPaths = new Set(
+  Object.values(publicRoutes["pt-BR"].collections)
+    .filter(Boolean)
+    .map((segment) => `/${segment}/`),
+);
 
 export function upstreamOf(path: string): "api" | "site" {
   const pathname = path.split("?")[0] ?? path;
@@ -13,8 +19,15 @@ export function portOf(path: string): number {
   return PORTS[upstreamOf(path)];
 }
 
+export function upstreamPath(path: string): string {
+  const queryAt = path.indexOf("?");
+  const pathname = queryAt < 0 ? path : path.slice(0, queryAt);
+  if (portOf(path) !== PORTS.site || !collectionPaths.has(pathname)) return path;
+  return `${pathname.slice(0, -1)}${queryAt < 0 ? "" : path.slice(queryAt)}`;
+}
+
 function forwardRequest(req: IncomingMessage, res: ServerResponse): void {
-  const targetPath = req.url ?? "/";
+  const targetPath = upstreamPath(req.url ?? "/");
   const target = forward(
     {
       hostname: "127.0.0.1",

@@ -1,0 +1,22 @@
+{
+  "pt-BR": {
+    "collections": {
+      "publications": "publicacoes",
+      "projects": "projetos",
+      "ventures": "empreendimentos",
+      "resources": "recursos",
+      "pages": ""
+    },
+    "system": {
+      "search": "busca",
+      "newsletter": "newsletter",
+      "privacy": "privacidade",
+      "editorialCatalog": "catalogo-editorial",
+      "subjects": "assuntos"
+    },
+    "packageDirectories": {
+      "files": "arquivos",
+      "data": "dados"
+    }
+  }
+}

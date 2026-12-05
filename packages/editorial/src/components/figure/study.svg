@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-label="Composição abstrata em azul-marinho e cinza">
+  <rect width="1200" height="640" fill="#f3f6f9"/>
+  <circle cx="600" cy="320" r="244" fill="none" stroke="#c5d0db" stroke-width="2"/>
+  <circle cx="600" cy="320" r="188" fill="none" stroke="#8799ab" stroke-width="2"/>
+  <circle cx="600" cy="320" r="112" fill="#183653"/>
+  <circle cx="600" cy="320" r="26" fill="#f3f6f9"/>
+  <path d="M850 120c95 55 150 148 150 244" fill="none" stroke="#71869c" stroke-width="3"/>
+  <path d="M200 520c70-40 126-92 167-157" fill="none" stroke="#a7b4c1" stroke-width="3"/>
+</svg>

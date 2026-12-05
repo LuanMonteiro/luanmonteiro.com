@@ -1,0 +1,67 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { renderMarkdown } from '@luanmonteiro/editorial';
+import { collectionUrl, defaultLocale } from '../data/routes';
+import { contentEntries } from '../data/content';
+import { messages } from '../locales';
+
+const fence = String.fromCharCode(96).repeat(3);
+const markdown = `## Sobre esta página
+
+Esta página serve como **exemplo visual** de uma publicação técnica no catálogo editorial de luanmonteiro.com. O texto e os dados específicos da investigação OTCC 001 ainda não foram incluídos.
+
+## Estrutura de leitura
+
+Uma publicação técnica pode apresentar contexto, pergunta de investigação, método, evidências, limitações e referências. A hierarquia abaixo demonstra o tratamento tipográfico desses elementos sem antecipar conclusões.
+
+### Dados da investigação
+
+${fence}metrics
+- label: Resultado
+  value: Não informado
+  context: Conteúdo ilustrativo; os dados da investigação ainda não foram fornecidos.
+- label: Método
+  value: A definir
+  context: Exemplo de apresentação, sem alegação sobre o projeto.
+${fence}
+
+## Registro de etapas
+
+O bloco a seguir demonstra uma linha do tempo do próprio processo de validação visual do site, não da investigação OTCC 001.
+
+${fence}timeline
+- date: 2026-12-03
+  title: Arquitetura consolidada
+  text: Os contratos e a arquitetura da v1 foram aprovados.
+- date: 2026-12-03
+  title: Validação visual
+  text: Início da revisão da home, da publicação técnica e da página de projeto.
+${fence}
+
+## Referências
+
+As fontes específicas da investigação serão acrescentadas quando o conteúdo de referência estiver disponível.
+`;
+const renderedMarkdown = await renderMarkdown(markdown, { filePath: 'otcc-001/index.md', locale: defaultLocale });
+const relatedProjects = contentEntries.projects.filter((project) => contentEntries.publications[0]?.projects?.includes(project.id));
+---
+<SiteLayout title="Investigação técnica OTCC 001" description="Exemplo visual de publicação técnica. O conteúdo específico da investigação ainda não foi fornecido.">
+  <article class="article-layout">
+    <div class="article-main">
+      <header class="article-header">
+        <p class="eyebrow">{messages.labels.technicalPublication} · {messages.labels.investigation}</p>
+        <h1 class="serif">Investigação técnica OTCC 001</h1>
+        <p class="article-deck">{messages.labels.articleDeck}</p>
+        <span class="illustrative-badge">{messages.labels.illustrativeContent}</span>
+        <div class="article-meta" style="margin-top:.85rem"><span>{messages.labels.date}: {messages.labels.notInformed}</span><span>{messages.labels.author}: {messages.labels.authorName}</span></div>
+      </header>
+      <div class="article-content prose" set:html={renderedMarkdown} />
+    </div>
+    <aside class="article-aside" aria-label={messages.labels.publication}>
+      <section class="aside-block"><h2>{messages.labels.classification}</h2><p>{messages.labels.technicalInvestigation}</p><p>{messages.labels.noSubjects}</p></section>
+      <section class="aside-block"><h2>{messages.labels.aboutContent}</h2><p>{messages.labels.contentDescription}</p></section>
+      {relatedProjects.length > 0 && <section class="aside-block"><h2>{messages.labels.relatedProject}</h2>{relatedProjects.map(({ title, href }) => <p><a href={href}>{title} ↗</a></p>)}</section>}
+      <section class="aside-block"><h2>{messages.labels.navigation}</h2><a href={collectionUrl('publications')}>{messages.labels.allPublications} ↗</a></section>
+    </aside>
+  </article>
+</SiteLayout>

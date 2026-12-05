@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787 --local --ip 127.0.0.1",
+    "dev": "node ../node_modules/wrangler/bin/wrangler.js dev --port 8787 --local --ip 127.0.0.1",
     "check": "wrangler deploy --dry-run --env=\"\" --no-autoconfig --outdir /tmp/luanmonteiro-api-dry-run",
     "types": "wrangler types",
     "migrate:local": "wrangler d1 migrations apply luanmonteiro --local -y",

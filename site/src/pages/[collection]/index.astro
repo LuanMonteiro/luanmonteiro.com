@@ -1,0 +1,27 @@
+---
+import CollectionIndex from '../../templates/collection-index.astro';
+import { contentEntries } from '../../data/content';
+import { collectionUrl, contentCollectionKeys, publicRoutes } from '../../data/routes';
+import { messages } from '../../locales';
+
+type ContentCollection = (typeof contentCollectionKeys)[number];
+
+export function getStaticPaths() {
+  return contentCollectionKeys
+    .filter((key) => contentEntries[key].length > 0)
+    .map((key) => ({
+      params: { collection: publicRoutes['pt-BR'].collections[key] },
+      props: { collection: key },
+    }));
+}
+
+interface Props { collection: ContentCollection; }
+const { collection } = Astro.props;
+---
+<CollectionIndex
+  title={messages.collections[collection]}
+  description={messages.collectionDescriptions[collection]}
+  entries={contentEntries[collection]}
+  collectionName={messages.collections[collection]}
+  canonical={collectionUrl(collection)}
+/>

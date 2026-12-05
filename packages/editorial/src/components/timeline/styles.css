@@ -1,0 +1,7 @@
+.timeline { list-style: none; margin: 1.8rem 0; padding: 0; border-left: 1px solid #b5c1cc; }
+.timeline li { position: relative; display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; margin: 0; padding: 0 0 1.5rem 1.5rem; }
+.timeline li::before { content: ""; position: absolute; top: .45rem; left: -.28rem; width: .5rem; height: .5rem; border: 1px solid var(--navy); background: var(--white); border-radius: 50%; }
+.timeline time { color: var(--navy); font-family: var(--sans); font-size: .7rem; font-weight: 650; }
+.timeline strong { font-weight: 600; }
+.timeline p { margin: .3rem 0 0; font-size: .93rem; line-height: 1.6; }
+@media (max-width: 760px) { .timeline li { grid-template-columns: 1fr; gap: .35rem; } }

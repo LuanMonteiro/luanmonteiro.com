@@ -1,0 +1,53 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ContentCard from '../components/ContentCard.astro';
+import { allEntries } from '../data/content';
+import { formatNavigation } from '../data/navigation';
+import { homeHighlights } from '../data/home';
+import { messages } from '../locales';
+
+const entriesById = new Map(allEntries.map((entry) => [entry.id, entry]));
+const highlights = homeHighlights.map(({ ref }) => {
+  const entry = entriesById.get(ref);
+  if (!entry) throw new Error(`Destaque da Home aponta para conteúdo inexistente: ${ref}`);
+  return entry;
+});
+const recentEntries = allEntries.slice(0, 4);
+const collections = formatNavigation;
+---
+<SiteLayout title={messages.home.title} description={messages.home.featuredSummary}>
+  <div class="page-width home-main">
+    <header class="home-topline">
+      <div><p class="eyebrow">luanmonteiro.com</p><h1 class="serif">{messages.home.featured}</h1></div>
+      <p>{messages.home.featuredSummary}</p>
+    </header>
+
+    <section class="home-highlights" aria-label="Conteúdos em destaque">
+      {highlights.map((entry, index) => <ContentCard entry={entry} featured={index === 0} />)}
+    </section>
+
+    <div class="home-sections">
+      <section aria-labelledby="recent-title">
+        <div class="section-bar"><h2 id="recent-title">{messages.home.recent}</h2></div>
+        <ul class="recent-list">
+          {recentEntries.map((entry) => (
+            <li class="recent-item">
+              <span class="recent-type">{entry.collectionLabel}</span>
+              <a href={entry.href}><span class="recent-title">{entry.title}</span></a>
+              <span class="recent-note">{entry.status}</span>
+            </li>
+          ))}
+          {recentEntries.length === 0 && <li class="archive-empty">{messages.home.recentEmpty}</li>}
+        </ul>
+      </section>
+      <section aria-labelledby="collections-title">
+        <div class="section-bar"><h2 id="collections-title">{messages.home.browseCollections}</h2></div>
+        <div class="collection-links">
+          {collections.map(({ label, href }) => (
+            <a class="collection-link" href={href}><strong>{label}</strong><span>{messages.collections.viewAll} ↗</span></a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</SiteLayout>

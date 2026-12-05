@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "bun:test";
 import { apiDecision } from "../scripts/api/publish";
-import { portOf, upstreamOf } from "../scripts/dev/proxy";
+import { portOf, upstreamOf, upstreamPath } from "../scripts/dev/proxy";
 import { D1_PLACEHOLDER_ID, D1_PREVIEW_ID, decidePublication, readJsonc } from "../scripts/lib/publication";
 import { confirmAudience, readEdition, repeatUntilComplete } from "../scripts/newsletter/send";
 import { brokenLinks, pathCandidates } from "../scripts/site/links";
@@ -94,11 +94,11 @@ describe("links and proxy", () => {
     expect(pathCandidates("https://example.com/x")).toBe("external");
 
     const files = [
-      { path: "index.html", html: '<a href="/publicacoes/">List</a><a href="/publicacoes/otcc-001">Item</a>' },
+      { path: "index.html", html: '<a href="/publicacoes/">List</a><a href="/publicacoes/otcc-001">Item</a><img src="/_astro/site.css"><img src="/images/cover.svg">' },
       { path: "publicacoes/index.html", html: '<a href="/api/ratings/publications/otcc-001">API</a>' },
       { path: "publicacoes/otcc-001.html", html: '<a href="https://example.com">Out</a>' },
     ];
-    const existing = new Set(files.map((file) => file.path));
+    const existing = new Set([...files.map((file) => file.path), "_astro/site.css", "images/cover.svg"]);
     expect(brokenLinks(files, (pathname) => existing.has(pathname))).toEqual([]);
     expect(brokenLinks([{ path: "index.html", html: '<a href="/missing">x</a>' }], () => false)).toHaveLength(1);
   });
@@ -111,10 +111,13 @@ describe("links and proxy", () => {
     expect(upstreamOf("/")).toBe("site");
     expect(portOf("/")).toBe(8786);
     expect(portOf("/api/newsletter/subscriptions")).toBe(8787);
+    expect(upstreamPath("/publicacoes/?q=1")).toBe("/publicacoes?q=1");
+    expect(upstreamPath("/publicacoes/otcc-001")).toBe("/publicacoes/otcc-001");
+    expect(upstreamPath("/api/ratings/publications/otcc-001")).toBe("/api/ratings/publications/otcc-001");
   });
 
-  it("recognizes a missing Astro config", () => {
-    expect(hasAstroConfig(path.join(root, "site"))).toBe(false);
+  it("recognizes the Astro config after frontend integration", () => {
+    expect(hasAstroConfig(path.join(root, "site"))).toBe(true);
   });
 });
 

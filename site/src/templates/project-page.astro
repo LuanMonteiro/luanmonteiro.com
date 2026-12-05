@@ -1,0 +1,59 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ImageGallery from '../components/ImageGallery.astro';
+import { contentEntries } from '../data/content';
+import { collectionUrl, defaultLocale } from '../data/routes';
+import { renderMarkdown } from '@luanmonteiro/editorial';
+import { messages } from '../locales';
+
+const markdown = `## Apresentação
+
+Esta página organiza a apresentação do projeto Operon Task CE. A descrição substantiva do projeto não foi incluída no material disponível para esta implementação; por isso, os trechos abaixo indicam campos a preencher e não descrevem funcionalidades.
+
+## Contexto e propósito
+
+Conteúdo aguardando o texto de referência do autor.
+
+## Desenvolvimento
+
+A página de projeto reserva espaço para contexto, decisões, etapas e materiais associados. Nenhuma característica técnica ou resultado foi inferido.
+
+`;
+const renderedMarkdown = await renderMarkdown(markdown, { filePath: 'operon-task-community-edition/index.md', locale: defaultLocale });
+const gallery = contentEntries.projects[0]?.gallery ?? [];
+const relatedPublications = contentEntries.publications.filter((publication) => publication.projects?.includes('projects/operon-task-community-edition'));
+---
+<SiteLayout title="Operon Task CE" description={messages.labels.projectPendingDescription}>
+  <article class="article-layout">
+    <div class="article-main">
+      <header class="article-header">
+        <p class="eyebrow">{messages.labels.projectName}</p>
+        <h1 class="serif">Operon Task CE</h1>
+        <p class="article-deck">{messages.labels.projectPendingDescription}</p>
+        <span class="illustrative-badge">{messages.labels.pendingDescription}</span>
+        <dl class="project-facts">
+          <div class="project-fact"><dt>{messages.labels.status}</dt><dd>{messages.labels.notInformed}</dd></div>
+          <div class="project-fact"><dt>{messages.labels.materials}</dt><dd>{messages.labels.pending}</dd></div>
+          <div class="project-fact"><dt>{messages.labels.subjects}</dt><dd>{messages.labels.notInformed}</dd></div>
+        </dl>
+      </header>
+      <figure class="project-cover">
+        <img src="/images/operon-cover.svg" alt="Capa gráfica demonstrativa; não representa uma captura ou funcionalidade do Operon Task CE." />
+        <figcaption>Imagem demonstrativa. Capturas de tela e demonstrações do projeto serão incluídas quando fornecidas.</figcaption>
+      </figure>
+      <ImageGallery images={gallery} label={messages.labels.gallery} />
+      <div class="article-content prose" set:html={renderedMarkdown} />
+      <section class="related-content" aria-labelledby="related-publications">
+        <h2 id="related-publications">{messages.labels.relatedPublications}</h2>
+        {relatedPublications.length > 0 ? (
+          <ul>{relatedPublications.map(({ title, href, description }) => <li><a href={href}>{title}</a><p>{description}</p></li>)}</ul>
+        ) : <p>{messages.labels.noRelatedPublications}</p>}
+      </section>
+    </div>
+    <aside class="article-aside" aria-label={messages.labels.projectInformation}>
+      <section class="aside-block"><h2>{messages.labels.projectName}</h2><p>Operon Task CE</p><p>{messages.labels.projectInformationInProgress}</p></section>
+      <section class="aside-block"><h2>{messages.labels.visualMaterials}</h2><p>{messages.labels.reservedMediaDescription}</p></section>
+      <section class="aside-block"><h2>{messages.labels.navigation}</h2><a href={collectionUrl('projects')}>{messages.labels.allProjects} ↗</a></section>
+    </aside>
+  </article>
+</SiteLayout>

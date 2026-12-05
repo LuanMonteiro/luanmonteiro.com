@@ -1,0 +1,50 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ContentCard from '../components/ContentCard.astro';
+import type { ContentEntry } from '../data/content';
+import { messages } from '../locales';
+
+interface Props {
+  title: string;
+  description: string;
+  entries: ContentEntry[];
+  collectionName: string;
+  canonical?: string;
+  emptyTitle?: string;
+  emptyText?: string;
+}
+
+const { title, description, entries, collectionName, canonical, emptyTitle, emptyText } = Astro.props;
+---
+<SiteLayout title={title} description={description} canonical={canonical}>
+  <section class="page-width archive-page">
+    <header class="archive-header">
+      <div><p class="eyebrow">{messages.archive.eyebrow}</p><h1 class="serif">{title}</h1></div>
+      <p class="description">{description}</p>
+    </header>
+    {entries.length > 0 && (
+      <div class="archive-tools">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder={`${messages.archive.search} ${title.toLowerCase()}`} aria-label={`${messages.archive.search} ${title.toLowerCase()}`} data-search-input /></label>
+      </div>
+    )}
+    <p class="archive-status" aria-live="polite">{entries.length} {entries.length === 1 ? messages.archive.entrySingular : messages.archive.entryPlural} em {collectionName.toLowerCase()}.</p>
+    <div class="archive-grid" data-entry-list>
+      {entries.length > 0 ? entries.map((entry) => <ContentCard entry={entry} variant="archive" />) : (
+        <div class="archive-empty"><strong>{emptyTitle ?? messages.archive.emptyTitle}</strong>{emptyText ?? messages.archive.emptyText}</div>
+      )}
+    </div>
+  </section>
+  <script>
+    const list = document.querySelector('[data-entry-list]');
+    const cards = [...(list?.querySelectorAll<HTMLElement>('[data-entry]') ?? [])];
+    const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+    const update = () => {
+      const query = input?.value.trim().toLowerCase() ?? '';
+      for (const card of cards) {
+        const matchesSearch = (card.getAttribute('data-search') ?? '').toLowerCase().includes(query);
+        card.hidden = !matchesSearch;
+      }
+    };
+    input?.addEventListener('input', update);
+  </script>
+</SiteLayout>

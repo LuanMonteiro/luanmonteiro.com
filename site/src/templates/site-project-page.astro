@@ -1,0 +1,100 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ImageGallery from '../components/ImageGallery.astro';
+import { contentEntries } from '../data/content';
+import { renderMarkdown } from '@luanmonteiro/editorial';
+import { collectionUrl, defaultLocale } from '../data/routes';
+import { messages } from '../locales';
+
+const project = contentEntries.projects.find(({ id }) => id === 'projects/luanmonteiro-com');
+if (!project) throw new Error('O projeto luanmonteiro.com precisa existir na configuração local de conteúdo.');
+
+const relatedPublications = contentEntries.publications.filter((publication) => publication.projects?.includes(project.id));
+const gallery = project.gallery ?? [];
+const repositoryUrl = project.repository ?? 'https://github.com/LuanMonteiro/luanmonteiro.com';
+const fence = String.fromCharCode(96).repeat(3);
+const documentationLinks = [
+  { label: messages.labels.architecture, href: `${repositoryUrl}/blob/main/docs/architecture.md` },
+  { label: messages.labels.contentContract, href: `${repositoryUrl}/blob/main/docs/contracts/content.md` },
+  { label: messages.labels.decisions, href: `${repositoryUrl}/blob/main/docs/adr/README.md` },
+];
+
+const projectMarkdown = `## Apresentação
+
+luanmonteiro.com é o projeto do próprio site. O repositório documenta sua arquitetura, decisões, automação e evolução. As publicações ligadas a este projeto serão relacionadas aqui quando estiverem disponíveis.
+
+## Arquitetura
+
+A arquitetura aprovada define conteúdo como fonte durável e uma saída estática para o site. O site Astro não depende da API para apresentar publicações e páginas. As responsabilidades do site, do pacote editorial, do conteúdo e da API permanecem separadas.
+
+O documento consolidado descreve a API em Hono, Workers e D1 como uma frente operacional independente. A presença desses componentes na arquitetura não significa que cada parte já esteja implementada nesta prévia.
+
+## Automação
+
+A arquitetura descreve pipelines independentes para o site, a API e o envio manual da newsletter. Para o site, especifica validação de conteúdo, build estático, geração do índice de busca, verificação de links e prévia/publicação. Esses fluxos são registrados como desenho arquitetural; esta página não afirma que estejam executando no checkout atual.
+
+## Tecnologias
+
+Esta prévia usa Astro para gerar páginas estáticas, TypeScript no código do site e Markdown para renderização editorial. O pacote editorial utiliza unified, remark, rehype, Shiki e Zod, conforme as dependências declaradas nos pacotes.
+
+A arquitetura aprovada também especifica Hono, Workers, D1 e Pagefind para as frentes operacional e de busca. Esses itens são referências arquiteturais e não são apresentados como funcionalidades ativas nesta página.
+
+## Histórico de evolução
+
+${fence}timeline
+- date: 2026-12-03
+  title: Arquitetura v1 consolidada
+  text: Arquitetura, contratos e responsabilidades foram consolidados no repositório e aprovados pelo autor.
+${fence}
+`;
+const renderedProject = await renderMarkdown(projectMarkdown, { filePath: 'luanmonteiro-com/index.md', locale: defaultLocale });
+---
+<SiteLayout title="luanmonteiro.com — projeto" description={messages.labels.projectDeck}>
+  <article class="article-layout">
+    <div class="article-main">
+      <header class="article-header">
+        <p class="eyebrow">{messages.labels.projectName}</p>
+        <h1 class="serif site-project-title">luanmonteiro.com</h1>
+        <p class="article-deck">{messages.labels.projectDeck}</p>
+        <a class="repository-link" href={repositoryUrl} target="_blank" rel="noreferrer">{messages.labels.publicRepository} ↗</a>
+      </header>
+
+      <section class="project-section" aria-labelledby="technologies-title">
+        <h2 id="technologies-title">{messages.labels.technologies}</h2>
+        <ul class="technology-list">
+          <li>Astro com saída estática</li>
+          <li>TypeScript</li>
+          <li>Markdown e pacote editorial</li>
+          <li>unified, remark, rehype, Shiki e Zod</li>
+        </ul>
+        <p class="project-note">Hono, Workers, D1 e Pagefind aparecem na arquitetura consolidada como componentes de frentes previstas. Não estão descritos aqui como funcionalidades já disponíveis.</p>
+      </section>
+
+      <div class="article-content prose" set:html={renderedProject} />
+
+      <section class="project-section" aria-labelledby="project-documents-title">
+        <h2 id="project-documents-title">{messages.labels.projectDocuments}</h2>
+        <ul class="document-links">
+          {documentationLinks.map(({ label, href }) => <li><a href={href} target="_blank" rel="noreferrer">{label} ↗</a></li>)}
+        </ul>
+      </section>
+
+      <section class="related-content" aria-labelledby="related-publications">
+        <h2 id="related-publications">{messages.labels.relatedPublications}</h2>
+        {relatedPublications.length > 0 ? (
+          <ul>{relatedPublications.map(({ title, href, description }) => <li><a href={href}>{title}</a><p>{description}</p></li>)}</ul>
+        ) : <p>{messages.labels.noProjectPublications}</p>}
+      </section>
+
+      <section class="project-section" aria-labelledby="project-gallery-title">
+        <h2 id="project-gallery-title">{messages.labels.projectGallery}</h2>
+        {gallery.length > 0 ? <ImageGallery images={gallery} label={messages.labels.projectGalleryLabel} /> : <p class="project-note">{messages.labels.noCaptures}</p>}
+      </section>
+    </div>
+    <aside class="article-aside" aria-label={messages.labels.projectInformation}>
+      <section class="aside-block"><h2>{messages.labels.projectName}</h2><p>Construção e evolução documentadas no repositório público.</p></section>
+      <section class="aside-block"><h2>{messages.labels.architecture}</h2><a href={documentationLinks[0].href} target="_blank" rel="noreferrer">{messages.labels.readArchitecture} ↗</a></section>
+      <section class="aside-block"><h2>{messages.labels.navigation}</h2><a href={collectionUrl('projects')}>{messages.labels.allProjects} ↗</a></section>
+    </aside>
+  </article>
+</SiteLayout>

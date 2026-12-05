@@ -1,0 +1,25 @@
+---
+import type { ContentImage } from '../data/content';
+import { messages } from '../locales';
+
+interface Props {
+  images: ContentImage[];
+  label?: string;
+}
+
+const { images, label = messages.labels.gallery } = Astro.props;
+---
+{images.length > 0 && (
+  <div class="media-gallery" role="group" aria-label={label}>
+    {images.map((image) => (
+      <figure class="media-gallery-item">
+        <img src={image.image} alt={image.alt} data-ratio={image.ratio} loading="lazy" />
+        {(image.caption || image.credit || image.illustrative) && <figcaption>
+          {image.caption && <span>{image.caption}</span>}
+          {image.credit && <span>{image.credit}</span>}
+          {image.illustrative && <span>{messages.labels.illustrativeImage}</span>}
+        </figcaption>}
+      </figure>
+    ))}
+  </div>
+)}

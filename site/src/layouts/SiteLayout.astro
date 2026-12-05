@@ -1,0 +1,36 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { defaultLocale } from '../data/routes';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; canonical?: string; image?: string; }
+const { title, description, canonical, image } = Astro.props;
+const path = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+const siteOrigin = Astro.site ?? new URL('https://luanmonteiro.com');
+const canonicalUrl = new URL(canonical ?? path, siteOrigin).href;
+const shareImageUrl = image ? new URL(image, siteOrigin).href : undefined;
+---
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={`${title} · luanmonteiro.com`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    {shareImageUrl && <meta property="og:image" content={shareImageUrl} />}
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title} · luanmonteiro.com</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <Header />
+      <main id="main-content"><slot /></main>
+      <Footer />
+    </div>
+  </body>
+</html>

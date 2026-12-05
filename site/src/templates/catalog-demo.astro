@@ -1,0 +1,87 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { renderMarkdown } from '@luanmonteiro/editorial';
+import figureImage from '@luanmonteiro/editorial/components/figure/study.svg?url';
+import { defaultLocale } from '../data/routes';
+
+const fence = String.fromCharCode(96).repeat(3);
+const metricsSource = [fence + 'metrics', '- label: Disponibilidade', '  value: Pendente', '  context: Exemplo de componente; não representa um resultado real.', '- label: Próxima etapa', '  value: Validação', '  context: Conteúdo demonstrativo do catálogo editorial.', fence].join('\n');
+const metricsHtml = await renderMarkdown(metricsSource, { filePath: 'catalogo-editorial/metrics.md', locale: defaultLocale });
+
+const timelineSource = [fence + 'timeline', '- date: 2026-12-03', '  title: Arquitetura consolidada', '  text: Exemplo de item cronológico baseado no registro de decisões.', '- date: 2026-12-03', '  title: Validação visual', '  text: Exemplo de item cronológico para demonstrar o componente.', fence].join('\n');
+const timelineHtml = await renderMarkdown(timelineSource, { filePath: 'catalogo-editorial/timeline.md', locale: defaultLocale });
+
+const referencesSource = [fence + 'references', '- title: Referência demonstrativa', '  source: Exemplo visual; não representa fonte da investigação.', fence].join('\n');
+const referencesHtml = await renderMarkdown(referencesSource, { filePath: 'catalogo-editorial/references.md', locale: defaultLocale });
+
+const figureSource = [fence + 'figure', 'image: ./study.svg', 'alt: Formas circulares em tons de azul-marinho e cinza sobre fundo claro.', 'caption: Composição vetorial demonstrativa do catálogo editorial.', 'credit: Produção ilustrativa para esta demonstração.', 'longDescription: Três círculos de contorno fino organizam uma forma azul-marinho central sobre fundo claro.', 'width: reading', fence].join('\n');
+const figureHtml = await renderMarkdown(figureSource, {
+  filePath: 'catalogo-editorial/figure.md',
+  locale: defaultLocale,
+  resolveImage: (path) => path === './study.svg' ? figureImage : path,
+});
+
+const inlineCode = String.fromCharCode(96);
+const nativeSource = ['## Uma seção de exemplo', '', `Um parágrafo em *itálico*, uma palavra em **destaque** e um trecho de código como ${inlineCode}const exemplo = true${inlineCode}.`, '', fence + 'typescript', 'const exemplo = "conteúdo demonstrativo";', fence, '', '> [!NOTE]', '> Um aviso em linguagem natural permanece legível como citação em qualquer renderizador Markdown.', '', '| Elemento | Apresentação |', '| --- | --- |', '| Tabela | Rolagem horizontal em telas estreitas |', '| Link | Cor de destaque com sublinhado acessível |'].join('\n');
+const nativeHtml = await renderMarkdown(nativeSource, { filePath: 'catalogo-editorial/markdown.md', locale: defaultLocale });
+const terminalSource = [fence + 'terminal', '$ comando de demonstração', 'Saída ilustrativa.', fence].join('\n');
+const terminalHtml = await renderMarkdown(terminalSource, { filePath: 'catalogo-editorial/terminal.md', locale: defaultLocale });
+---
+<SiteLayout title="Catálogo editorial" description="Demonstração pública dos componentes de conteúdo de luanmonteiro.com.">
+  <header class="catalog-page catalog-heading">
+    <p class="eyebrow">Referência visual e de autoria</p>
+    <h1 class="serif">Catálogo editorial</h1>
+    <p>Componentes de conteúdo usados para apresentar ideias, dados e referências com clareza.</p>
+  </header>
+  <div class="catalog-page">
+    <section class="catalog-example">
+      <h2 class="serif">Markdown nativo</h2>
+      <p>Elementos familiares de Markdown recebem uma tipografia consistente com a página de leitura.</p>
+      <div class="example-grid">
+        <div><h3>Fonte</h3><pre class="example-source">{nativeSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={nativeHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Terminal</h2>
+      <p>Linhas iniciadas por cifrão são comandos; as demais são saída ilustrativa.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{terminalSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={terminalHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Métricas</h2>
+      <p>Um resumo curto de valores ou estados. Use apenas quando os dados tiverem contexto e fonte claros.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{metricsSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={metricsHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Linha do tempo</h2>
+      <p>Uma sequência de eventos com data, título e breve explicação.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{timelineSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={timelineHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Figura</h2>
+      <p>Imagem com texto alternativo obrigatório, legenda, crédito e descrição detalhada opcional.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{figureSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={figureHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Referências</h2>
+      <p>Lista fontes para que o leitor possa localizar a origem das afirmações.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{referencesSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={referencesHtml} /></div>
+      </div>
+    </section>
+    <p class="example-note">Os exemplos desta página demonstram a apresentação dos componentes. Textos e dados indicados como exemplo não descrevem resultados de projetos.</p>
+  </div>
+</SiteLayout>
