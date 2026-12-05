@@ -35,12 +35,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14
       - run: bun install --frozen-lockfile
       - run: bun test
-      - run: bun run site:check
+      - name: Validate and build site
+        env:
+          APP_REVISION: ${{ github.sha }}
+          CONTENT_DIR: content
+          CONTENT_REVISION: ${{ github.sha }}
+        run: bun run site:check
+      - name: Summarize source revisions
+        env:
+          APP_REVISION: ${{ github.sha }}
+          CONTENT_REVISION: ${{ github.sha }}
+        run: |
+          {
+            echo "### Site source revisions"
+            echo "- App: `${APP_REVISION}`"
+            echo "- Content: `${CONTENT_REVISION}`"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
