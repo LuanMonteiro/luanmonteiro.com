@@ -1,6 +1,5 @@
 ---
 import type { EditorialEntry } from '../data/editorial';
-import { messages } from '../locales';
 
 interface Props {
   entry: EditorialEntry;
@@ -12,14 +11,10 @@ const { entry, featured = false, variant = 'highlight' } = Astro.props;
 const classes = variant === 'archive' ? 'highlight-card archive-card' : `highlight-card ${featured ? 'highlight-lead' : 'highlight-secondary'}`;
 ---
 <a class={classes} href={entry.href} data-entry data-search={`${entry.title} ${entry.collectionLabel} ${entry.description}`}>
-  {entry.cover ? (
-    <span class="card-image" data-ratio={entry.cover.ratio}>
-      <img src={entry.cover.image} alt={entry.cover.alt} loading={featured ? 'eager' : 'lazy'} />
-    </span>
-  ) : (
-  <span class="card-image no-image">{messages.labels.noCover}</span>
-  )}
-  <span class="card-copy">
+  {entry.cover && <span class="card-image" data-ratio={entry.cover.ratio}>
+    <img src={entry.cover.image} alt={entry.cover.alt} loading={featured ? 'eager' : 'lazy'} />
+  </span>}
+  <span class:list={['card-copy', !entry.cover && 'card-copy-no-image']}>
     <span class="card-kicker">{entry.collectionLabel}</span>
     <span class="card-title">{entry.title}</span>
     <span class="card-description">{entry.description}</span>

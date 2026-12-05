@@ -9,14 +9,24 @@ import { messages } from '../locales';
 const index = await loadEditorialIndex();
 const home = await getEntry('editorialHome', 'home');
 const configuredHighlights: { ref: string; label?: string }[] = home?.data.highlights ?? [];
+const orderedEntries = [...index.entries].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 const highlights = configuredHighlights.length
   ? configuredHighlights.map(({ ref }) => {
       const entry = index.byId.get(ref);
       if (!entry) throw new Error(`Destaque da Home aponta para conteúdo inexistente: ${ref}`);
       return entry.draft ? undefined : entry;
     }).filter((entry): entry is EditorialEntry => entry !== undefined)
-  : [...index.entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
-const recentEntries = [...index.entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+  : orderedEntries.filter((entry) => !entry.parent).slice(0, 3);
+const featuredFamilies = new Set(highlights.map((entry) => entry.sequence[0]?.id ?? entry.id));
+const recentEntries: EditorialEntry[] = [];
+const recentFamilies = new Set<string>();
+for (const entry of orderedEntries) {
+  const family = entry.sequence[0]?.id ?? entry.id;
+  if (featuredFamilies.has(family) || recentFamilies.has(family)) continue;
+  recentEntries.push(entry);
+  recentFamilies.add(family);
+  if (recentEntries.length === 4) break;
+}
 const collections = contentCollectionKeys.filter((key) => index.entries.some((entry) => entry.collection === key)).map((key) => ({ label: messages.collections[key], href: collectionUrl(key) }));
 ---
 <SiteLayout title={messages.home.title} description={messages.home.featuredSummary} canonical="/">
