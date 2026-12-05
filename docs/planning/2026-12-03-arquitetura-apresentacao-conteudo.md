@@ -1,7 +1,7 @@
 # Arquitetura de apresentação e renderização de conteúdo — luanmonteiro.com
 
 - **Data:** 2026-12-03
-- **Status:** Direção aprovada e consolidada em [`docs/contratos/catalogo-editorial.md`](../contratos/catalogo-editorial.md) e [`docs/contratos/conteudo.md`](../contratos/conteudo.md) em 2026-12-03. Mantido como registro do raciocínio. Em caso de divergência, prevalecem os contratos (ex.: páginas livres têm liberdade total; linha do tempo entrou no conjunto inicial).
+- **Status:** Direção aprovada e consolidada em [`docs/contracts/editorial-catalog.md`](../contracts/editorial-catalog.md) e [`docs/contracts/content.md`](../contracts/content.md) em 2026-12-03. Mantido como registro do raciocínio. Em caso de divergência, prevalecem os contratos (ex.: páginas livres têm liberdade total; linha do tempo entrou no conjunto inicial).
 - **Complementa:** [Arquitetura inicial, revisão 2](2026-12-03-arquitetura-inicial-revisao-2.md). Este documento substitui a seção 5.2 daquele e detalha a camada de apresentação.
 - **Escopo:** contrato entre conteúdo, componentes e apresentação. As decisões visuais detalhadas (tipografia, paleta, espaçamentos, composição) ficam para a etapa de desenvolvimento com o Codex.
 

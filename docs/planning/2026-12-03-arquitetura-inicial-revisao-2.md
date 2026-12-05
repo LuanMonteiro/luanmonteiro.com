@@ -1,7 +1,7 @@
 # Arquitetura inicial — luanmonteiro.com (revisão 2)
 
 - **Data:** 2026-12-03
-- **Status:** Consolidada em [`docs/arquitetura.md`](../arquitetura.md) e [`docs/contratos/`](../contratos/) em 2026-12-03. Mantida como registro do planejamento. Em caso de divergência, prevalecem os documentos consolidados.
+- **Status:** Consolidada em [`docs/architecture.md`](../architecture.md) e [`docs/contracts/`](../contracts/) em 2026-12-03. Mantida como registro do planejamento. Em caso de divergência, prevalecem os documentos consolidados.
 - **Escopo:** arquitetura inicial, fronteiras de componentes e estratégia de substituição incremental. Não contém código nem tarefas de desenvolvimento.
 
 ---
