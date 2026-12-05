@@ -1,15 +1,16 @@
 ---
-import { loadNavigation } from '../data/navigation';
+import { defaultLocale, publicRoutes } from '../data/routes';
 import { messages } from '../locales';
-const { aboutNavigation, collections: formatNavigation } = await loadNavigation();
+const system = publicRoutes[defaultLocale].system;
 ---
 <footer class="site-footer">
   <div class="footer-inner">
     <span class="footer-brand">luanmonteiro.com</span>
     <span>{messages.home.footerSummary}</span>
     <nav class="footer-links" aria-label={messages.navigation.footer}>
-      {formatNavigation.map(({ label, href }) => <a href={href}>{label}</a>)}
-      {aboutNavigation.map(({ label, href }) => <a href={href}>{label}</a>)}
+      <a href={`/${system.search}`}>{messages.labels.search}</a>
+      <a href={`/${system.newsletter}`}>{messages.labels.newsletter}</a>
+      <a href={`/${system.privacy}`}>{messages.labels.privacy}</a>
     </nav>
   </div>
 </footer>
