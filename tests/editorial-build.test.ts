@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,7 +17,7 @@ function write(relative: string, contents: string) {
 
 function commitFixture(message: string) {
   execFileSync('git', ['add', '-A'], { cwd: fixture });
-  execFileSync('git', ['-c', 'user.name=Editorial Test', '-c', 'user.email=editorial-test@example.invalid', 'commit', '-m', message], { cwd: fixture, stdio: 'ignore' });
+  execFileSync('git', ['-c', 'user.name=Editorial Test', '-c', 'user.email=fixture', 'commit', '-m', message], { cwd: fixture, stdio: 'ignore' });
 }
 
 function build(): ReturnType<typeof spawnSync> {
@@ -35,15 +35,18 @@ describe('sistema editorial da Content Layer', () => {
     mkdirSync(path.join(fixture, 'publications'), { recursive: true });
     execFileSync('git', ['init', '-q'], { cwd: fixture });
     execFileSync('git', ['config', 'user.name', 'Editorial Test'], { cwd: fixture });
-    execFileSync('git', ['config', 'user.email', 'editorial-test@example.invalid'], { cwd: fixture });
+    execFileSync('git', ['config', 'user.email', 'fixture'], { cwd: fixture });
     write('publications/so-um-arquivo.md', `---\ntitle: Uma publicação criada só com Markdown\n---\n\nEste primeiro parágrafo vira a descrição sem configuração adicional.\n`);
-    write('publications/com-imagem/index.md', `---\ntitle: Publicação com imagem\ncover:\n  image: ./images/capa.svg\n  alt: Capa de teste com texto alternativo\n---\n\nConteúdo com imagem.\n`);
+    write('publications/com-imagem/index.md', `---\ntitle: Publicação com imagem\ncover:\n  image: ./images/capa.svg\n  alt: Capa de teste com texto alternativo\n---\n\nConteúdo com imagem e [arquivo](./files/documento.txt) e [dados](./data/dados.json).\n`);
     write('publications/com-imagem/images/capa.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><title>Capa de teste</title></svg>`);
+    write('publications/com-imagem/files/documento.txt', 'Anexo de teste.');
+    write('publications/com-imagem/data/dados.json', '{"ok":true}');
     write('projects/projeto/index.md', `---\ntitle: Projeto relacionado\n---\n\nApresentação do projeto.\n`);
     write('publications/serie/index.md', `---\ntitle: Série de validação\nsubjects: [Astro, Editorial]\nrelated: [projects/projeto]\n---\n\nApresentação da série.\n`);
     write('publications/serie/primeira-parte/index.md', `---\ntitle: Primeira parte\norder: 1\n---\n\nConteúdo da parte.\n`);
     write('publications/serie/primeira-parte/primeira-etapa.md', `---\ntitle: Primeira etapa\norder: 1\n---\n\nConteúdo da etapa.\n`);
-    write('publications/rascunho.md', `---\ntitle: Rascunho invisível\ndraft: true\n---\n\nEste rascunho nunca deve aparecer publicamente.\n`);
+    write('publications/rascunho/index.md', `---\ntitle: Rascunho invisível\ndraft: true\ncover:\n  image: ./images/capa.svg\n  alt: Capa de rascunho\n---\n\nEste rascunho nunca deve aparecer publicamente.\n`);
+    write('publications/rascunho/images/capa.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><title>Rascunho</title></svg>`);
     commitFixture('fixture editorial válido');
   });
 
@@ -56,7 +59,10 @@ describe('sistema editorial da Content Layer', () => {
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-etapa.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'com-imagem', 'images', 'capa.svg'))).toBe(true);
-    expect(readFileSync(path.join(dist, 'publicacoes', 'com-imagem.html'), 'utf8')).toContain('/publicacoes/com-imagem/images/capa.svg');
+    const withImage = readFileSync(path.join(dist, 'publicacoes', 'com-imagem.html'), 'utf8');
+    expect(withImage).toContain('/publicacoes/com-imagem/images/capa.svg');
+    expect(withImage).toContain('/publicacoes/com-imagem/arquivos/documento.txt');
+    expect(withImage).toContain('/publicacoes/com-imagem/dados/dados.json');
     expect(existsSync(path.join(dist, 'publicacoes', 'rascunho.html'))).toBe(false);
     expect(existsSync(path.join(dist, 'publicacoes', 'rascunho', 'images', 'capa.svg'))).toBe(false);
     const page = readFileSync(path.join(dist, 'publicacoes', 'serie.html'), 'utf8');
@@ -77,6 +83,9 @@ describe('sistema editorial da Content Layer', () => {
     const result = spawnSync(path.join(root, 'site', 'node_modules', '.bin', 'pagefind'), ['--site', 'dist'], { cwd: path.join(root, 'site'), encoding: 'utf8', timeout: 60_000 });
     expect(result.status).toBe(0);
     expect(existsSync(path.join(dist, 'pagefind', 'pagefind-entry.json'))).toBe(true);
+    const fragments = readdirSync(path.join(dist, 'pagefind', 'fragment'), { recursive: true }).filter((file) => typeof file === 'string');
+    const indexedText = fragments.map((file) => readFileSync(path.join(dist, 'pagefind', 'fragment', file), 'utf8')).join('\n');
+    expect(indexedText).not.toContain('Rascunho invisível');
   }, 60_000);
 
   test('referências inválidas e IDs duplicados falham o build', () => {

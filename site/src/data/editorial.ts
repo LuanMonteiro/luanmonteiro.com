@@ -1,7 +1,7 @@
 import { getCollection, render } from 'astro:content';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { basename, dirname, relative, resolve } from 'node:path';
 import type { Collection } from '@luanmonteiro/contract-api';
 import { contentUrl, defaultLocale, publicRoutes } from './routes';
 import { messages } from '../locales';
@@ -37,7 +37,7 @@ const reservedPageSlugs = new Set([
 
 function cleanDescription(body: string): string {
   const paragraph = body.replace(/^---[\s\S]*?---\s*/m, '').split(/\n\s*\n/).find((item) => item.trim() && !/^```/.test(item.trim())) ?? '';
-  const plain = paragraph.replace(/[`*_>#\[\]()]|!\[[^\]]*\]\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  const plain = paragraph.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*_>#]/g, '').replace(/\s+/g, ' ').trim();
   if (!plain) return '';
   if (plain.length <= 160) return plain;
   const clipped = plain.slice(0, 160).replace(/\s+\S*$/, '').trim();
@@ -52,7 +52,8 @@ function dateFromGit(sourcePath: string): { date: string; lastmod?: string } {
   const relativeSource = relative(contentRoot, sourcePath);
   try {
     const first = execFileSync('git', ['log', '--follow', '--format=%cI', '--reverse', '--', relativeSource], { cwd: contentRoot, encoding: 'utf8' }).trim().split('\n')[0];
-    const last = execFileSync('git', ['log', '-1', '--format=%cI', '--', relativeSource], { cwd: contentRoot, encoding: 'utf8' }).trim();
+    const packagePath = basename(sourcePath).toLowerCase().startsWith('index.') ? dirname(sourcePath) : sourcePath;
+    const last = execFileSync('git', ['log', '-1', '--format=%cI', '--', relative(contentRoot, packagePath)], { cwd: contentRoot, encoding: 'utf8' }).trim();
     if (first) return { date: new Date(first).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }), lastmod: last ? new Date(last).toISOString() : undefined };
   } catch { /* New files in a fixture can supply an explicit date. */ }
   throw new Error(`Não foi possível obter a data do Git para ${sourcePath}. Informe date ou disponibilize o histórico da fonte editorial.`);
@@ -165,7 +166,7 @@ export async function loadEditorialIndex() {
       entries.push({
         id, slug, collection, collectionLabel: messages.collections[collection], href: contentUrl(collection, slug), title,
         description, date, updated: data.updated ? publicDate(data.updated) : undefined,
-        draft: Boolean(data.draft), layout, type: data.type ?? (collection === 'publications' ? 'article' : undefined), status: data.status,
+        draft: Boolean(data.draft), layout, type: data.type, status: data.status,
         rateable: data.rateable, image: shareImage, imageAlt: data.image ? data.imageAlt : data.cover?.alt,
         cover: normalizedMedia(data.cover), gallery: (data.gallery ?? []).map(normalizedMedia), repository: data.repository,
         website: data.website, subjects: (data.subjects ?? []).map((label: string) => ({ slug: slugifySubject(label), label })),
@@ -196,6 +197,7 @@ export async function loadEditorialIndex() {
       parent.children.push(entry);
     }
   }
+  for (const entry of entries) if (entry.collection === 'publications') entry.type ??= 'article';
   for (const entry of entries) {
     for (const ref of entry.related) {
       const target = byId.get(ref);
