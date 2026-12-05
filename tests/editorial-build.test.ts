@@ -1,0 +1,95 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const fixture = path.join(root, 'tests', 'fixtures', 'editorial-build');
+const dist = path.join(root, 'site', 'dist');
+const bun = process.execPath;
+
+function write(relative: string, contents: string) {
+  const file = path.join(fixture, relative);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, contents);
+}
+
+function commitFixture(message: string) {
+  execFileSync('git', ['add', '-A'], { cwd: fixture });
+  execFileSync('git', ['-c', 'user.name=Editorial Test', '-c', 'user.email=editorial-test@example.invalid', 'commit', '-m', message], { cwd: fixture, stdio: 'ignore' });
+}
+
+function build(): ReturnType<typeof spawnSync> {
+  return spawnSync(bun, ['run', '--filter', '@luanmonteiro/site', 'build'], {
+    cwd: root,
+    env: { ...process.env, CONTENT_DIR: path.relative(root, fixture), CONTENT_REVISION: '', APP_REVISION: '' },
+    encoding: 'utf8',
+    timeout: 180_000,
+  });
+}
+
+describe('sistema editorial da Content Layer', () => {
+  beforeAll(() => {
+    rmSync(fixture, { recursive: true, force: true });
+    mkdirSync(path.join(fixture, 'publications'), { recursive: true });
+    execFileSync('git', ['init', '-q'], { cwd: fixture });
+    execFileSync('git', ['config', 'user.name', 'Editorial Test'], { cwd: fixture });
+    execFileSync('git', ['config', 'user.email', 'editorial-test@example.invalid'], { cwd: fixture });
+    write('publications/so-um-arquivo.md', `---\ntitle: Uma publicação criada só com Markdown\n---\n\nEste primeiro parágrafo vira a descrição sem configuração adicional.\n`);
+    write('publications/com-imagem/index.md', `---\ntitle: Publicação com imagem\ncover:\n  image: ./images/capa.svg\n  alt: Capa de teste com texto alternativo\n---\n\nConteúdo com imagem.\n`);
+    write('publications/com-imagem/images/capa.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><title>Capa de teste</title></svg>`);
+    write('projects/projeto/index.md', `---\ntitle: Projeto relacionado\n---\n\nApresentação do projeto.\n`);
+    write('publications/serie/index.md', `---\ntitle: Série de validação\nsubjects: [Astro, Editorial]\nrelated: [projects/projeto]\n---\n\nApresentação da série.\n`);
+    write('publications/serie/primeira-parte/index.md', `---\ntitle: Primeira parte\norder: 1\n---\n\nConteúdo da parte.\n`);
+    write('publications/serie/primeira-parte/primeira-etapa.md', `---\ntitle: Primeira etapa\norder: 1\n---\n\nConteúdo da etapa.\n`);
+    write('publications/rascunho.md', `---\ntitle: Rascunho invisível\ndraft: true\n---\n\nEste rascunho nunca deve aparecer publicamente.\n`);
+    commitFixture('fixture editorial válido');
+  });
+
+  afterAll(() => rmSync(fixture, { recursive: true, force: true }));
+
+  test('Markdown mínimo, mídia, série, relação, assuntos, rascunhos e saídas', () => {
+    const result = build();
+    expect(result.status).toBe(0);
+    expect(existsSync(path.join(dist, 'publicacoes', 'so-um-arquivo.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'publicacoes', 'primeira-etapa.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'publicacoes', 'com-imagem', 'images', 'capa.svg'))).toBe(true);
+    expect(existsSync(path.join(dist, 'publicacoes', 'rascunho.html'))).toBe(false);
+    expect(existsSync(path.join(dist, 'publicacoes', 'rascunho', 'images', 'capa.svg'))).toBe(false);
+    const page = readFileSync(path.join(dist, 'publicacoes', 'serie.html'), 'utf8');
+    expect(page).toContain('Primeira parte');
+    expect(page).toContain('Astro');
+    expect(page).toContain('application/ld+json');
+    expect(readFileSync(path.join(dist, 'projetos', 'projeto.html'), 'utf8')).toContain('Série de validação');
+    expect(existsSync(path.join(dist, 'publicacoes', 'serie', 'primeira-parte.html'))).toBe(false);
+    expect(existsSync(path.join(dist, 'assuntos', 'astro.html'))).toBe(true);
+    expect(readFileSync(path.join(dist, 'rss.xml'), 'utf8')).toContain('Primeira etapa');
+    expect(readFileSync(path.join(dist, 'sitemap.xml'), 'utf8')).toContain('/publicacoes/primeira-etapa');
+    expect(readFileSync(path.join(dist, 'rateable-content.json'), 'utf8')).not.toContain('rascunho');
+    expect(readFileSync(path.join(dist, 'llms.txt'), 'utf8')).not.toContain('rascunho');
+    expect(readFileSync(path.join(dist, 'build-info.json'), 'utf8')).toContain('contentRevision');
+  }, 180_000);
+
+  test('Pagefind indexa a saída editorial gerada', () => {
+    const result = spawnSync(path.join(root, 'site', 'node_modules', '.bin', 'pagefind'), ['--site', 'dist'], { cwd: path.join(root, 'site'), encoding: 'utf8', timeout: 60_000 });
+    expect(result.status).toBe(0);
+    expect(existsSync(path.join(dist, 'pagefind', 'pagefind-entry.json'))).toBe(true);
+  }, 60_000);
+
+  test('referências inválidas e IDs duplicados falham o build', () => {
+    write('publications/referencia-invalida.md', `---\ntitle: Referência inválida\ndate: 2026-12-05\nrelated: [projects/inexistente]\n---\n\nDescrição.\n`);
+    commitFixture('fixture de referência inválida');
+    const invalidReference = build();
+    expect(invalidReference.status).not.toBe(0);
+    expect(`${invalidReference.stdout}\n${invalidReference.stderr}`).toContain('Referência inválida');
+    rmSync(path.join(fixture, 'publications', 'referencia-invalida.md'));
+    write('publications/duplicado.md', `---\ntitle: Primeiro slug\ndate: 2026-12-05\n---\n\nTexto.\n`);
+    write('publications/duplicado/index.md', `---\ntitle: Segundo slug\ndate: 2026-12-05\n---\n\nTexto.\n`);
+    commitFixture('fixture de IDs duplicados');
+    const duplicateId = build();
+    expect(duplicateId.status).not.toBe(0);
+    expect(`${duplicateId.stdout}\n${duplicateId.stderr}`).toContain('duplicado');
+  }, 360_000);
+});

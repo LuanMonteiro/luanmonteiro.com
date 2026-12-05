@@ -1,25 +1,29 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ContentCard from '../components/ContentCard.astro';
-import { allEntries } from '../data/content';
-import { formatNavigation } from '../data/navigation';
-import { homeHighlights } from '../data/home';
+import { getEntry } from 'astro:content';
+import { loadEditorialIndex } from '../data/editorial';
+import type { EditorialEntry } from '../data/editorial';
+import { collectionUrl, contentCollectionKeys } from '../data/routes';
 import { messages } from '../locales';
-
-const entriesById = new Map(allEntries.map((entry) => [entry.id, entry]));
-const highlights = homeHighlights.map(({ ref }) => {
-  const entry = entriesById.get(ref);
-  if (!entry) throw new Error(`Destaque da Home aponta para conteúdo inexistente: ${ref}`);
-  return entry;
-});
-const recentEntries = allEntries.slice(0, 4);
-const collections = formatNavigation;
+const index = await loadEditorialIndex();
+const home = await getEntry('editorialHome', 'home');
+const configuredHighlights: { ref: string; label?: string }[] = home?.data.highlights ?? [];
+const highlights = configuredHighlights.length
+  ? configuredHighlights.map(({ ref }) => {
+      const entry = index.byId.get(ref);
+      if (!entry) throw new Error(`Destaque da Home aponta para conteúdo inexistente: ${ref}`);
+      return entry.draft ? undefined : entry;
+    }).filter((entry): entry is EditorialEntry => entry !== undefined)
+  : [...index.entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+const recentEntries = [...index.entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+const collections = contentCollectionKeys.filter((key) => index.entries.some((entry) => entry.collection === key)).map((key) => ({ label: messages.collections[key], href: collectionUrl(key) }));
 ---
 <SiteLayout title={messages.home.title} description={messages.home.featuredSummary}>
   <div class="page-width home-main">
     <header class="home-topline">
       <div><p class="eyebrow">luanmonteiro.com</p><h1 class="serif">{messages.home.featured}</h1></div>
-      <p>{messages.home.featuredSummary}</p>
+      <p>{home?.data.intro ?? messages.home.featuredSummary}</p>
     </header>
 
     <section class="home-highlights" aria-label="Conteúdos em destaque">
@@ -34,7 +38,7 @@ const collections = formatNavigation;
             <li class="recent-item">
               <span class="recent-type">{entry.collectionLabel}</span>
               <a href={entry.href}><span class="recent-title">{entry.title}</span></a>
-              <span class="recent-note">{entry.status}</span>
+              <span class="recent-note">{entry.status ?? ''}</span>
             </li>
           ))}
           {recentEntries.length === 0 && <li class="archive-empty">{messages.home.recentEmpty}</li>}

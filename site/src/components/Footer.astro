@@ -1,6 +1,7 @@
 ---
-import { aboutNavigation, formatNavigation } from '../data/navigation';
+import { loadNavigation } from '../data/navigation';
 import { messages } from '../locales';
+const { aboutNavigation, collections: formatNavigation } = await loadNavigation();
 ---
 <footer class="site-footer">
   <div class="footer-inner">

@@ -1,27 +1,18 @@
 ---
 import CollectionIndex from '../../templates/collection-index.astro';
-import { contentEntries } from '../../data/content';
+import { loadEditorialIndex } from '../../data/editorial';
 import { collectionUrl, contentCollectionKeys, publicRoutes } from '../../data/routes';
 import { messages } from '../../locales';
 
-type ContentCollection = (typeof contentCollectionKeys)[number];
-
-export function getStaticPaths() {
-  return contentCollectionKeys
-    .filter((key) => contentEntries[key].length > 0)
-    .map((key) => ({
-      params: { collection: publicRoutes['pt-BR'].collections[key] },
-      props: { collection: key },
-    }));
+export async function getStaticPaths() {
+  const { entries } = await loadEditorialIndex();
+  return contentCollectionKeys.filter((key) => entries.some((entry) => entry.collection === key)).map((collection) => ({
+    params: { collection: publicRoutes['pt-BR'].collections[collection] }, props: { collection },
+  }));
 }
 
-interface Props { collection: ContentCollection; }
 const { collection } = Astro.props;
+const { entries } = await loadEditorialIndex();
+const collectionEntries = entries.filter((entry) => entry.collection === collection && !entry.parent);
 ---
-<CollectionIndex
-  title={messages.collections[collection]}
-  description={messages.collectionDescriptions[collection]}
-  entries={contentEntries[collection]}
-  collectionName={messages.collections[collection]}
-  canonical={collectionUrl(collection)}
-/>
+<CollectionIndex title={messages.collections[collection]} description={messages.collectionDescriptions[collection]} entries={collectionEntries} collectionName={messages.collections[collection]} canonical={collectionUrl(collection)} />

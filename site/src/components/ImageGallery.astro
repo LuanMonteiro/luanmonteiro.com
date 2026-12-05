@@ -1,9 +1,9 @@
 ---
-import type { ContentImage } from '../data/content';
+import type { EditorialEntry } from '../data/editorial';
 import { messages } from '../locales';
 
 interface Props {
-  images: ContentImage[];
+  images: EditorialEntry['gallery'];
   label?: string;
 }
 
@@ -14,10 +14,9 @@ const { images, label = messages.labels.gallery } = Astro.props;
     {images.map((image) => (
       <figure class="media-gallery-item">
         <img src={image.image} alt={image.alt} data-ratio={image.ratio} loading="lazy" />
-        {(image.caption || image.credit || image.illustrative) && <figcaption>
+        {(image.caption || image.credit) && <figcaption>
           {image.caption && <span>{image.caption}</span>}
           {image.credit && <span>{image.credit}</span>}
-          {image.illustrative && <span>{messages.labels.illustrativeImage}</span>}
         </figcaption>}
       </figure>
     ))}

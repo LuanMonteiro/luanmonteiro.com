@@ -1,25 +1,23 @@
-import { allEntries, contentEntries } from '../data/content';
-import { collectionUrl, contentCollectionKeys, defaultLocale, publicRoutes } from '../data/routes';
+import { loadEditorialIndex } from '../data/editorial';
+import { defaultLocale, publicRoutes } from '../data/routes';
 
 export const prerender = true;
+const xml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
-function location(path: string): string {
-  return `<url><loc>https://luanmonteiro.com${path}</loc></url>`;
-}
-
-const collectionUrls = contentCollectionKeys
-  .filter((collection) => contentEntries[collection].length > 0)
-  .map((collection) => collectionUrl(collection));
-const routes = [
-  '/',
-  ...collectionUrls,
-  ...allEntries.map(({ href }) => href),
-  `/${publicRoutes[defaultLocale].system.editorialCatalog}`,
-];
-
-export function GET() {
-  const body = routes.map(location).join('');
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`, {
-    headers: { 'content-type': 'application/xml; charset=utf-8' },
-  });
+export async function GET() {
+  const { entries } = await loadEditorialIndex();
+  const routes = new Map<string, string | undefined>([
+    ['/', undefined], [`/${publicRoutes[defaultLocale].system.editorialCatalog}`, undefined],
+    [`/${publicRoutes[defaultLocale].system.subjects}`, undefined],
+  ]);
+  for (const collection of new Set(entries.map(({ collection }) => collection))) {
+    const segment = publicRoutes[defaultLocale].collections[collection];
+    if (segment) routes.set(`/${segment}/`, undefined);
+  }
+  for (const entry of entries) routes.set(entry.href, entry.lastmod);
+  for (const subject of new Set(entries.flatMap((entry) => entry.subjects.map((item) => item.slug)))) {
+    routes.set(`/${publicRoutes[defaultLocale].system.subjects}/${subject}`, undefined);
+  }
+  const body = [...routes].map(([path, lastmod]) => `<url><loc>${xml(new URL(path, 'https://luanmonteiro.com').href)}</loc>${lastmod ? `<lastmod>${xml(lastmod)}</lastmod>` : ''}</url>`).join('');
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
 }

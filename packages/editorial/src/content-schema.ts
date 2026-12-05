@@ -1,0 +1,59 @@
+import { z } from 'zod';
+import { parse } from 'yaml';
+
+export const parseEditorialYaml = (source: string) => parse(source);
+
+const mediaSchema = z.strictObject({
+  image: z.string().min(1),
+  alt: z.string().trim().min(1),
+  caption: z.string().optional(),
+  credit: z.string().optional(),
+});
+
+const common = {
+  title: z.string().trim().min(1, 'O campo title não pode ficar vazio.'),
+  description: z.string().trim().min(1).optional(),
+  date: z.coerce.date().optional(),
+  updated: z.coerce.date().optional(),
+  draft: z.boolean().default(false),
+  layout: z.enum(['editorial', 'technical', 'project', 'freeform']).optional(),
+  subjects: z.array(z.string().trim().min(1)).optional(),
+  related: z.array(z.string().regex(/^(publications|projects|ventures|resources|pages)\/[a-z0-9]+(?:-[a-z0-9]+)*$/)).optional(),
+  cover: mediaSchema.optional(),
+  gallery: z.array(mediaSchema).optional(),
+  image: z.string().min(1).optional(),
+  imageAlt: z.string().trim().min(1).optional(),
+};
+
+export const publicationSchema = z.strictObject({
+  ...common,
+  type: z.enum(['article', 'investigation', 'documentation', 'note']).optional(),
+  rateable: z.boolean().default(true),
+  order: z.number().int().optional(),
+});
+
+export const projectSchema = z.strictObject({
+  ...common,
+  status: z.enum(['planned', 'active', 'paused', 'ended']).optional(),
+  repository: z.url().optional(),
+  website: z.url().optional(),
+});
+
+export const ventureSchema = z.strictObject({ ...common, website: z.url().optional(), founded: z.union([z.string(), z.number()]).optional() });
+export const resourceSchema = z.strictObject({
+  ...common,
+  type: z.enum(['file', 'tool', 'reference', 'material']).default('material'),
+  file: z.string().optional(), url: z.url().optional(), rateable: z.boolean().default(true),
+});
+export const pageSchema = z.strictObject(common);
+
+export const homeSchema = z.strictObject({
+  intro: z.string().optional(),
+  highlights: z.array(z.strictObject({ ref: z.string(), label: z.string().optional() })).optional(),
+});
+export const navigationSchema = z.strictObject({
+  about: z.array(z.strictObject({ ref: z.string(), label: z.string().optional() })).optional(),
+});
+
+export type EditorialCollection = 'publications' | 'projects' | 'ventures' | 'resources' | 'pages';
+export type EditorialData = z.infer<typeof publicationSchema | typeof projectSchema | typeof ventureSchema | typeof resourceSchema | typeof pageSchema>;

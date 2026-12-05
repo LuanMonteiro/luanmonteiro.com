@@ -1,49 +1,27 @@
 ---
-import TechnicalPublication from '../templates/technical-publication.astro';
-import ProjectPage from '../templates/project-page.astro';
-import SiteProjectPage from '../templates/site-project-page.astro';
 import CatalogDemo from '../templates/catalog-demo.astro';
-import { allEntries } from '../data/content';
+import ContentPage from '../templates/content-page.astro';
+import { loadEditorialIndex, type EditorialEntry } from '../data/editorial';
 import { defaultLocale, publicRoutes } from '../data/routes';
-import { subjectNavigation } from '../data/navigation';
 
-export function getStaticPaths() {
-  const supportedEntryIds = [
-    'publications/otcc-001',
-    'projects/operon-task-community-edition',
-    'projects/luanmonteiro-com',
+const index = await loadEditorialIndex();
+export async function getStaticPaths() {
+  const { entries, subjects } = await loadEditorialIndex();
+  const subjectSegment = publicRoutes[defaultLocale].system.subjects;
+  const catalogSegment = publicRoutes[defaultLocale].system.editorialCatalog;
+  return [
+    ...entries.map((entry) => ({ params: { path: entry.href.replace(/^\//, '') }, props: { kind: 'content' as const, entry } })),
+    ...subjects.map((subject) => ({ params: { path: `${subjectSegment}/${subject.slug}` }, props: { kind: 'subject' as const, subject } })),
+    { params: { path: subjectSegment }, props: { kind: 'subjects' as const, subjects } },
+    { params: { path: catalogSegment }, props: { kind: 'catalog' as const } },
   ];
-  const contentPages = allEntries.map(({ id, href }) => {
-    if (!supportedEntryIds.includes(id)) throw new Error(`Conteúdo sem template: ${id}`);
-    return { params: { path: href.replace(/^\//, '') }, props: { page: id } };
-  });
-  const subjectPages = subjectNavigation.map(({ href }) => ({
-    params: { path: href.replace(/^\//, '') },
-    props: { page: 'subject' },
-  }));
-  const systemPages = [
-    { params: { path: publicRoutes[defaultLocale].system.editorialCatalog }, props: { page: 'catalog' } },
-  ];
-  return [...contentPages, ...systemPages, ...subjectPages];
 }
 
-type Page = 'publications/otcc-001' | 'projects/operon-task-community-edition' | 'projects/luanmonteiro-com' | 'catalog' | 'subject';
-interface Props { page: Page; }
-const { page } = Astro.props;
-  const subjectSlug = Astro.params.path?.startsWith(`${publicRoutes[defaultLocale].system.subjects}/`)
-  ? Astro.params.path.slice(publicRoutes[defaultLocale].system.subjects.length + 1)
-  : undefined;
-const subjectEntries = subjectSlug
-  ? allEntries.filter((entry) => entry.subjects?.some((subject) => subject.slug === subjectSlug))
-  : [];
+type Props = { kind: 'content'; entry: EditorialEntry } | { kind: 'subject'; subject: { slug: string; label: string } } | { kind: 'subjects'; subjects: { slug: string; label: string }[] } | { kind: 'catalog' };
+const props = Astro.props as Props;
+const subjectEntries = props.kind === 'subject' ? index.entries.filter((item) => item.subjects.some((tag) => tag.slug === props.subject.slug)) : [];
 ---
-{page === 'publications/otcc-001' && <TechnicalPublication />}
-{page === 'projects/operon-task-community-edition' && <ProjectPage />}
-{page === 'projects/luanmonteiro-com' && <SiteProjectPage />}
-{page === 'catalog' && <CatalogDemo />}
-{page === 'subject' && (
-  <section class="page-width archive-page">
-    <header class="archive-header"><div><p class="eyebrow">Assunto</p><h1 class="serif">{subjectSlug}</h1></div></header>
-    <div class="archive-grid">{subjectEntries.map((entry) => <a class="highlight-card archive-card" href={entry.href}><span class="card-title">{entry.title}</span><span class="card-description">{entry.description}</span></a>)}</div>
-  </section>
-)}
+{props.kind === 'catalog' && <CatalogDemo />}
+{props.kind === 'content' && <ContentPage entry={props.entry} />}
+{props.kind === 'subject' && <ContentPage subject={props.subject} entries={subjectEntries} />}
+{props.kind === 'subjects' && <ContentPage subjects={props.subjects} />}

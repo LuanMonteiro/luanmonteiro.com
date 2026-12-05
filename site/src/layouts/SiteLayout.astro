@@ -4,8 +4,8 @@ import Footer from '../components/Footer.astro';
 import { defaultLocale } from '../data/routes';
 import '../styles/global.css';
 
-interface Props { title: string; description: string; canonical?: string; image?: string; }
-const { title, description, canonical, image } = Astro.props;
+interface Props { title: string; description: string; canonical?: string; image?: string; jsonLd?: Record<string, unknown>; }
+const { title, description, canonical, image, jsonLd } = Astro.props;
 const path = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
 const siteOrigin = Astro.site ?? new URL('https://luanmonteiro.com');
 const canonicalUrl = new URL(canonical ?? path, siteOrigin).href;
@@ -23,6 +23,7 @@ const shareImageUrl = image ? new URL(image, siteOrigin).href : undefined;
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:type" content="website" />
     {shareImageUrl && <meta property="og:image" content={shareImageUrl} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <meta name="theme-color" content="#ffffff" />
     <title>{title} · luanmonteiro.com</title>
   </head>

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const contentDirectory = path.join(root, 'content');
+const contentDirectory = path.resolve(root, process.env.CONTENT_DIR ?? 'content');
 const translationIndexPattern = /^index\.[a-z]{2}(?:-[a-z]{2,4})?\.(?:md|mdx)$/i;
 
 function visit(directory: string): void {

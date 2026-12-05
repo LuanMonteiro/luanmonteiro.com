@@ -20,7 +20,7 @@ type MarkdownNode = {
   position?: { start?: { line?: number } };
 };
 type SourceFile = { path?: string };
-type RenderOptions = { filePath?: string; resolveImage?: (path: string) => string; locale: EditorialLocale };
+type RenderOptions = { filePath?: string; resolveImage?: (path: string) => string; resolveLink?: (path: string) => string; locale: EditorialLocale };
 type ImageResolver = (path: string) => string;
 
 function rejectRawHtml() {
@@ -172,6 +172,22 @@ function renderFiguresAndAlerts(resolveImage: ImageResolver, locale: EditorialLo
   };
 }
 
+function resolveLinks(resolveLink?: (path: string) => string) {
+  return (tree: MarkdownNode, file: SourceFile) => {
+    if (!resolveLink) return;
+    const visit = (node: MarkdownNode): void => {
+      if (node.tagName === 'a' && typeof node.properties?.href === 'string' && node.properties.href.startsWith('.')) {
+        try { node.properties.href = resolveLink(node.properties.href); }
+        catch (error) {
+          throw new Error(`${file.path ?? 'content.md'}: link relativo inválido: ${node.properties.href}. ${error instanceof Error ? error.message : ''}`);
+        }
+      }
+      node.children?.forEach(visit);
+    };
+    visit(tree);
+  };
+}
+
 export async function renderMarkdown(source: string, renderOptions: RenderOptions): Promise<string> {
   const filePath = renderOptions.filePath ?? 'content.md';
   const resolveImage = renderOptions.resolveImage ?? ((path: string) => path);
@@ -182,6 +198,7 @@ export async function renderMarkdown(source: string, renderOptions: RenderOption
     .use(validateHeadingLevels)
     .use(remarkRehype, { allowDangerousHtml: false })
     .use(renderCatalogComponents, resolveImage, renderOptions.locale)
+    .use(resolveLinks, renderOptions.resolveLink)
     .use(renderCodeBlocks, renderOptions.locale)
     .use(renderFiguresAndAlerts, resolveImage, renderOptions.locale)
     .use(rehypeStringify);

@@ -1,8 +1,9 @@
 ---
-import { aboutNavigation, formatNavigation, subjectNavigation } from '../data/navigation';
+import { loadNavigation } from '../data/navigation';
 import { defaultLocale, publicRoutes } from '../data/routes';
 import { messages } from '../locales';
 
+const { aboutNavigation, collections: formatNavigation, subjectNavigation } = await loadNavigation();
 const currentPath = Astro.url.pathname;
 const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(href);
 ---

@@ -1,13 +1,13 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ContentCard from '../components/ContentCard.astro';
-import type { ContentEntry } from '../data/content';
+import type { EditorialEntry } from '../data/editorial';
 import { messages } from '../locales';
 
 interface Props {
   title: string;
   description: string;
-  entries: ContentEntry[];
+  entries: EditorialEntry[];
   collectionName: string;
   canonical?: string;
   emptyTitle?: string;

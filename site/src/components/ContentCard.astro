@@ -1,9 +1,9 @@
 ---
-import type { ContentEntry } from '../data/content';
+import type { EditorialEntry } from '../data/editorial';
 import { messages } from '../locales';
 
 interface Props {
-  entry: ContentEntry;
+  entry: EditorialEntry;
   featured?: boolean;
   variant?: 'highlight' | 'archive';
 }
@@ -20,7 +20,7 @@ const classes = variant === 'archive' ? 'highlight-card archive-card' : `highlig
   <span class="card-image no-image">{messages.labels.noCover}</span>
   )}
   <span class="card-copy">
-    <span class="card-kicker">{entry.collectionLabel}{entry.cover?.illustrative && <span class="illustrative-label">{messages.labels.illustrativeImage}</span>}</span>
+    <span class="card-kicker">{entry.collectionLabel}</span>
     <span class="card-title">{entry.title}</span>
     <span class="card-description">{entry.description}</span>
   </span>
