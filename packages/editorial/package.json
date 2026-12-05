@@ -1,0 +1,7 @@
+{
+  "name": "@luanmonteiro/editorial",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Workspace reserved for the editorial catalog. Implementation belongs to Codex."
+}

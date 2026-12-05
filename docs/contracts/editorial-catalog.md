@@ -2,7 +2,7 @@
 
 - **Status:** Aceito em 2026-12-03.
 - **Partes:** autores (humanos e agentes) ↔ pacote editorial (Codex) ↔ site (Codex).
-- **Implementação:** `pacotes/editorial/`.
+- **Implementação:** `packages/editorial/`.
 - **Decisões visuais:** do Codex, com aprovação do autor no Marco 1.
 
 ---
@@ -15,7 +15,7 @@ O conteúdo declara **o que** apresentar (uma métrica, uma linha do tempo, uma 
 
 ## 2. Mecanismo de extensão (sem framework próprio)
 
-Cada componente é uma pasta em `pacotes/editorial/componentes/{nome}/` contendo:
+Cada componente é uma pasta em `packages/editorial/components/{name}/` contendo:
 
 | Item | Função |
 |---|---|
@@ -43,7 +43,7 @@ O **registro** do catálogo é um mapa simples `nome → definição`. Os plugin
 |---|---|---|
 | **Markdown** | Padrão | CommonMark + GFM + blocos do catálogo |
 | **MDX** | Composições com conteúdo aninhado, ou interatividade ligada à posição no texto | Sem `import`, `export` ou expressões. Componentes do catálogo são injetados pelo layout. Primeira linha: comentário justificando o uso de MDX |
-| **Página Astro** | Páginas livres | Liberdade total ([contrato de conteúdo, seção 7](conteudo.md#7-páginas-livres-em-astro)). Pode usar o catálogo pelos adaptadores Astro |
+| **Página Astro** | Páginas livres | Liberdade total ([contrato de conteúdo, seção 7](content.md#7-páginas-livres-em-astro)). Pode usar o catálogo pelos adaptadores Astro |
 
 ---
 

@@ -1,7 +1,7 @@
 # Arquitetura inicial — luanmonteiro.com (revisão 2)
 
 - **Data:** 2026-12-03
-- **Status:** Consolidada em [`docs/arquitetura.md`](../arquitetura.md) e [`docs/contratos/`](../contratos/) em 2026-12-03. Mantida como registro do planejamento. Em caso de divergência, prevalecem os documentos consolidados.
+- **Status:** Consolidada em [`docs/architecture.md`](../architecture.md) e [`docs/contracts/`](../contracts/) em 2026-12-03. Mantida como registro do planejamento. Em caso de divergência, prevalecem os documentos consolidados.
 - **Escopo:** arquitetura inicial, fronteiras de componentes e estratégia de substituição incremental. Não contém código nem tarefas de desenvolvimento.
 
 ---
@@ -13,7 +13,7 @@
 | Idioma | Bilíngue PT/EN | **Somente português.** Removidos i18n, `hreflang`, `translationKey`, prefixos de idioma e RSS por idioma |
 | Tecnologias | Alternativas em aberto | **Definidas pelo autor:** Astro, TypeScript, Bun, Tailwind CSS, React sob demanda, Hono, Cloudflare Workers + Static Assets, D1, GitHub |
 | Hospedagem e DNS | Alternativas em aberto | **Definidos:** domínio já está na Cloudflare e o repositório já existe no GitHub |
-| Formato de conteúdo | Markdown puro, evitando MDX | **Markdown estendido por catálogo de componentes, MDX opcional e páginas Astro**, detalhados no documento de [arquitetura de apresentação](2026-12-03-arquitetura-apresentacao-conteudo.md) |
+| Formato de conteúdo | Markdown puro, evitando MDX | **Markdown estendido por catálogo de componentes, MDX opcional e páginas Astro**, detalhados no documento de [arquitetura de apresentação](2026-12-03-content-presentation-architecture.md) |
 | Estrelas | v1 ou v1.1 | **Na v1**, anônimas, persistidas em D1, independentes do conteúdo estático |
 | Newsletter | Serviço completo de terceiros | **Infraestrutura própria** para inscrição, confirmação e descadastro. Provedor externo apenas para envio |
 | `llms.txt` | Em aberto | **Incluído**, como experimento |
@@ -66,7 +66,7 @@ Cada item existe uma única vez. As relações aparecem nas páginas por referê
 
 ```
                          ┌──────────────────────────── GitHub (repositório público) ───────────────────────────┐
-                         │  conteudo/        site/ (Astro)        api/ (Hono)        docs/        workflows/   │
+                         │  content/        site/ (Astro)        api/ (Hono)        docs/        workflows/   │
                          └───────┬──────────────────┬─────────────────────┬────────────────────────────────────┘
                                  │ build            │                     │ deploy
                                  ▼                  ▼                     ▼
@@ -87,7 +87,7 @@ Cada item existe uma única vez. As relações aparecem nas páginas por referê
 
 ## 4. Fronteiras de componentes
 
-### 4.1 Conteúdo (`conteudo/`)
+### 4.1 Conteúdo (`content/`)
 
 - **Responsabilidade:** textos, dados estruturados (YAML/JSON), arquivos de recursos e configuração editorial (destaques da Home).
 - **Fica fora de `site/`** de propósito. O Astro lê o conteúdo de uma pasta externa, então outro gerador poderia ler a mesma pasta.
@@ -129,21 +129,21 @@ Cada item existe uma única vez. As relações aparecem nas páginas por referê
 
 ### 4.7 Documentação (`docs/`)
 
-- `docs/planejamento/`: documentos como este, em ordem cronológica.
+- `docs/planning/`: documentos como este, em ordem cronológica.
 - `docs/adr/`: decisões de arquitetura, uma por arquivo.
-- `docs/operacao/`: procedimentos operacionais (consultas às avaliações, envio de edição da newsletter, resposta a abuso).
+- `docs/operations/`: procedimentos operacionais (consultas às avaliações, envio de edição da newsletter, resposta a abuso).
 - `AGENTS.md` na raiz: convenções comuns a Codex, Grok e Gemini.
 
 ### 4.8 Organização do repositório (nível arquitetural)
 
 ```
 /
-├── conteudo/            publicacoes/ projetos/ empreendimentos/ recursos/ paginas/ home.yaml
+├── content/            publicacoes/ projetos/ empreendimentos/ recursos/ paginas/ home.yaml
 │                        (cada item pode ser uma pasta com texto, imagens, dados e arquivos)
-├── pacotes/editorial/   contrato de conteúdo e componentes, núcleo de renderização, tokens (sem Astro)
+├── packages/editorial/   contrato de conteúdo e componentes, núcleo de renderização, tokens (sem Astro)
 ├── site/                Astro (saída estática): layouts e adaptadores
 ├── api/                 Hono + adaptadores + migrations/
-├── docs/                planejamento/ adr/ operacao/
+├── docs/                planning/ adr/ operations/
 ├── .github/workflows/
 ├── AGENTS.md
 └── package.json         workspaces do Bun (site, api)
@@ -182,7 +182,7 @@ Cada item existe uma única vez. As relações aparecem nas páginas por referê
 
 ### 5.2 Formatos de conteúdo e apresentação
 
-**Substituída** pelo documento [Arquitetura de apresentação e renderização de conteúdo](2026-12-03-arquitetura-apresentacao-conteudo.md). Resumo:
+**Substituída** pelo documento [Arquitetura de apresentação e renderização de conteúdo](2026-12-03-content-presentation-architecture.md). Resumo:
 - Markdown como formato padrão, estendido por blocos do catálogo de componentes editoriais.
 - MDX opcional e sem código.
 - Páginas Astro para conteúdos livres.
@@ -220,7 +220,7 @@ Permanece daqui: atenção ao limite de tamanho por arquivo em Static Assets (at
 
 ### 6.3 Home
 
-Arquivo `conteudo/home.yaml` com a lista ordenada de referências a qualquer coleção. A validação no build garante que todas as referências existam.
+Arquivo `content/home.yaml` com a lista ordenada de referências a qualquer coleção. A validação no build garante que todas as referências existam.
 
 ---
 
@@ -278,7 +278,7 @@ Por que não usar o IP para deduplicar: IPs compartilhados (redes corporativas, 
 - `limites`: hash diário do IP, janela, contagem.
 - Agregados (média e total) calculados na leitura. No volume esperado, não precisam de tabela própria.
 
-**Consulta pelo autor:** consultas SQL documentadas em `docs/operacao/`, executadas pelo Wrangler. Nenhum painel.
+**Consulta pelo autor:** consultas SQL documentadas em `docs/operations/`, executadas pelo Wrangler. Nenhum painel.
 
 ### 8.2 Newsletter (infraestrutura própria + provedor só para envio)
 
@@ -365,7 +365,7 @@ As entidades usam `@id` estáveis (ex.: `https://luanmonteiro.com/#pessoa`), ref
 | **Acesso a pedido do usuário** | Busca da página quando um usuário pede ao assistente | ChatGPT-User, Claude-User, Perplexity-User | Permitir (alguns não seguem `robots.txt` por serem ação do usuário) |
 | **Treinamento de modelos** | Coleta para treinar modelos | GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, Meta-ExternalAgent | **Decisão pendente** (seção 14) |
 
-- A lista de agentes muda com frequência. Ela fica em **um único arquivo de dados**, de onde o `robots.txt` é gerado, com revisão periódica registrada em `docs/operacao/`.
+- A lista de agentes muda com frequência. Ela fica em **um único arquivo de dados**, de onde o `robots.txt` é gerado, com revisão periódica registrada em `docs/operations/`.
 - **Content Signals** (experimental): diretiva `Content-Signal` no `robots.txt` declarando separadamente `search`, `ai-input` e `ai-train`. É proposta recente, sem garantia de respeito. É só texto, portanto independente de plataforma.
 - **Atenção à Cloudflare:** a zona pode ter ativos o bloqueio de bots de IA e um `robots.txt` gerenciado, que **sobrepõem ou contradizem** o arquivo do site. A configuração da zona precisa ser verificada e alinhada com a política escolhida, e essa verificação registrada em ADR.
 - `robots.txt` é um pedido, não um controle. Bloqueio efetivo exigiria regras na borda e fica fora da v1.
@@ -420,7 +420,7 @@ Google Search Console e Bing Webmaster Tools para medir indexação. São config
 
 | Componente | Atual | Ponto de acoplamento | Caminho de substituição | Alternativas plausíveis |
 |---|---|---|---|---|
-| Conteúdo | Markdown/YAML/`.astro`/arquivos | Schemas; páginas `.astro` | Novo gerador lê `conteudo/`. Páginas `.astro` são reescritas | — |
+| Conteúdo | Markdown/YAML/`.astro`/arquivos | Schemas; páginas `.astro` | Novo gerador lê `content/`. Páginas `.astro` são reescritas | — |
 | Gerador estático | Astro | `site/` inteiro | Reimplementar `site/` mantendo URLs, schemas e saída | Hugo, Eleventy |
 | Estilos | Tailwind CSS | Classes nos templates | Reescrita gradual dos templates | CSS puro com variáveis |
 | Interatividade | TypeScript sem framework | Widget de estrelas | Isolado em um componente | React (quando necessário), Web Component |
@@ -453,10 +453,10 @@ Nenhum item da lista está no conteúdo, no domínio da API ou nos templates do 
 
 | Agente | Responsabilidade | Fronteira principal |
 |---|---|---|
-| **Claude** | Planejamento e arquitetura | `docs/planejamento/`, conteúdo decisório dos ADRs, contratos |
-| **Codex** | Desenvolvimento e implementação visual | `site/` e `pacotes/editorial/` (design system, layouts, catálogo de componentes, widget, formulários) |
+| **Claude** | Planejamento e arquitetura | `docs/planning/`, conteúdo decisório dos ADRs, contratos |
+| **Codex** | Desenvolvimento e implementação visual | `site/` e `packages/editorial/` (design system, layouts, catálogo de componentes, widget, formulários) |
 | **Grok** | Implementação operacional, automação e testes | `api/`, migrações, `.github/workflows/`, configuração do Wrangler, testes |
-| **Gemini** | Documentação online e do repositório | `README`, `docs/operacao/`, organização de `docs/`, publicações técnicas no site |
+| **Gemini** | Documentação online e do repositório | `README`, `docs/operations/`, organização de `docs/`, publicações técnicas no site |
 
 **Contratos que precisam existir antes da implementação**, porque são os pontos onde o trabalho de dois agentes se encontra:
 
@@ -499,7 +499,7 @@ Os ADRs são o mecanismo de coordenação: um agente não muda uma fronteira sem
 7. `llms.txt` experimental.
 
 **Propostas desta análise, aguardando confirmação:**
-1. Conteúdo em `conteudo/`, fora de `site/`.
+1. Conteúdo em `content/`, fora de `site/`.
 2. Astro com saída estática pura, sem adaptador de plataforma.
 3. Dois Workers (site e API), API em `luanmonteiro.com/api/*` (seção 5.1).
 4. API em camadas: rotas, domínio e adaptadores.
@@ -522,7 +522,7 @@ Os ADRs são o mecanismo de coordenação: um agente não muda uma fronteira sem
 5. **Material privado:** repositório privado separado (recomendado) ou pasta local ignorada?
 6. **ADRs no site:** os ADRs de `docs/adr/` são publicados também como páginas do site (conteúdo no próprio domínio, bom para GEO), ou o site apenas aponta para o GitHub? Recomendação para a v1: o site publica narrativas e aponta para os ADRs no GitHub; renderizá-los no site fica como evolução.
 
-7. **Apresentação:** as três questões da seção 16 do documento de [arquitetura de apresentação](2026-12-03-arquitetura-apresentacao-conteudo.md).
+7. **Apresentação:** as três questões da seção 16 do documento de [arquitetura de apresentação](2026-12-03-content-presentation-architecture.md).
 
 **Informação necessária (não é decisão):** lista dos perfis oficiais para `sameAs` (GitHub, LinkedIn etc.) e nome exato a ser usado na entidade `Person`.
 

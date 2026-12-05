@@ -2,7 +2,7 @@
 
 - **Status:** Aceito em 2026-12-03.
 - **Partes:** autores (humanos e agentes) ↔ pacote editorial e site.
-- **Implementação dos schemas:** `pacotes/editorial/` (Codex).
+- **Implementação dos schemas:** `packages/editorial/` (Codex).
 - **Mudanças:** por proposta no registro de decisões, com aprovação do autor.
 
 ---
@@ -11,11 +11,11 @@
 
 | Coleção | Diretório | Definição | Layout padrão |
 |---|---|---|---|
-| Publicações | `conteudo/publicacoes/` | Artigos, investigações, documentação e outros textos | `tecnico` ou `editorial`, conforme `tipo` |
-| Projetos | `conteudo/projetos/` | Iniciativas técnicas, pessoais ou experimentais, com ou sem finalidade comercial | `projeto` |
-| Empreendimentos | `conteudo/empreendimentos/` | Empresas e iniciativas empresariais | `projeto` |
-| Recursos | `conteudo/recursos/` | Ferramentas, arquivos, materiais, referências e conteúdos disponibilizados | `editorial` |
-| Páginas (Markdown) | `conteudo/paginas/` | Páginas simples sem coleção | `livre` |
+| Publicações | `content/publicacoes/` | Artigos, investigações, documentação e outros textos | `tecnico` ou `editorial`, conforme `tipo` |
+| Projetos | `content/projetos/` | Iniciativas técnicas, pessoais ou experimentais, com ou sem finalidade comercial | `projeto` |
+| Empreendimentos | `content/empreendimentos/` | Empresas e iniciativas empresariais | `projeto` |
+| Recursos | `content/recursos/` | Ferramentas, arquivos, materiais, referências e conteúdos disponibilizados | `editorial` |
+| Páginas (Markdown) | `content/paginas/` | Páginas simples sem coleção | `livre` |
 
 Páginas livres em Astro estão na seção 7.
 
@@ -27,7 +27,7 @@ Páginas livres em Astro estão na seção 7.
 - **Identificador:** `{coleção}/{slug}` (ex.: `publicacoes/otcc-001`). Usado em referências, avaliações e destaques.
 - **Pacote:** pasta com `index.md` ou `index.mdx` e as subpastas opcionais `imagens/`, `dados/` e `arquivos/`.
 - **Entrada simples:** `{slug}.md` ou `{slug}.mdx`, sem arquivos auxiliares.
-- Pastas e arquivos iniciados por `_` (ex.: `conteudo/_modelos/`) não são conteúdo e não são publicados.
+- Pastas e arquivos iniciados por `_` (ex.: `content/_templates/`) não são conteúdo e não são publicados.
 - Referências a arquivos são sempre relativas ao próprio pacote. Não há referências entre pacotes por caminho: entre conteúdos, a referência é por identificador.
 - Arquivos em `arquivos/` e `dados/` são publicados sob a URL do conteúdo (ex.: `/publicacoes/otcc-001/arquivos/relatorio.pdf`), com a mesma permanência.
 
@@ -79,7 +79,7 @@ Relações nunca são declaradas nos dois lados.
 
 ## 4. Home
 
-Arquivo `conteudo/home.yaml`:
+Arquivo `content/home.yaml`:
 
 ```yaml
 introducao: |
@@ -115,7 +115,7 @@ A ordem da lista é a ordem de exibição. Uma `ref` inexistente falha o build. 
 
 ## 6. Corpo do conteúdo
 
-- **Markdown** (CommonMark + GFM) com os blocos do [catálogo editorial](catalogo-editorial.md). É o formato padrão.
+- **Markdown** (CommonMark + GFM) com os blocos do [catálogo editorial](editorial-catalog.md). É o formato padrão.
 - **MDX** opcional, com as regras do catálogo (sem `import`, `export` ou expressões).
 - **Sem HTML bruto em Markdown.** A validação rejeita.
 - O primeiro nível de título no corpo é `##`. O `h1` vem do layout.

@@ -1,0 +1,7 @@
+# Copy to api/.dev.vars. Git ignores that file.
+# Replace the values before using a shared environment.
+INTERNAL_TOKEN=replace-this-value
+RATE_LIMIT_SECRET=replace-this-value
+EMAIL_SECRET=replace-this-value
+AUTHOR_EMAIL=author@example.com
+ALLOWED_ORIGINS=https://luanmonteiro.com,http://127.0.0.1:8080,http://localhost:8080

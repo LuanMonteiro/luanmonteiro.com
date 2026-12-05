@@ -1,7 +1,7 @@
 # Análise e proposta de arquitetura — luanmonteiro.com
 
 - **Data:** 2026-12-03
-- **Status:** Substituída pela [revisão 2](2026-12-03-arquitetura-inicial-revisao-2.md). Mantida como registro histórico.
+- **Status:** Substituída pela [revisão 2](2026-12-03-initial-architecture-revision-2.md). Mantida como registro histórico.
 - **Escopo:** planejamento e arquitetura. Não contém código nem tarefas de desenvolvimento.
 
 ---

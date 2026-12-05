@@ -1,6 +1,6 @@
 # Registro de decisões
 
-Índice das decisões de arquitetura. Decisões que precisarem de contexto extenso ganham arquivo próprio nesta pasta (`NNNN-titulo.md`), referenciado aqui.
+Índice das decisões de arquitetura. Decisões que precisarem de contexto extenso ganham arquivo próprio nesta pasta (`NNNN-title.md`), referenciado aqui.
 
 **Status:**
 - **Aceita:** aprovada pelo autor.
@@ -15,30 +15,31 @@
 
 | ID | Decisão | Data | Referência |
 |---|---|---|---|
-| D01 | Conteúdo como ativo durável, saída estática por padrão, plataforma substituível | 2026-12-03 | [Arquitetura §1](../arquitetura.md#1-princípios) |
-| D02 | Tecnologias: Astro, TypeScript, Bun (desenvolvimento), Tailwind CSS, React sob demanda, Hono, Workers + Static Assets, D1, GitHub | 2026-12-03 | [Arquitetura §4](../arquitetura.md#4-tecnologias-e-regras-de-uso) |
+| D01 | Conteúdo como ativo durável, saída estática por padrão, plataforma substituível | 2026-12-03 | [Arquitetura §1](../architecture.md#1-princípios) |
+| D02 | Tecnologias: Astro, TypeScript, Bun (desenvolvimento), Tailwind CSS, React sob demanda, Hono, Workers + Static Assets, D1, GitHub | 2026-12-03 | [Arquitetura §4](../architecture.md#4-tecnologias-e-regras-de-uso) |
 | D03 | Site exclusivamente em português | 2026-12-03 | — |
-| D04 | Astro com saída estática pura, sem adaptador de plataforma | 2026-12-03 | [Arquitetura §4](../arquitetura.md#4-tecnologias-e-regras-de-uso) |
-| D05 | Dois Workers (site e API), API em `/api/*` na mesma origem (viabilidade do roteamento: P11) | 2026-12-03 | [Arquitetura §2](../arquitetura.md#2-visão-geral) |
-| D06 | API em camadas: rotas, domínio e adaptadores | 2026-12-03 | [Contrato da API §8](../contratos/api.md#8-adaptadores) |
-| D07 | Monorepo com workspaces do Bun: `pacotes/*`, `site`, `api`; pacotes exportam código-fonte TypeScript | 2026-12-03 | [Arquitetura §5](../arquitetura.md#5-repositório-e-workspaces) |
-| D08 | Modelo de conteúdo, relações calculadas, URLs sem data, slugs imutáveis | 2026-12-03 | [Contrato de conteúdo](../contratos/conteudo.md) |
-| D09 | Catálogo editorial independente do Astro, extensível sem framework próprio | 2026-12-03 | [Catálogo §2](../contratos/catalogo-editorial.md#2-mecanismo-de-extensão-sem-framework-próprio) |
-| D10 | Markdown com blocos YAML como extensão única; MDX opcional sem código; páginas livres com liberdade total | 2026-12-03 | [Catálogo §3 e §5](../contratos/catalogo-editorial.md) |
-| D11 | Pacotes de publicação autocontidos (texto, imagens, dados, arquivos) | 2026-12-03 | [Contrato de conteúdo §2](../contratos/conteudo.md#2-identificação-e-pacotes) |
-| D12 | Layouts editorial, técnico, projeto e livre; larguras texto, larga e total; componentes de composição | 2026-12-03 | [Catálogo §6](../contratos/catalogo-editorial.md#6-larguras-e-composições) |
-| D13 | Linha do tempo no conjunto inicial de componentes | 2026-12-03 | [Catálogo §7](../contratos/catalogo-editorial.md#7-conjunto-inicial) |
-| D14 | Página pública de demonstração do catálogo em `/catalogo-editorial` | 2026-12-03 | [Catálogo §10](../contratos/catalogo-editorial.md#10-página-pública-de-demonstração) |
-| D15 | Busca interna estática com Pagefind | 2026-12-03 | [Arquitetura §7](../arquitetura.md#7-busca-interna) |
-| D16 | Avaliações anônimas com média e total públicos e voto alterável; existência do conteúdo validada por sincronização a partir do pipeline | 2026-12-03 | [Contrato da API §2 e §5.1](../contratos/api.md) |
-| D17 | Newsletter com inscrição, confirmação e descadastro próprios; provedor externo apenas para envio, escolhido por adaptador | 2026-12-03 | [Contrato da API §3 e §8](../contratos/api.md) |
-| D18 | Envio idempotente por edição; webhooks autenticados e protegidos contra repetição | 2026-12-03 | [Contrato da API §4 e §5.2](../contratos/api.md) |
-| D19 | Retenção mínima de dados, com limpeza diária agendada | 2026-12-03 | [Contrato da API §6](../contratos/api.md#6-retenção) |
-| D20 | SEO/GEO: HTML semântico, JSON-LD com `@id` estáveis, RSS completo, sitemap, `llms.txt` experimental, rastreadores por categoria, sem `AggregateRating` | 2026-12-03 | [Arquitetura §8](../arquitetura.md#8-seo-e-geo) |
-| D21 | Pipelines separados para site, API e newsletter, incluindo os pacotes nos gatilhos e dependências | 2026-12-03 | [Arquitetura §6](../arquitetura.md#6-pipelines) |
-| D22 | Validação visual (Marco 1) antes do restante da plataforma | 2026-12-03 | [Arquitetura §11](../arquitetura.md#11-execução-por-marcos) |
+| D04 | Astro com saída estática pura, sem adaptador de plataforma | 2026-12-03 | [Arquitetura §4](../architecture.md#4-tecnologias-e-regras-de-uso) |
+| D05 | Dois Workers (site e API), API em `/api/*` na mesma origem. Viabilidade registrada em D25 | 2026-12-03 | [Arquitetura §2](../architecture.md#2-visão-geral) |
+| D06 | API em camadas: rotas, domínio e adaptadores | 2026-12-03 | [Contrato da API §8](../contracts/api.md#8-adaptadores) |
+| D07 | Monorepo com workspaces do Bun: `packages/*`, `site`, `api`; pacotes exportam código-fonte TypeScript | 2026-12-03 | [Arquitetura §5](../architecture.md#5-repositório-e-workspaces) |
+| D08 | Modelo de conteúdo, relações calculadas, URLs sem data, slugs imutáveis | 2026-12-03 | [Contrato de conteúdo](../contracts/content.md) |
+| D09 | Catálogo editorial independente do Astro, extensível sem framework próprio | 2026-12-03 | [Catálogo §2](../contracts/editorial-catalog.md#2-mecanismo-de-extensão-sem-framework-próprio) |
+| D10 | Markdown com blocos YAML como extensão única; MDX opcional sem código; páginas livres com liberdade total | 2026-12-03 | [Catálogo §3 e §5](../contracts/editorial-catalog.md) |
+| D11 | Pacotes de publicação autocontidos (texto, imagens, dados, arquivos) | 2026-12-03 | [Contrato de conteúdo §2](../contracts/content.md#2-identificação-e-pacotes) |
+| D12 | Layouts editorial, técnico, projeto e livre; larguras texto, larga e total; componentes de composição | 2026-12-03 | [Catálogo §6](../contracts/editorial-catalog.md#6-larguras-e-composições) |
+| D13 | Linha do tempo no conjunto inicial de componentes | 2026-12-03 | [Catálogo §7](../contracts/editorial-catalog.md#7-conjunto-inicial) |
+| D14 | Página pública de demonstração do catálogo em `/catalogo-editorial` | 2026-12-03 | [Catálogo §10](../contracts/editorial-catalog.md#10-página-pública-de-demonstração) |
+| D15 | Busca interna estática com Pagefind | 2026-12-03 | [Arquitetura §7](../architecture.md#7-busca-interna) |
+| D16 | Avaliações anônimas com média e total públicos e voto alterável; existência do conteúdo validada por sincronização a partir do pipeline | 2026-12-03 | [Contrato da API §2 e §5.1](../contracts/api.md) |
+| D17 | Newsletter com inscrição, confirmação e descadastro próprios; provedor externo apenas para envio, escolhido por adaptador | 2026-12-03 | [Contrato da API §3 e §8](../contracts/api.md) |
+| D18 | Envio idempotente por edição; webhooks autenticados e protegidos contra repetição | 2026-12-03 | [Contrato da API §4 e §5.2](../contracts/api.md) |
+| D19 | Retenção mínima de dados, com limpeza diária agendada | 2026-12-03 | [Contrato da API §6](../contracts/api.md#6-retenção) |
+| D20 | SEO/GEO: HTML semântico, JSON-LD com `@id` estáveis, RSS completo, sitemap, `llms.txt` experimental, rastreadores por categoria, sem `AggregateRating` | 2026-12-03 | [Arquitetura §8](../architecture.md#8-seo-e-geo) |
+| D21 | Pipelines separados para site, API e newsletter, incluindo os pacotes nos gatilhos e dependências | 2026-12-03 | [Arquitetura §6](../architecture.md#6-pipelines) |
+| D22 | Validação visual (Marco 1) antes do restante da plataforma | 2026-12-03 | [Arquitetura §11](../architecture.md#11-execução-por-marcos) |
 | D23 | Repositório público; licença ainda não definida | 2026-12-03 | P10 |
-| D24 | Consolidação arquitetural aprovada: arquitetura, contratos, registro de decisões e `AGENTS.md` passam a ser a referência. Planejamento preservado como histórico | 2026-12-03 | [Arquitetura](../arquitetura.md) |
+| D24 | Consolidação arquitetural aprovada: arquitetura, contratos, registro de decisões e `AGENTS.md` passam a ser a referência. Planejamento preservado como histórico | 2026-12-03 | [Arquitetura](../architecture.md) |
+| D25 | Roteamento na mesma origem com dois Workers: o site é a origem pelo Custom Domain `luanmonteiro.com` (somente assets, sem script); a API usa a Route de zona `luanmonteiro.com/api/*`, mais específica. Routes têm precedência sobre Custom Domains no mesmo hostname. A mesma origem só existe na zona; `workers.dev` e as portas locais não a reproduzem. Confirmação ao vivo pendente da zona na conta e de autorização de publicação. Não altera o contrato da API | 2026-12-03 | [Operação](../operations/infrastructure.md) |
 
 ---
 
@@ -61,6 +62,5 @@ Nenhuma pendência impede o início das frentes do Marco 1.
 
 | ID | Questão | Responsável | Critérios |
 |---|---|---|---|
-| P08 | Forma canônica da barra final nas URLs | Codex e Grok, na primeira implementação | Uma única forma, coerente entre build, servidor, `canonical` e sitemap |
-| P09 | Ferramentas de gráfico e diagrama no build | Codex | [Catálogo §7](../contratos/catalogo-editorial.md#7-conjunto-inicial) |
-| P11 | Precedência entre a rota `/api/*` do Worker da API e o domínio do Worker do site | Grok | Se a configuração com dois Workers não for viável, propor alternativa (Worker único ou subdomínio) antes de implementar |
+| P08 | Forma canônica da barra final nas URLs | Codex e Grok, na primeira implementação | Uma única forma, coerente entre build, servidor, `canonical` e sitemap. Servidor (Grok, 2026-12-03), ainda em aberto no conjunto: `assets.html_handling` = `auto-trailing-slash` e `not_found_handling` = `404-page`. Listagens `/{coleção}/` em `index.html`; conteúdo `/{coleção}/{slug}` em `{slug}.html`. O `canonical` e o sitemap continuam com o Codex. P08 não está aceita |
+| P09 | Ferramentas de gráfico e diagrama no build | Codex | [Catálogo §7](../contracts/editorial-catalog.md#7-conjunto-inicial) |

@@ -1,7 +1,7 @@
 # Arquitetura — luanmonteiro.com (v1)
 
 - **Status:** Consolidada e aprovada pelo autor em 2026-12-03.
-- **Fonte da verdade** para a arquitetura da v1. Os documentos em [`docs/planejamento/`](planejamento/) registram o raciocínio e o histórico. Em caso de divergência, prevalecem este documento, os [contratos](contratos/) e o [registro de decisões](adr/README.md).
+- **Fonte da verdade** para a arquitetura da v1. Os documentos em [`docs/planning/`](planning/) registram o raciocínio e o histórico. Em caso de divergência, prevalecem este documento, os [contratos](contracts/) e o [registro de decisões](adr/README.md).
 
 ---
 
@@ -19,7 +19,7 @@
 
 ```
 GitHub (repositório público)
- conteudo/  pacotes/editorial/  pacotes/contrato-api/  site/  api/  docs/  .github/workflows/
+ content/  packages/editorial/  packages/contract-api/  site/  api/  docs/  .github/workflows/
      │              │                    │                │      │
      └──────────────┴──── build ─────────┴──────►  site estático (Astro + Pagefind)
                                                         │  HTML, RSS, sitemap, JSON-LD,
@@ -44,9 +44,9 @@ GitHub (repositório público)
 
 | Componente | Diretório | Responsabilidade | Depende de | Não depende de | Dono |
 |---|---|---|---|---|---|
-| Conteúdo | `conteudo/` | Textos, dados, imagens, arquivos, `home.yaml` | [Contrato de conteúdo](contratos/conteudo.md), [catálogo](contratos/catalogo-editorial.md) | Astro, Cloudflare, API | Autor (Gemini redige textos sobre o próprio projeto, sob aprovação) |
-| Pacote editorial | `pacotes/editorial/` | Schemas de conteúdo e componentes, renderização para HTML semântico, plugins de Markdown, tokens CSS, Custom Elements | unified, Zod | Astro, Cloudflare | Codex |
-| Contrato da API | `pacotes/contrato-api/` | Tipos e schemas de requisições e respostas | Zod | Astro, Hono, Cloudflare | Grok |
+| Conteúdo | `content/` | Textos, dados, imagens, arquivos, `home.yaml` | [Contrato de conteúdo](contracts/content.md), [catálogo](contracts/editorial-catalog.md) | Astro, Cloudflare, API | Autor (Gemini redige textos sobre o próprio projeto, sob aprovação) |
+| Pacote editorial | `packages/editorial/` | Schemas de conteúdo e componentes, renderização para HTML semântico, plugins de Markdown, tokens CSS, Custom Elements | unified, Zod | Astro, Cloudflare | Codex |
+| Contrato da API | `packages/contract-api/` | Tipos e schemas de requisições e respostas | Zod | Astro, Hono, Cloudflare | Grok |
 | Site | `site/` | Layouts, adaptadores Astro do catálogo, rotas, páginas livres, busca, SEO/GEO | Pacotes acima | D1, provedor de e-mail | Codex |
 | API | `api/` | Avaliações, newsletter, endpoints internos | Contrato da API, D1 e provedor (via adaptadores) | Conteúdo, site | Grok |
 | Pipelines e configuração de plataforma | `.github/workflows/`, configurações do Wrangler, raiz do monorepo | Validação, build, publicação, migrações | — | — | Grok |
@@ -60,10 +60,10 @@ GitHub (repositório público)
 |---|---|---|
 | Astro | Gerador estático | `output: 'static'`, **sem adaptador de plataforma** |
 | TypeScript | Todo o código | Estrito |
-| Bun | Desenvolvimento, gerenciador de pacotes, testes de lógica pura | **Nenhuma API exclusiva do Bun** em `site/`, `api/` ou `pacotes/`. Produção roda em workerd |
+| Bun | Desenvolvimento, gerenciador de pacotes, testes de lógica pura | **Nenhuma API exclusiva do Bun** em `site/`, `api/` ou `packages/`. Produção roda em workerd |
 | Tailwind CSS | Estilos | Consome os tokens do pacote editorial. Os tokens não dependem do Tailwind |
 | React | Ilhas interativas | Só quando um componente justificar, registrado no registro de decisões. Nenhum na v1 por padrão |
-| MDX | Superfície opcional de autoria | Sem `import`, `export` ou expressões ([catálogo](contratos/catalogo-editorial.md)) |
+| MDX | Superfície opcional de autoria | Sem `import`, `export` ou expressões ([catálogo](contracts/editorial-catalog.md)) |
 | Hono | Rotas da API | Acesso à plataforma só via adaptadores |
 | Workers + Static Assets | Hospedagem | Dois Workers: `site` e `api` (roteamento a verificar em P11). A limpeza diária de dados usa Cron Trigger no Worker `api`, chamando uma função de domínio independente de plataforma |
 | D1 | Persistência | SQL compatível com SQLite padrão. Migrações numeradas em `api/migrations/` |
@@ -76,28 +76,28 @@ GitHub (repositório público)
 
 ```
 /
-├── conteudo/
+├── content/
 │   ├── publicacoes/  projetos/  empreendimentos/  recursos/  paginas/
-│   ├── _modelos/                 modelos de pacote para novas entradas
+│   ├── _templates/               modelos de pacote para novas entradas
 │   └── home.yaml
-├── pacotes/
+├── packages/
 │   ├── editorial/                contrato de conteúdo, catálogo, tokens (sem Astro)
-│   └── contrato-api/             tipos e schemas HTTP compartilhados por site e API
+│   └── contract-api/             tipos e schemas HTTP compartilhados por site e API
 ├── site/                         Astro
 ├── api/                          Hono, adaptadores, migrations/
 ├── docs/
-│   ├── arquitetura.md            este documento
-│   ├── contratos/                conteudo.md, catalogo-editorial.md, api.md
+│   ├── architecture.md           este documento
+│   ├── contracts/                content.md, editorial-catalog.md, api.md
 │   ├── adr/                      registro de decisões
-│   ├── planejamento/             histórico do planejamento
-│   ├── guias/                    guia de publicação e outros (Gemini)
-│   └── operacao/                 procedimentos operacionais (Gemini, com insumos técnicos do Grok)
+│   ├── planning/                 histórico do planejamento
+│   ├── guides/                   guia de publicação e outros (Gemini)
+│   └── operations/               procedimentos operacionais (Gemini, com insumos técnicos do Grok)
 ├── .github/workflows/
 ├── AGENTS.md
-└── package.json                  workspaces: ["pacotes/*", "site", "api"]
+└── package.json                  workspaces: ["packages/*", "site", "api"]
 ```
 
-- Os pacotes em `pacotes/` exportam **código-fonte TypeScript**, consumido diretamente por `site/` e `api/`. Não há etapa de build própria dos pacotes.
+- Os pacotes em `packages/` exportam **código-fonte TypeScript**, consumido diretamente por `site/` e `api/`. Não há etapa de build própria dos pacotes.
 - Um único `bun.lock` na raiz.
 
 ---
@@ -106,8 +106,8 @@ GitHub (repositório público)
 
 | Fluxo | Gatilhos | Etapas | Segredos |
 |---|---|---|---|
-| **Site** | Mudanças em `conteudo/`, `pacotes/`, `site/`, `package.json`, `bun.lock` | Instalação com lockfile congelado → validação de conteúdo e tipos → build Astro → índice Pagefind → verificação de links internos → prévia (PR) ou publicação (`main`) → sincronização dos conteúdos avaliáveis com a API (`main`) | Token de publicação Cloudflare, token interno da API |
-| **API** | Mudanças em `api/`, `pacotes/contrato-api/`, `package.json`, `bun.lock` | Instalação → tipos → testes → migrações D1 → publicação | Token de publicação Cloudflare |
+| **Site** | Mudanças em `content/`, `packages/`, `site/`, `package.json`, `bun.lock` | Instalação com lockfile congelado → validação de conteúdo e tipos → build Astro → índice Pagefind → verificação de links internos → prévia (PR) ou publicação (`main`) → sincronização dos conteúdos avaliáveis com a API (`main`) | Token de publicação Cloudflare, token interno da API |
+| **API** | Mudanças em `api/`, `packages/contract-api/`, `package.json`, `bun.lock` | Instalação → tipos → testes → migrações D1 → publicação | Token de publicação Cloudflare |
 | **Newsletter** | Manual, com identificador da edição e destino (`teste` ou `inscritos`) | Obtém a edição renderizada → chama o endpoint de envio repetidamente até `concluido` | Token interno da API |
 
 **Regra para repositório público:** nenhum log ou artefato de CI contém e-mails, tokens de leitor ou IPs.
@@ -146,7 +146,7 @@ GitHub (repositório público)
 - Segredos apenas em Cloudflare e GitHub Secrets. `.dev.vars` sempre ignorado pelo Git.
 - Logs da API sem IP, e-mail ou token.
 - Backups de D1 pela recuperação temporal nativa e por exportação local manual. **Nunca** no repositório ou em artefatos.
-- Retenção de cada tipo de registro: [contrato da API, seção 6](contratos/api.md#6-retenção).
+- Retenção de cada tipo de registro: [contrato da API, seção 6](contracts/api.md#6-retenção).
 - Página `/privacidade` descrevendo avaliações e newsletter, obrigatória antes de ativar a newsletter.
 
 ---
@@ -159,14 +159,14 @@ GitHub (repositório público)
 
 | Componente | Ponto de acoplamento | Substituível por |
 |---|---|---|
-| Gerador (Astro) | `site/` | Outro gerador que leia `conteudo/` e implemente o catálogo |
-| Renderização editorial | Adaptadores Astro do catálogo | Novos adaptadores. O núcleo em `pacotes/editorial/` permanece |
+| Gerador (Astro) | `site/` | Outro gerador que leia `content/` e implemente o catálogo |
+| Renderização editorial | Adaptadores Astro do catálogo | Novos adaptadores. O núcleo em `packages/editorial/` permanece |
 | Estilos (Tailwind) | Templates | CSS sobre os mesmos tokens |
 | Busca (Pagefind) | Etapa de build + página `/busca` | Outro índice estático ou serviço |
 | Bun | Scripts e lockfile | Node + npm/pnpm |
 | Hono / Workers | Rotas, configuração do Wrangler | Outro runtime (Hono roda em Bun, Node, Deno) |
 | D1 | Adaptadores, migrações | SQLite, libSQL, PostgreSQL |
-| Provedor de e-mail | Adaptador `EnviadorEmail` | Qualquer provedor com adaptador ([contrato da API](contratos/api.md)) |
+| Provedor de e-mail | Adaptador `EnviadorEmail` | Qualquer provedor com adaptador ([contrato da API](contracts/api.md)) |
 | Hospedagem estática | Configuração do Wrangler, `_headers`, `_redirects` | Qualquer hospedagem estática |
 | CI | Workflows | Outro CI chamando os mesmos scripts |
 
@@ -200,11 +200,11 @@ GitHub (repositório público)
 | Frente | Dono | Escopo | Depende de |
 |---|---|---|---|
 | Estrutura do monorepo, workspaces e pipelines com prévias | Grok | Raiz, workflows, configurações do Wrangler | Este documento |
-| API de avaliações e newsletter, D1, adaptador de e-mail de registro (sem envio real) | Grok | `api/`, `pacotes/contrato-api/` | [Contrato da API](contratos/api.md) |
-| README, guia de publicação, organização de `docs/`, rascunho da política de privacidade | Gemini | `docs/guias/`, `docs/operacao/`, `README.md` | Contratos |
-| Conteúdo de validação e decisões pendentes | Autor | `conteudo/`, [registro de decisões](adr/README.md) | — |
+| API de avaliações e newsletter, D1, adaptador de e-mail de registro (sem envio real) | Grok | `api/`, `packages/contract-api/` | [Contrato da API](contracts/api.md) |
+| README, guia de publicação, organização de `docs/`, rascunho da política de privacidade | Gemini | `docs/guides/`, `docs/operations/`, `README.md` | Contratos |
+| Conteúdo de validação e decisões pendentes | Autor | `content/`, [registro de decisões](adr/README.md) | — |
 
-**Ordem de trabalho entre Grok e Codex:** a estrutura do monorepo (Grok) vem primeiro. O Codex começa o Marco 1 sobre ela. Se houver atraso, o Codex pode começar em `site/` e `pacotes/editorial/` e integrar depois, sem mudança de contrato.
+**Ordem de trabalho entre Grok e Codex:** a estrutura do monorepo (Grok) vem primeiro. O Codex começa o Marco 1 sobre ela. Se houver atraso, o Codex pode começar em `site/` e `packages/editorial/` e integrar depois, sem mudança de contrato.
 
 ### Marco 2: conclusão da v1
 
@@ -227,9 +227,9 @@ Antes do primeiro envio real da newsletter: **P01**, **P02** e **P03** resolvida
 
 | Documento | Conteúdo |
 |---|---|
-| [`contratos/conteudo.md`](contratos/conteudo.md) | Coleções, metadados, pacotes de publicação, URLs, páginas livres |
-| [`contratos/catalogo-editorial.md`](contratos/catalogo-editorial.md) | Catálogo, extensão, composições, MDX, contextos de saída |
-| [`contratos/api.md`](contratos/api.md) | Endpoints, dados, idempotência, webhooks, adaptadores, retenção |
+| [`contracts/content.md`](contracts/content.md) | Coleções, metadados, pacotes de publicação, URLs, páginas livres |
+| [`contracts/editorial-catalog.md`](contracts/editorial-catalog.md) | Catálogo, extensão, composições, MDX, contextos de saída |
+| [`contracts/api.md`](contracts/api.md) | Endpoints, dados, idempotência, webhooks, adaptadores, retenção |
 | [`adr/README.md`](adr/README.md) | Decisões aceitas e pendentes |
 | [`../AGENTS.md`](../AGENTS.md) | Responsabilidades e regras para agentes |
 

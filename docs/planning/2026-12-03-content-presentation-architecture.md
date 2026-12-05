@@ -1,8 +1,8 @@
 # Arquitetura de apresentação e renderização de conteúdo — luanmonteiro.com
 
 - **Data:** 2026-12-03
-- **Status:** Direção aprovada e consolidada em [`docs/contratos/catalogo-editorial.md`](../contratos/catalogo-editorial.md) e [`docs/contratos/conteudo.md`](../contratos/conteudo.md) em 2026-12-03. Mantido como registro do raciocínio. Em caso de divergência, prevalecem os contratos (ex.: páginas livres têm liberdade total; linha do tempo entrou no conjunto inicial).
-- **Complementa:** [Arquitetura inicial, revisão 2](2026-12-03-arquitetura-inicial-revisao-2.md). Este documento substitui a seção 5.2 daquele e detalha a camada de apresentação.
+- **Status:** Direção aprovada e consolidada em [`docs/contracts/editorial-catalog.md`](../contracts/editorial-catalog.md) e [`docs/contracts/content.md`](../contracts/content.md) em 2026-12-03. Mantido como registro do raciocínio. Em caso de divergência, prevalecem os contratos (ex.: páginas livres têm liberdade total; linha do tempo entrou no conjunto inicial).
+- **Complementa:** [Arquitetura inicial, revisão 2](2026-12-03-initial-architecture-revision-2.md). Este documento substitui a seção 5.2 daquele e detalha a camada de apresentação.
 - **Escopo:** contrato entre conteúdo, componentes e apresentação. As decisões visuais detalhadas (tipografia, paleta, espaçamentos, composição) ficam para a etapa de desenvolvimento com o Codex.
 
 ---
@@ -41,13 +41,13 @@ Renderizar Markdown com uma folha de estilo atende só à primeira. Escrever tud
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ CONTEÚDO            conteudo/                                           │
+│ CONTEÚDO            content/                                           │
 │ Markdown · MDX · YAML/CSV/JSON · imagens · arquivos                     │
 │ Conhece apenas: schemas de metadados e nomes/propriedades do catálogo   │
 └──────────────────────────────────┬──────────────────────────────────────┘
                                    │ contrato
 ┌──────────────────────────────────▼──────────────────────────────────────┐
-│ CONTRATO EDITORIAL  pacotes/editorial/          (sem Astro)             │
+│ CONTRATO EDITORIAL  packages/editorial/          (sem Astro)             │
 │ · schemas de metadados e de cada componente                             │
 │ · núcleo de renderização: dados → HTML semântico (árvore HAST)          │
 │ · plugins de Markdown (unified: remark/rehype)                          │
@@ -228,7 +228,7 @@ descricao: A latência caiu após a mudança de cache em 12/11.
 Cada conteúdo é uma **pasta autocontida**:
 
 ```
-conteudo/publicacoes/otcc-001/
+content/publicacoes/otcc-001/
 ├── index.md            (ou index.mdx)
 ├── imagens/
 │   └── arquitetura.svg
@@ -294,7 +294,7 @@ O conceito é o mesmo dos *page bundles* do Hugo e de convenções equivalentes 
 
 ## 12. Fluxo de autoria (humanos e agentes)
 
-1. Copiar o modelo de pacote (`conteudo/_modelos/publicacao/`) para uma nova pasta.
+1. Copiar o modelo de pacote (`content/_templates/publication/`) para uma nova pasta.
 2. Preencher os metadados e escrever em Markdown, consultando a ficha dos componentes no catálogo.
 3. Colocar imagens, dados e arquivos nas subpastas.
 4. Abrir um PR. O build valida tudo, e a prévia mostra o resultado visual.

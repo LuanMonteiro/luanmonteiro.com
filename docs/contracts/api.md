@@ -2,7 +2,7 @@
 
 - **Status:** Aceito em 2026-12-03.
 - **Partes:** site (widget de estrelas, páginas da newsletter — Codex) ↔ API (Grok) ↔ pipelines (Grok).
-- **Implementação dos tipos e schemas:** `pacotes/contrato-api/`.
+- **Implementação dos tipos e schemas:** `packages/contract-api/`.
 
 ---
 

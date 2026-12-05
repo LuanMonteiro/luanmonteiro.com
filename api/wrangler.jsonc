@@ -1,0 +1,125 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "luanmonteiro-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "issues": { "enabled": false },
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+      "persist": true
+    },
+    "traces": { "enabled": false }
+  },
+  "vars": {
+    "EMAIL_PROVIDER": "log",
+    "ORIGIN": "https://luanmonteiro.com",
+    "ALLOWED_ORIGINS": "https://luanmonteiro.com",
+    "VOTES_PER_HOUR": "10",
+    "SUBSCRIPTIONS_PER_HOUR": "5",
+    "BATCH_SIZE": "50"
+  },
+  "secrets": {
+    "required": ["INTERNAL_TOKEN", "RATE_LIMIT_SECRET", "EMAIL_SECRET", "AUTHOR_EMAIL"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "luanmonteiro",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": ["15 4 * * *"]
+  },
+  "env": {
+    "production": {
+      "name": "luanmonteiro-api",
+      "workers_dev": false,
+      "preview_urls": false,
+      "observability": {
+        "enabled": true,
+        "redact_query_string": true,
+        "issues": { "enabled": false },
+        "logs": {
+          "enabled": true,
+          "invocation_logs": false,
+          "persist": true
+        },
+        "traces": { "enabled": false }
+      },
+      "vars": {
+        "EMAIL_PROVIDER": "log",
+        "ORIGIN": "https://luanmonteiro.com",
+        "ALLOWED_ORIGINS": "https://luanmonteiro.com",
+        "VOTES_PER_HOUR": "10",
+        "SUBSCRIPTIONS_PER_HOUR": "5",
+        "BATCH_SIZE": "50"
+      },
+      "secrets": {
+        "required": ["INTERNAL_TOKEN", "RATE_LIMIT_SECRET", "EMAIL_SECRET", "AUTHOR_EMAIL"]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "luanmonteiro",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "triggers": {
+        "crons": ["15 4 * * *"]
+      },
+      "routes": [
+        {
+          "pattern": "luanmonteiro.com/api/*",
+          "zone_name": "luanmonteiro.com"
+        }
+      ]
+    },
+    "preview": {
+      "name": "luanmonteiro-api-preview",
+      "workers_dev": true,
+      "preview_urls": false,
+      "observability": {
+        "enabled": true,
+        "redact_query_string": true,
+        "issues": { "enabled": false },
+        "logs": {
+          "enabled": true,
+          "invocation_logs": false,
+          "persist": true
+        },
+        "traces": { "enabled": false }
+      },
+      "vars": {
+        "EMAIL_PROVIDER": "log",
+        "ORIGIN": "https://luanmonteiro.com",
+        "ALLOWED_ORIGINS": "https://luanmonteiro.com",
+        "VOTES_PER_HOUR": "10",
+        "SUBSCRIPTIONS_PER_HOUR": "5",
+        "BATCH_SIZE": "50"
+      },
+      "secrets": {
+        "required": ["INTERNAL_TOKEN", "RATE_LIMIT_SECRET", "EMAIL_SECRET", "AUTHOR_EMAIL"]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "luanmonteiro-preview",
+          "database_id": "11111111-1111-1111-1111-111111111111",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "triggers": {
+        "crons": ["15 4 * * *"]
+      }
+    }
+  }
+}
