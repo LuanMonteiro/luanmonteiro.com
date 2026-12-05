@@ -56,6 +56,7 @@ describe('sistema editorial da Content Layer', () => {
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-etapa.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'com-imagem', 'images', 'capa.svg'))).toBe(true);
+    expect(readFileSync(path.join(dist, 'publicacoes', 'com-imagem.html'), 'utf8')).toContain('/publicacoes/com-imagem/images/capa.svg');
     expect(existsSync(path.join(dist, 'publicacoes', 'rascunho.html'))).toBe(false);
     expect(existsSync(path.join(dist, 'publicacoes', 'rascunho', 'images', 'capa.svg'))).toBe(false);
     const page = readFileSync(path.join(dist, 'publicacoes', 'serie.html'), 'utf8');

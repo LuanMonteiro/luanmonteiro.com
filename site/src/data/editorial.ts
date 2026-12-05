@@ -123,7 +123,7 @@ function sourceFor(collection: Collection, id: string): string {
 function mediaUrl(collection: Collection, slug: string, path: string): string {
   if (path.startsWith('/')) return path;
   const segment = publicRoutes[defaultLocale].collections[collection];
-  return `/${segment ? `${segment}/` : ''}${slug}/images/${path.replace(/^\.\//, '')}`;
+  return `/${segment ? `${segment}/` : ''}${slug}/images/${path.replace(/^\.\/(?:images\/)?/, '')}`;
 }
 
 function publicDate(date: Date | string): string {
