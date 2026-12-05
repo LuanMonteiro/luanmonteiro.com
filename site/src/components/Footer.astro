@@ -1,0 +1,13 @@
+---
+import { aboutNavigation, formatNavigation } from '../data/navigation';
+---
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-brand">luanmonteiro.com</span>
+    <span>Publicações e projetos em evolução.</span>
+    <nav class="footer-links" aria-label="Links do rodapé">
+      {formatNavigation.map(({ label, href }) => <a href={href}>{label}</a>)}
+      {aboutNavigation.map(({ label, href }) => <a href={href}>{label}</a>)}
+    </nav>
+  </div>
+</footer>

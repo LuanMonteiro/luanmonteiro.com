@@ -1,0 +1,98 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ImageGallery from '../components/ImageGallery.astro';
+import { contentEntries } from '../data/content';
+import { renderMarkdown } from '../../../packages/editorial/src/index.ts';
+
+const project = contentEntries.projects.find(({ id }) => id === 'projetos/luanmonteiro-com');
+if (!project) throw new Error('O projeto luanmonteiro.com precisa existir na configuração local de conteúdo.');
+
+const relatedPublications = contentEntries.publications.filter((publication) => publication.projectRefs?.includes(project.id));
+const gallery = project.gallery ?? [];
+const repositoryUrl = project.repositoryUrl ?? 'https://github.com/LuanMonteiro/luanmonteiro.com';
+const fence = String.fromCharCode(96).repeat(3);
+const documentationLinks = [
+  { label: 'Arquitetura consolidada', href: `${repositoryUrl}/blob/dev/frontend/docs/arquitetura.md` },
+  { label: 'Contrato de conteúdo', href: `${repositoryUrl}/blob/dev/frontend/docs/contratos/conteudo.md` },
+  { label: 'Registro de decisões', href: `${repositoryUrl}/blob/dev/frontend/docs/adr/README.md` },
+];
+
+const projectMarkdown = `## Apresentação
+
+luanmonteiro.com é o projeto do próprio site. O repositório documenta sua arquitetura, decisões, automação e evolução. As publicações ligadas a este projeto serão relacionadas aqui quando estiverem disponíveis.
+
+## Arquitetura
+
+A arquitetura aprovada define conteúdo como fonte durável e uma saída estática para o site. O site Astro não depende da API para apresentar publicações e páginas. As responsabilidades do site, do pacote editorial, do conteúdo e da API permanecem separadas.
+
+O documento consolidado descreve a API em Hono, Workers e D1 como uma frente operacional independente. A presença desses componentes na arquitetura não significa que cada parte já esteja implementada nesta prévia.
+
+## Automação
+
+A arquitetura descreve pipelines independentes para o site, a API e o envio manual da newsletter. Para o site, especifica validação de conteúdo, build estático, geração do índice de busca, verificação de links e prévia/publicação. Esses fluxos são registrados como desenho arquitetural; esta página não afirma que estejam executando no checkout atual.
+
+## Tecnologias
+
+Esta prévia usa Astro para gerar páginas estáticas, TypeScript no código do site e Markdown para renderização editorial. O pacote editorial utiliza unified, remark, rehype, Shiki e Zod, conforme as dependências declaradas nos pacotes.
+
+A arquitetura aprovada também especifica Hono, Workers, D1 e Pagefind para as frentes operacional e de busca. Esses itens são referências arquiteturais e não são apresentados como funcionalidades ativas nesta página.
+
+## Histórico de evolução
+
+${fence}linha-do-tempo
+- data: 2026-12-03
+  titulo: Arquitetura v1 consolidada
+  texto: Arquitetura, contratos e responsabilidades foram consolidados no repositório e aprovados pelo autor.
+${fence}
+`;
+const renderedProject = await renderMarkdown(projectMarkdown, 'luanmonteiro-com/index.md');
+---
+<SiteLayout title="luanmonteiro.com — projeto" description="Arquitetura, construção e evolução do projeto luanmonteiro.com.">
+  <article class="article-layout">
+    <div class="article-main">
+      <header class="article-header">
+        <p class="eyebrow">Projeto</p>
+        <h1 class="serif site-project-title">luanmonteiro.com</h1>
+        <p class="article-deck">Um site independente cuja construção, arquitetura, automação e evolução são documentadas publicamente.</p>
+        <a class="repository-link" href={repositoryUrl} target="_blank" rel="noreferrer">Repositório público no GitHub ↗</a>
+      </header>
+
+      <section class="project-section" aria-labelledby="technologies-title">
+        <h2 id="technologies-title">Tecnologias utilizadas nesta prévia</h2>
+        <ul class="technology-list">
+          <li>Astro com saída estática</li>
+          <li>TypeScript</li>
+          <li>Markdown e pacote editorial</li>
+          <li>unified, remark, rehype, Shiki e Zod</li>
+        </ul>
+        <p class="project-note">Hono, Workers, D1 e Pagefind aparecem na arquitetura consolidada como componentes de frentes previstas. Não estão descritos aqui como funcionalidades já disponíveis.</p>
+      </section>
+
+      <div class="article-content prose" set:html={renderedProject} />
+
+      <section class="project-section" aria-labelledby="project-documents-title">
+        <h2 id="project-documents-title">Documentos do projeto</h2>
+        <ul class="document-links">
+          {documentationLinks.map(({ label, href }) => <li><a href={href} target="_blank" rel="noreferrer">{label} ↗</a></li>)}
+        </ul>
+      </section>
+
+      <section class="related-content" aria-labelledby="related-publications">
+        <h2 id="related-publications">Publicações relacionadas</h2>
+        {relatedPublications.length > 0 ? (
+          <ul>{relatedPublications.map(({ title, href, description }) => <li><a href={href}>{title}</a><p>{description}</p></li>)}</ul>
+        ) : <p>Ainda não há publicações ligadas a este projeto.</p>}
+      </section>
+
+      <section class="project-section" aria-labelledby="project-gallery-title">
+        <h2 id="project-gallery-title">Imagens e capturas</h2>
+        {gallery.length > 0 ? <ImageGallery images={gallery} label="Imagens e capturas do projeto luanmonteiro.com" /> : <p class="project-note">Nenhuma captura de tela foi adicionada ao conteúdo até o momento.</p>}
+      </section>
+    </div>
+    <aside class="article-aside" aria-label="Informações do projeto">
+      <section class="aside-block"><h2>Projeto</h2><p>Construção e evolução documentadas no repositório público.</p></section>
+      <section class="aside-block"><h2>Arquitetura</h2><a href={documentationLinks[0].href} target="_blank" rel="noreferrer">Ler o documento consolidado ↗</a></section>
+      <section class="aside-block"><h2>Navegação</h2><a href="/projetos/">Todos os projetos ↗</a></section>
+    </aside>
+  </article>
+</SiteLayout>

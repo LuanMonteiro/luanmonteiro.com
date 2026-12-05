@@ -1,0 +1,31 @@
+---
+import PublicationsIndex from '../templates/publications-index.astro';
+import ProjectsIndex from '../templates/projects-index.astro';
+import TechnicalPublication from '../templates/technical-publication.astro';
+import ProjectPage from '../templates/project-page.astro';
+import SiteProjectPage from '../templates/site-project-page.astro';
+import CatalogDemo from '../templates/catalog-demo.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { path: 'publicacoes' }, props: { page: 'publications' } },
+    { params: { path: 'publicacoes/otcc-001' }, props: { page: 'technical-publication' } },
+    { params: { path: 'projetos' }, props: { page: 'projects' } },
+    { params: { path: 'projetos/operon-task-community-edition' }, props: { page: 'operon-project' } },
+    { params: { path: 'projetos/luanmonteiro-com' }, props: { page: 'site-project' } },
+    { params: { path: 'catalogo-editorial' }, props: { page: 'catalog' } },
+  ];
+}
+
+interface Props {
+  page: 'publications' | 'technical-publication' | 'projects' | 'operon-project' | 'site-project' | 'catalog';
+}
+
+const { page } = Astro.props;
+---
+{page === 'publications' && <PublicationsIndex />}
+{page === 'technical-publication' && <TechnicalPublication />}
+{page === 'projects' && <ProjectsIndex />}
+{page === 'operon-project' && <ProjectPage />}
+{page === 'site-project' && <SiteProjectPage />}
+{page === 'catalog' && <CatalogDemo />}

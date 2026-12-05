@@ -1,0 +1,6 @@
+---
+import CollectionIndex from './collection-index.astro';
+import { contentEntries } from '../data/content';
+const projects = contentEntries.projects;
+---
+<CollectionIndex title="Projetos" description="Iniciativas técnicas, pessoais ou experimentais, com ou sem finalidade comercial." entries={projects} collectionName="projetos" />

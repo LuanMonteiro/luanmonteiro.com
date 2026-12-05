@@ -1,0 +1,6 @@
+.metric-block { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); margin: 2.5rem 0; padding: 1.4rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.metric-item { padding: .45rem 1rem .45rem 0; }
+.metric-item + .metric-item { padding-left: 1rem; border-left: 1px solid var(--rule); }
+.metric-block dt { color: var(--muted); font-family: var(--sans); font-size: .68rem; letter-spacing: .05em; }
+.metric-block dd { margin: .45rem 1rem .2rem 0; color: var(--navy); font-size: 2rem; line-height: 1.1; }
+.metric-block .context { margin: 0 1rem .6rem 0; color: var(--muted); font-family: var(--sans); font-size: .72rem; line-height: 1.5; }

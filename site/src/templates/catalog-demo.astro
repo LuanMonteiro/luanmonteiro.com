@@ -1,0 +1,85 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { renderMarkdown } from '../../../packages/editorial/src/index.ts';
+import figureImage from '../../../packages/editorial/src/components/figure/study.svg?url';
+
+const fence = String.fromCharCode(96).repeat(3);
+const metricsSource = [fence + 'metricas', '- rotulo: Disponibilidade', '  valor: Pendente', '  contexto: Exemplo de componente; não representa um resultado real.', '- rotulo: Próxima etapa', '  valor: Validação', '  contexto: Conteúdo demonstrativo do catálogo editorial.', fence].join('\n');
+const metricsHtml = await renderMarkdown(metricsSource, 'catalogo-editorial/metricas.md');
+
+const timelineSource = [fence + 'linha-do-tempo', '- data: 2026-12-03', '  titulo: Arquitetura consolidada', '  texto: Exemplo de item cronológico baseado no registro de decisões.', '- data: 2026-12-03', '  titulo: Validação visual', '  texto: Exemplo de item cronológico para demonstrar o componente.', fence].join('\n');
+const timelineHtml = await renderMarkdown(timelineSource, 'catalogo-editorial/linha-do-tempo.md');
+
+const referencesSource = [fence + 'referencias', '- titulo: Referência demonstrativa', '  publicacao: Exemplo visual; não representa fonte da investigação.', fence].join('\n');
+const referencesHtml = await renderMarkdown(referencesSource, 'catalogo-editorial/referencias.md');
+
+const figureSource = [fence + 'figura', 'imagem: ./study.svg', 'alt: Formas circulares em tons de azul-marinho e cinza sobre fundo claro.', 'legenda: Composição vetorial demonstrativa do catálogo editorial.', 'credito: Produção ilustrativa para esta demonstração.', 'descricao_longa: Três círculos de contorno fino organizam uma forma azul-marinho central sobre fundo claro.', 'largura: texto', fence].join('\n');
+const figureHtml = await renderMarkdown(figureSource, {
+  filePath: 'catalogo-editorial/figura.md',
+  resolveImage: (path) => path === './study.svg' ? figureImage : path,
+});
+
+const inlineCode = String.fromCharCode(96);
+const nativeSource = ['## Uma seção de exemplo', '', `Um parágrafo em *itálico*, uma palavra em **destaque** e um trecho de código como ${inlineCode}const exemplo = true${inlineCode}.`, '', fence + 'typescript', 'const exemplo = "conteúdo demonstrativo";', fence, '', '> [!NOTE]', '> Um aviso em linguagem natural permanece legível como citação em qualquer renderizador Markdown.', '', '| Elemento | Apresentação |', '| --- | --- |', '| Tabela | Rolagem horizontal em telas estreitas |', '| Link | Cor de destaque com sublinhado acessível |'].join('\n');
+const nativeHtml = await renderMarkdown(nativeSource, 'catalogo-editorial/markdown.md');
+const terminalSource = [fence + 'terminal', '$ comando de demonstração', 'Saída ilustrativa.', fence].join('\n');
+const terminalHtml = await renderMarkdown(terminalSource, 'catalogo-editorial/terminal.md');
+---
+<SiteLayout title="Catálogo editorial" description="Demonstração pública dos componentes de conteúdo de luanmonteiro.com.">
+  <header class="catalog-page catalog-heading">
+    <p class="eyebrow">Referência visual e de autoria</p>
+    <h1 class="serif">Catálogo editorial</h1>
+    <p>Componentes de conteúdo usados para apresentar ideias, dados e referências com clareza.</p>
+  </header>
+  <div class="catalog-page">
+    <section class="catalog-example">
+      <h2 class="serif">Markdown nativo</h2>
+      <p>Elementos familiares de Markdown recebem uma tipografia consistente com a página de leitura.</p>
+      <div class="example-grid">
+        <div><h3>Fonte</h3><pre class="example-source">{nativeSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={nativeHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Terminal</h2>
+      <p>Linhas iniciadas por cifrão são comandos; as demais são saída ilustrativa.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{terminalSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={terminalHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Métricas</h2>
+      <p>Um resumo curto de valores ou estados. Use apenas quando os dados tiverem contexto e fonte claros.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{metricsSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={metricsHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Linha do tempo</h2>
+      <p>Uma sequência de eventos com data, título e breve explicação.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{timelineSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={timelineHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Figura</h2>
+      <p>Imagem com texto alternativo obrigatório, legenda, crédito e descrição detalhada opcional.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{figureSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={figureHtml} /></div>
+      </div>
+    </section>
+    <section class="catalog-example">
+      <h2 class="serif">Referências</h2>
+      <p>Lista fontes para que o leitor possa localizar a origem das afirmações.</p>
+      <div class="example-grid">
+        <div><h3>Fonte Markdown</h3><pre class="example-source">{referencesSource}</pre></div>
+        <div><h3>Resultado</h3><div class="example-result prose" set:html={referencesHtml} /></div>
+      </div>
+    </section>
+    <p class="example-note">Os exemplos desta página demonstram a apresentação dos componentes. Textos e dados indicados como exemplo não descrevem resultados de projetos.</p>
+  </div>
+</SiteLayout>

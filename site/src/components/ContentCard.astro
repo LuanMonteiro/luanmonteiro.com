@@ -1,0 +1,26 @@
+---
+import type { ContentEntry } from '../data/content';
+
+interface Props {
+  entry: ContentEntry;
+  featured?: boolean;
+  variant?: 'highlight' | 'archive';
+}
+
+const { entry, featured = false, variant = 'highlight' } = Astro.props;
+const classes = variant === 'archive' ? 'highlight-card archive-card' : `highlight-card ${featured ? 'highlight-lead' : 'highlight-secondary'}`;
+---
+<a class={classes} href={entry.href} data-entry data-search={`${entry.title} ${entry.collection} ${entry.description}`}>
+  {entry.cover ? (
+    <span class="card-image" data-ratio={entry.cover.ratio}>
+      <img src={entry.cover.src} alt={entry.cover.alt} loading={featured ? 'eager' : 'lazy'} />
+    </span>
+  ) : (
+    <span class="card-image no-image">Sem imagem de capa</span>
+  )}
+  <span class="card-copy">
+    <span class="card-kicker">{entry.collection}{entry.cover?.illustrative && <span class="illustrative-label">Imagem ilustrativa</span>}</span>
+    <span class="card-title">{entry.title}</span>
+    <span class="card-description">{entry.description}</span>
+  </span>
+</a>

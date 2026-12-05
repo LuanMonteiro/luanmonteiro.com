@@ -1,0 +1,65 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { renderMarkdown } from '../../../packages/editorial/src/index.ts';
+import { contentEntries } from '../data/content';
+
+const fence = String.fromCharCode(96).repeat(3);
+const markdown = `## Sobre esta página
+
+Esta página serve como **exemplo visual** de uma publicação técnica no catálogo editorial de luanmonteiro.com. O texto e os dados específicos da investigação OTCC 001 ainda não foram incluídos.
+
+## Estrutura de leitura
+
+Uma publicação técnica pode apresentar contexto, pergunta de investigação, método, evidências, limitações e referências. A hierarquia abaixo demonstra o tratamento tipográfico desses elementos sem antecipar conclusões.
+
+### Dados da investigação
+
+${fence}metricas
+- rotulo: Resultado
+  valor: Não informado
+  contexto: Conteúdo ilustrativo; os dados da investigação ainda não foram fornecidos.
+- rotulo: Método
+  valor: A definir
+  contexto: Exemplo de apresentação, sem alegação sobre o projeto.
+${fence}
+
+## Registro de etapas
+
+O bloco a seguir demonstra uma linha do tempo do próprio processo de validação visual do site, não da investigação OTCC 001.
+
+${fence}linha-do-tempo
+- data: 2026-12-03
+  titulo: Arquitetura consolidada
+  texto: Os contratos e a arquitetura da v1 foram aprovados.
+- data: 2026-12-03
+  titulo: Validação visual
+  texto: Início da revisão da home, da publicação técnica e da página de projeto.
+${fence}
+
+## Referências
+
+As fontes específicas da investigação serão acrescentadas quando o conteúdo de referência estiver disponível.
+`;
+const renderedMarkdown = await renderMarkdown(markdown, 'otcc-001/index.md');
+const relatedProjects = contentEntries.projects.filter((project) => contentEntries.publications[0]?.projectRefs?.includes(project.id));
+---
+<SiteLayout title="Investigação técnica OTCC 001" description="Exemplo visual de publicação técnica. O conteúdo específico da investigação ainda não foi fornecido.">
+  <article class="article-layout">
+    <div class="article-main">
+      <header class="article-header">
+        <p class="eyebrow">Publicação técnica · Investigação</p>
+        <h1 class="serif">Investigação técnica OTCC 001</h1>
+        <p class="article-deck">Uma página de validação visual para uma publicação técnica, com o texto da investigação ainda por inserir.</p>
+        <span class="illustrative-badge">Conteúdo ilustrativo</span>
+        <div class="article-meta" style="margin-top:.85rem"><span>Data: não informada</span><span>Autoria: luanmonteiro.com</span></div>
+      </header>
+      <div class="article-content prose" set:html={renderedMarkdown} />
+    </div>
+    <aside class="article-aside" aria-label="Informações da publicação">
+      <section class="aside-block"><h2>Classificação</h2><p>Investigação técnica</p><p>Assuntos ainda não atribuídos.</p></section>
+      <section class="aside-block"><h2>Sobre o conteúdo</h2><p>Exemplo editorial. O texto e os registros da investigação ainda não foram fornecidos.</p></section>
+      {relatedProjects.length > 0 && <section class="aside-block"><h2>Projeto relacionado</h2>{relatedProjects.map(({ title, href }) => <p><a href={href}>{title} ↗</a></p>)}</section>}
+      <section class="aside-block"><h2>Navegação</h2><a href="/publicacoes/">Todas as publicações ↗</a></section>
+    </aside>
+  </article>
+</SiteLayout>
