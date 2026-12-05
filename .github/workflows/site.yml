@@ -61,30 +61,18 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Require editorial checkout key
-        env:
-          CONTENT_CHECKOUT_KEY: ${{ secrets.CONTENT_CHECKOUT_KEY }}
-        run: |
-          if [ -z "$CONTENT_CHECKOUT_KEY" ]; then
-            echo "BLOCKED: CONTENT_CHECKOUT_KEY is missing. The editorial repository was not checked out and nothing was published."
-            exit 1
-          fi
-
-      - name: Check out editorial source
-        uses: actions/checkout@v4
-        with:
-          repository: LuanMonteiro/luanmonteiro-content
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.contentRef || 'main' }}
-          path: content
-          fetch-depth: 0
-          ssh-key: ${{ secrets.CONTENT_CHECKOUT_KEY }}
-          persist-credentials: false
-
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14
 
       - run: bun install --frozen-lockfile
+
+      - name: Check out editorial source
+        env:
+          CONTENT_CHECKOUT_KEY: ${{ secrets.CONTENT_CHECKOUT_KEY }}
+          CONTENT_REPOSITORY: LuanMonteiro/luanmonteiro-content
+          CONTENT_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.contentRef || 'main' }}
+        run: bun scripts/site/checkout-content.ts
 
       - name: Record source revisions
         run: bun scripts/site/revisions.ts

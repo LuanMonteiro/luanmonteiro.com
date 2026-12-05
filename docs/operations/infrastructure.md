@@ -55,7 +55,7 @@ O build do site existe. `site:check` valida o conteúdo, gera o Astro, exige `si
 
 A fonte versionada é o repositório privado `luanmonteiro-content`. A aplicação não contém o conteúdo nem uma revisão fixada. Não há submodule.
 
-- O fluxo `Site` faz checkout da aplicação e, com a deploy key somente leitura `CONTENT_CHECKOUT_KEY`, checkout do conteúdo em `content/` com histórico completo. `CONTENT_DIR=content`.
+- O fluxo `Site` faz checkout da aplicação e, com a deploy key somente leitura `CONTENT_CHECKOUT_KEY`, checkout do conteúdo em `content/` com histórico completo. O fetch pede só a revisão solicitada e descarta a saída do Git, para o log público não listar branches nem o assunto do commit. `CONTENT_DIR=content`. No Actions, o build do Astro fica no nível `warn`: avisos e erros continuam, e a lista de rotas geradas não entra no log.
 - `APP_REVISION` e `CONTENT_REVISION` vêm desses checkouts. O build grava as duas em `build-info.json`. A `version` do manifesto é a revisão editorial. Em CI, revisão ausente ou divergente falha a verificação.
 - Push e pull request da aplicação usam o `main` editorial daquele momento.
 - O workflow `Editorial` do repositório de conteúdo dispara `workflow_dispatch` do fluxo `Site`. Push em `main` usa `mode=publish`. Pull request usa `mode=preview`. Outros branches não disparam.
@@ -74,7 +74,7 @@ Permissões, no menor escopo que o GitHub aceita:
 
 O branch padrão da aplicação é `dev/frontend`, que não tem workflows. A documentação do GitHub descreve `workflow_dispatch` como disponível quando o arquivo está nesse branch. Nesta integração, o fluxo `Site` rodou pelo push em `integration/v1` e, em seguida, o disparo com `--ref integration/v1` foi aceito, nos modos `preview` e `publish`. Não é preciso mudar o branch padrão nem copiar o workflow para `dev/frontend`. Se um disparo futuro responder que o workflow não existe, a configuração única é tornar `integration/v1` o branch padrão ou colocar só o arquivo do workflow nesse branch, sem merge em `main`.
 
-Os logs do repositório público podem mostrar rotas geradas por uma prévia. O repositório editorial é privado; um rascunho com `draft: true` não entra nas saídas, mas o log do Astro no repositório público pode citar um caminho validado. Não há artefato com o HTML da prévia.
+Um rascunho com `draft: true` não entra nas saídas. O log público do Actions não recebe a lista de rotas, os nomes dos branches editoriais nem o assunto do commit de conteúdo. Uma validação que falha ainda mostra o identificador e o campo inválido, porque o build precisa da mensagem. Não há artefato com o HTML da prévia.
 
 A permissão padrão de `GITHUB_TOKEN` no repositório da aplicação continua `read`. O token local desta sessão tem o escopo `workflow`, necessário para enviar alterações em `.github/workflows/`.
 

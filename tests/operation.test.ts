@@ -7,6 +7,7 @@ import { portOf, upstreamOf, upstreamPath } from "../scripts/dev/proxy";
 import { D1_PLACEHOLDER_ID, D1_PREVIEW_ID, decidePublication, readJsonc } from "../scripts/lib/publication";
 import { confirmAudience, readEdition, repeatUntilComplete } from "../scripts/newsletter/send";
 import { brokenLinks, pathCandidates } from "../scripts/site/links";
+import { editorialFetchSpec } from "../scripts/site/checkout-content";
 import { decideTipPublication } from "../scripts/site/publication-guard";
 import { assertRevision, recordedRevisionsMatch } from "../scripts/site/revisions";
 import { sendManifest } from "../scripts/site/sync-content";
@@ -246,6 +247,19 @@ describe("editorial revisions", () => {
         contentMain: content,
       }).failure,
     ).toBe("blocked");
+  });
+
+  it("fetches one editorial ref and rejects a ref that would list the private repository", () => {
+    const sha = "d".repeat(40);
+    expect(editorialFetchSpec(sha)).toBe(sha);
+    expect(editorialFetchSpec("main")).toBe("refs/heads/main:refs/remotes/origin/main");
+    expect(editorialFetchSpec("validacao/prova")).toBe(
+      "refs/heads/validacao/prova:refs/remotes/origin/validacao/prova",
+    );
+    expect(() => editorialFetchSpec("*")).toThrow("invalid");
+    expect(() => editorialFetchSpec("refs/heads/*")).toThrow("invalid");
+    expect(() => editorialFetchSpec("..")).toThrow("invalid");
+    expect(() => editorialFetchSpec("-main")).toThrow("invalid");
   });
 });
 

@@ -72,7 +72,11 @@ if (import.meta.main) {
 
   const typeCode = run("bun", ["run", "--filter", "@luanmonteiro/site", "check:types"], root);
   if (typeCode !== 0) process.exit(typeCode);
-  const buildCode = run("bun", ["run", "--filter", "@luanmonteiro/site", "build"], root);
+  // CI keeps warnings and errors. Info lines name every generated route, including an unpublished preview.
+  const buildCode =
+    process.env.GITHUB_ACTIONS === "true"
+      ? run("bun", ["-e", 'import { build } from "astro"; await build({ logLevel: "warn" });'], site)
+      : run("bun", ["run", "--filter", "@luanmonteiro/site", "build"], root);
   if (buildCode !== 0) process.exit(buildCode);
 
   if (!existsSync(path.join(dist, "index.html"))) {
