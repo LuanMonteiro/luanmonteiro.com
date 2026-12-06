@@ -29,7 +29,6 @@ const searchPath = `/${publicRoutes[defaultLocale].system.search}`;
     <label class="search-filter-label" for="search-filter">{messages.search.filter}</label>
     <select id="search-filter" data-search-filter>
       <option value="">{messages.search.all}</option>
-      {Object.entries({ publications: messages.collections.publications, projects: messages.collections.projects, ventures: messages.collections.ventures, resources: messages.collections.resources, pages: messages.collections.pages }).map(([key, label]) => <option value={key}>{label}</option>)}
     </select>
     <p class="system-status" data-search-status role="status" aria-live="polite">{messages.search.status}</p>
     <ol class="search-results" data-search-results></ol>
@@ -39,7 +38,10 @@ const searchPath = `/${publicRoutes[defaultLocale].system.search}`;
 </SiteLayout>
 <script>
   type PagefindResult = { url: string; excerpt: string; meta: { title?: string; collection?: string }; };
-  type Pagefind = { search(query: string, options?: { filters?: Record<string, string[]> }): Promise<{ results: { data(): Promise<PagefindResult> }[] }> };
+  type Pagefind = {
+    filters(): Promise<Record<string, Record<string, number>>>;
+    search(query: string, options?: { filters?: Record<string, string[]> }): Promise<{ results: { data(): Promise<PagefindResult> }[] }>;
+  };
   const root = document.querySelector<HTMLElement>('[data-search-root]');
   const form = root?.querySelector<HTMLFormElement>('[data-search-form]');
   const input = root?.querySelector<HTMLInputElement>('#site-search');
@@ -90,6 +92,15 @@ const searchPath = `/${publicRoutes[defaultLocale].system.search}`;
     try {
       const loadPagefind = new Function('path', 'return import(path)') as (path: string) => Promise<Pagefind>;
       pagefind = await loadPagefind('/pagefind/pagefind.js');
+      const availableFilters = await pagefind.filters();
+      const collections = availableFilters.collection ?? {};
+      for (const [key, label] of Object.entries(labels)) {
+        if (!collections[key]) continue;
+        const option = document.createElement('option');
+        option.value = key;
+        option.textContent = label;
+        filter.add(option);
+      }
       ready = true;
       status.textContent = '';
       const query = new URLSearchParams(location.search).get('q');

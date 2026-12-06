@@ -87,6 +87,12 @@ describe('sistema editorial da Content Layer', () => {
     const search = readFileSync(path.join(dist, 'busca.html'), 'utf8');
     expect(search).toContain('data-search-root');
     expect(search).toContain('/pagefind/pagefind.js');
+    expect(search).not.toContain('/@vite/client');
+    expect(search).toContain('Pesquise em publicações, projetos e outros conteúdos públicos do site.');
+    expect(search).not.toContain('value="ventures"');
+    expect(readFileSync(path.join(dist, 'publicacoes', 'index.html'), 'utf8')).toContain('data-entry-no-results');
+    expect(readFileSync(path.join(dist, 'favicon.svg'), 'utf8')).toContain('viewBox="0 0 64 64"');
+    expect(readFileSync(path.join(root, 'site', 'src', 'components', 'RatingWidget.astro'), 'utf8')).toContain('AbortSignal.timeout(apiTimeout)');
     expect(readFileSync(path.join(dist, 'newsletter.html'), 'utf8')).toContain('/api/newsletter/subscriptions');
     expect(readFileSync(path.join(dist, 'newsletter', 'verifique-seu-email.html'), 'utf8')).toContain('O envio de e-mails ainda não está configurado');
     expect(readFileSync(path.join(dist, 'newsletter', 'confirmar.html'), 'utf8')).toContain('/api/newsletter/confirmation');

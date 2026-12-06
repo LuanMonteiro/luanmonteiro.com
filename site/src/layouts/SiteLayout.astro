@@ -25,6 +25,7 @@ const shareImageUrl = image ? new URL(image, siteOrigin).href : undefined;
     {shareImageUrl && <meta property="og:image" content={shareImageUrl} />}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} · luanmonteiro.com</title>
   </head>
   <body>

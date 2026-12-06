@@ -24,10 +24,11 @@ const { title, description, entries, collectionName, canonical, emptyTitle, empt
     </header>
     {entries.length > 0 && (
       <div class="archive-tools">
-        <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder={`${messages.archive.search} ${title.toLowerCase()}`} aria-label={`${messages.archive.search} ${title.toLowerCase()}`} data-search-input /></label>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder={messages.archive.search.replace('{collection}', title.toLowerCase())} aria-label={messages.archive.search.replace('{collection}', title.toLowerCase())} data-search-input /></label>
       </div>
     )}
-    <p class="archive-status" aria-live="polite">{entries.length} {entries.length === 1 ? messages.archive.entrySingular : messages.archive.entryPlural} em {collectionName.toLowerCase()}.</p>
+    <p class="archive-status" data-entry-status data-singular={messages.archive.entrySingular} data-plural={messages.archive.entryPlural} data-collection={collectionName.toLowerCase()} aria-live="polite">{entries.length} {entries.length === 1 ? messages.archive.entrySingular : messages.archive.entryPlural} em {collectionName.toLowerCase()}.</p>
+    {entries.length > 0 && <p class="archive-empty" data-entry-no-results role="status" aria-live="polite" hidden>{messages.archive.noMatches}</p>}
     <div class="archive-grid" data-entry-list>
       {entries.length > 0 ? entries.map((entry) => <ContentCard entry={entry} variant="archive" />) : (
         <div class="archive-empty"><strong>{emptyTitle ?? messages.archive.emptyTitle}</strong>{emptyText ?? messages.archive.emptyText}</div>
@@ -38,12 +39,18 @@ const { title, description, entries, collectionName, canonical, emptyTitle, empt
     const list = document.querySelector('[data-entry-list]');
     const cards = [...(list?.querySelectorAll<HTMLElement>('[data-entry]') ?? [])];
     const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+    const status = document.querySelector<HTMLElement>('[data-entry-status]');
+    const noResults = document.querySelector<HTMLElement>('[data-entry-no-results]');
     const update = () => {
       const query = input?.value.trim().toLowerCase() ?? '';
+      let visible = 0;
       for (const card of cards) {
         const matchesSearch = (card.getAttribute('data-search') ?? '').toLowerCase().includes(query);
         card.hidden = !matchesSearch;
+        if (matchesSearch) visible += 1;
       }
+      if (status) status.textContent = `${visible} ${visible === 1 ? status.dataset.singular : status.dataset.plural} em ${status.dataset.collection}.`;
+      if (noResults) noResults.hidden = !query || visible > 0;
     };
     input?.addEventListener('input', update);
   </script>

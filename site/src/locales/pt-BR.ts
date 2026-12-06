@@ -39,9 +39,10 @@ export const messages = {
   },
   archive: {
     eyebrow: 'Conteúdos por formato',
-    search: 'Buscar em',
+    search: 'Filtrar esta lista: {collection}',
     entrySingular: 'conteúdo',
     entryPlural: 'conteúdos',
+    noMatches: 'Nenhum conteúdo corresponde a este filtro.',
     emptyTitle: 'Ainda não há conteúdos publicados',
     emptyText: 'Esta seção está pronta para receber conteúdos quando eles estiverem disponíveis.',
   },
@@ -147,7 +148,7 @@ export const messages = {
   },
   search: {
     title: 'Busca',
-    description: 'Encontre publicações, projetos, empreendimentos, recursos e páginas.',
+    description: 'Pesquise em publicações, projetos e outros conteúdos públicos do site.',
     label: 'Buscar conteúdos',
     placeholder: 'Digite o que procura',
     status: 'Carregando o índice de busca…',
