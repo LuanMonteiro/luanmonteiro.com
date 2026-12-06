@@ -28,6 +28,7 @@ const terminalSource = [fence + 'terminal', '$ comando de demonstração', 'Saí
 const terminalHtml = await renderMarkdown(terminalSource, { filePath: 'catalogo-editorial/terminal.md', locale: defaultLocale });
 ---
 <SiteLayout title="Catálogo editorial" description="Demonstração pública dos componentes de conteúdo de luanmonteiro.com.">
+  <div data-pagefind-ignore>
   <header class="catalog-page catalog-heading">
     <p class="eyebrow">Referência visual e de autoria</p>
     <h1 class="serif">Catálogo editorial</h1>
@@ -83,5 +84,6 @@ const terminalHtml = await renderMarkdown(terminalSource, { filePath: 'catalogo-
       </div>
     </section>
     <p class="example-note">Os exemplos desta página demonstram a apresentação dos componentes. Textos e dados indicados como exemplo não descrevem resultados de projetos.</p>
+  </div>
   </div>
 </SiteLayout>

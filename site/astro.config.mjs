@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import publicRoutes from './src/data/public-routes.json' with { type: 'json' };
@@ -52,6 +52,39 @@ const editorialOutput = {
   },
 };
 
+const mediaTypes = {
+  '.avif': 'image/avif', '.csv': 'text/csv; charset=utf-8', '.gif': 'image/gif', '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg', '.json': 'application/json; charset=utf-8', '.pdf': 'application/pdf', '.png': 'image/png',
+  '.svg': 'image/svg+xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.webp': 'image/webp',
+};
+const localEditorialMedia = {
+  name: 'local-editorial-media',
+  configureServer(server) {
+    server.watcher.add(contentRoot);
+    server.middlewares.use((request, response, next) => {
+      const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
+      const parts = pathname.split('/').filter(Boolean);
+      const matchedCollection = Object.entries(collectionRoutes).find(([, segment]) => segment && segment === parts[0]);
+      const collection = matchedCollection?.[0] ?? (['images', 'arquivos', 'dados'].includes(parts[1]) ? 'pages' : undefined);
+      const packageIndex = matchedCollection ? 1 : 0;
+      const mediaIndex = packageIndex + 1;
+      if (!collection || parts.length <= mediaIndex + 1 || !['images', 'arquivos', 'dados'].includes(parts[mediaIndex])) return next();
+      let relativeMedia;
+      try { relativeMedia = parts.slice(mediaIndex + 1).map(decodeURIComponent); } catch { return next(); }
+      const folder = parts[mediaIndex] === 'arquivos' ? 'files' : parts[mediaIndex] === 'dados' ? 'data' : 'images';
+      const packageDirectory = path.resolve(contentRoot, collection, parts[packageIndex]);
+      const target = path.resolve(packageDirectory, folder, ...relativeMedia);
+      if (!target.startsWith(`${path.resolve(packageDirectory)}${path.sep}`)) return next();
+      try {
+        if (!statSync(target).isFile()) return next();
+        response.setHeader('content-type', mediaTypes[path.extname(target).toLowerCase()] ?? 'application/octet-stream');
+        response.setHeader('cache-control', 'no-store');
+        response.end(readFileSync(target));
+      } catch { next(); }
+    });
+  },
+};
+
 export default defineConfig({
   site: 'https://luanmonteiro.com',
   output: 'static',
@@ -59,6 +92,7 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [editorialOutput],
   vite: {
+    plugins: [localEditorialMedia],
     server: { fs: { allow: [repositoryRoot, contentRoot] } },
     ssr: { noExternal: ['@luanmonteiro/editorial'] },
   },

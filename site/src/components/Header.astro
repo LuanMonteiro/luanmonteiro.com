@@ -8,7 +8,7 @@ const currentPath = Astro.url.pathname;
 const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(href);
 ---
 <a class="skip-link" href="#main-content">{messages.navigation.skipToContent}</a>
-<header class="site-header">
+<header class="site-header" data-pagefind-ignore>
   <div class="header-inner">
     <a class="brand" href="/" aria-label={`luanmonteiro.com — ${messages.navigation.home}`}>
       <span class="brand-mark" aria-hidden="true">lm</span>
@@ -16,6 +16,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     </a>
     <nav class="primary-nav" aria-label={messages.navigation.primary}>
       {formatNavigation.map(({ label, href }) => <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>)}
+      <a href={`/${publicRoutes[defaultLocale].system.search}`} aria-current={currentPath.startsWith(`/${publicRoutes[defaultLocale].system.search}`) ? 'page' : undefined}>{messages.labels.search}</a>
       {subjectNavigation.length > 0 && <details class="nav-dropdown" name="primary-menu">
         <summary aria-current={currentPath.startsWith(`/${publicRoutes[defaultLocale].system.subjects}/`) ? 'page' : undefined}>{messages.navigation.subjects}</summary>
         <div class="nav-menu" aria-label="Navegar por assunto">

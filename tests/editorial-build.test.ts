@@ -21,9 +21,10 @@ function commitFixture(message: string) {
 }
 
 function build(): ReturnType<typeof spawnSync> {
+  rmSync(dist, { recursive: true, force: true });
   return spawnSync(bun, ['run', '--filter', '@luanmonteiro/site', 'build'], {
     cwd: root,
-    env: { ...process.env, CONTENT_DIR: path.relative(root, fixture), CONTENT_REVISION: '', APP_REVISION: '' },
+    env: { ...process.env, NODE_ENV: 'production', CONTENT_DIR: path.relative(root, fixture), CONTENT_REVISION: '', APP_REVISION: '' },
     encoding: 'utf8',
     timeout: 180_000,
   });
@@ -62,6 +63,8 @@ describe('sistema editorial da Content Layer', () => {
     expect(existsSync(path.join(dist, 'publicacoes', 'com-imagem', 'images', 'capa.svg'))).toBe(true);
     const withImage = readFileSync(path.join(dist, 'publicacoes', 'com-imagem.html'), 'utf8');
     expect(withImage).toContain('/publicacoes/com-imagem/images/capa.svg');
+    expect(withImage).toContain('data-content="publications/com-imagem"');
+    expect(withImage).toContain('data-rating-widget');
     expect(withImage).toContain('/publicacoes/com-imagem/arquivos/documento.txt');
     expect(withImage).toContain('/publicacoes/com-imagem/dados/dados.json');
     expect(existsSync(path.join(dist, 'publicacoes', 'rascunho.html'))).toBe(false);
@@ -80,6 +83,16 @@ describe('sistema editorial da Content Layer', () => {
     expect(readFileSync(path.join(dist, 'build-info.json'), 'utf8')).toContain('contentRevision');
   }, 180_000);
 
+  test('integrações de avaliação, newsletter e busca têm páginas públicas', () => {
+    const search = readFileSync(path.join(dist, 'busca.html'), 'utf8');
+    expect(search).toContain('data-search-root');
+    expect(search).toContain('/pagefind/pagefind.js');
+    expect(readFileSync(path.join(dist, 'newsletter.html'), 'utf8')).toContain('/api/newsletter/subscriptions');
+    expect(readFileSync(path.join(dist, 'newsletter', 'verifique-seu-email.html'), 'utf8')).toContain('O envio de e-mails ainda não está configurado');
+    expect(readFileSync(path.join(dist, 'newsletter', 'confirmar.html'), 'utf8')).toContain('/api/newsletter/confirmation');
+    expect(readFileSync(path.join(dist, 'newsletter', 'descadastrar.html'), 'utf8')).toContain('/api/newsletter/unsubscribe');
+  });
+
   test('Pagefind indexa a saída editorial gerada', () => {
     const result = spawnSync(path.join(root, 'site', 'node_modules', '.bin', 'pagefind'), ['--site', 'dist'], { cwd: path.join(root, 'site'), encoding: 'utf8', timeout: 60_000 });
     expect(result.status).toBe(0);
@@ -87,6 +100,7 @@ describe('sistema editorial da Content Layer', () => {
     const fragments = readdirSync(path.join(dist, 'pagefind', 'fragment'), { recursive: true }).filter((file) => typeof file === 'string');
     const indexedText = fragments.map((file) => readFileSync(path.join(dist, 'pagefind', 'fragment', file), 'utf8')).join('\n');
     expect(indexedText).not.toContain('Rascunho invisível');
+    expect(indexedText).not.toContain('Componente de conteúdo usados para apresentar');
   }, 60_000);
 
   test('referências inválidas e IDs duplicados falham o build', () => {

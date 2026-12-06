@@ -56,6 +56,13 @@ function dateFromGit(sourcePath: string): { date: string; lastmod?: string } {
     const last = execFileSync('git', ['log', '-1', '--format=%cI', '--', relative(contentRoot, packagePath)], { cwd: contentRoot, encoding: 'utf8' }).trim();
     if (first) return { date: new Date(first).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }), lastmod: last ? new Date(last).toISOString() : undefined };
   } catch { /* New files in a fixture can supply an explicit date. */ }
+  if (import.meta.env.DEV) {
+    const modified = statSync(sourcePath).mtime;
+    return {
+      date: modified.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }),
+      lastmod: modified.toISOString(),
+    };
+  }
   throw new Error(`Não foi possível obter a data do Git para ${sourcePath}. Informe date ou disponibilize o histórico da fonte editorial.`);
 }
 
@@ -234,7 +241,7 @@ export async function loadEditorialIndex() {
     const parent = entry.parent ? byId.get(entry.parent) : undefined;
     return parent ? hasDraftAncestor(parent) : false;
   };
-  const published = entries.filter((entry) => !hasDraftAncestor(entry));
+  const published = entries.filter((entry) => import.meta.env.DEV || !hasDraftAncestor(entry));
   for (const entry of published) {
     if (entry.parent) {
       const parent = byId.get(entry.parent);
@@ -254,7 +261,7 @@ export async function loadEditorialIndex() {
         const target = resolve(dirname(entry.sourcePath), pathname);
         const linkedEntry = sourceEntries.get(target) ?? sourceEntries.get(resolve(target.replace(/\/$/, ''), 'index.md')) ?? sourceEntries.get(resolve(target.replace(/\/$/, ''), 'index.mdx'));
         if (linkedEntry) {
-          if (hasDraftAncestor(linkedEntry)) throw new Error(`O link aponta para um rascunho: ${linkedEntry.id}`);
+          if (!import.meta.env.DEV && hasDraftAncestor(linkedEntry)) throw new Error(`O link aponta para um rascunho: ${linkedEntry.id}`);
           return `${linkedEntry.href}${suffix}`;
         }
         const relativeTarget = relative(contentRoot, target).split(/[\\/]/);

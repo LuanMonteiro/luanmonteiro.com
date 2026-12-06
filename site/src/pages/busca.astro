@@ -1,0 +1,103 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { messages } from '../locales';
+import { defaultLocale, publicRoutes } from '../data/routes';
+
+const options = JSON.stringify({
+  publications: messages.collections.publications,
+  projects: messages.collections.projects,
+  ventures: messages.collections.ventures,
+  resources: messages.collections.resources,
+  pages: messages.collections.pages,
+});
+const searchPath = `/${publicRoutes[defaultLocale].system.search}`;
+---
+<SiteLayout title={messages.search.title} description={messages.search.description} canonical={searchPath}>
+  <section class="system-page page-width" data-pagefind-ignore data-search-root data-options={options} data-copy={JSON.stringify({ unavailable: messages.search.unavailable, noResults: messages.search.noResults })}>
+    <header class="system-heading">
+      <p class="eyebrow">{messages.labels.search}</p>
+      <h1 class="serif">{messages.search.title}</h1>
+      <p>{messages.search.description}</p>
+    </header>
+    <form class="site-search-form" data-search-form role="search">
+      <label for="site-search">{messages.search.label}</label>
+      <div class="system-form-row">
+        <input id="site-search" name="q" type="search" placeholder={messages.search.placeholder} autocomplete="off" required />
+        <button class="button-primary" type="submit">{messages.search.title}</button>
+      </div>
+    </form>
+    <label class="search-filter-label" for="search-filter">{messages.search.filter}</label>
+    <select id="search-filter" data-search-filter>
+      <option value="">{messages.search.all}</option>
+      {Object.entries({ publications: messages.collections.publications, projects: messages.collections.projects, ventures: messages.collections.ventures, resources: messages.collections.resources, pages: messages.collections.pages }).map(([key, label]) => <option value={key}>{label}</option>)}
+    </select>
+    <p class="system-status" data-search-status role="status" aria-live="polite">{messages.search.status}</p>
+    <ol class="search-results" data-search-results></ol>
+    <p class="system-empty" data-search-empty hidden>{messages.search.noResults}</p>
+    <noscript><p class="system-notice">{messages.search.unavailable}</p></noscript>
+  </section>
+</SiteLayout>
+<script>
+  type PagefindResult = { url: string; excerpt: string; meta: { title?: string; collection?: string }; };
+  type Pagefind = { search(query: string, options?: { filters?: Record<string, string[]> }): Promise<{ results: { data(): Promise<PagefindResult> }[] }> };
+  const root = document.querySelector<HTMLElement>('[data-search-root]');
+  const form = root?.querySelector<HTMLFormElement>('[data-search-form]');
+  const input = root?.querySelector<HTMLInputElement>('#site-search');
+  const filter = root?.querySelector<HTMLSelectElement>('[data-search-filter]');
+  const status = root?.querySelector<HTMLElement>('[data-search-status]');
+  const list = root?.querySelector<HTMLOListElement>('[data-search-results]');
+  const empty = root?.querySelector<HTMLElement>('[data-search-empty]');
+  const copy = JSON.parse(root?.dataset.copy ?? '{}') as { unavailable: string; noResults: string };
+  const labels = JSON.parse(root?.dataset.options ?? '{}') as Record<string, string>;
+  let pagefind: Pagefind | undefined;
+  let ready = false;
+  let searchVersion = 0;
+
+  async function runSearch() {
+    if (!pagefind || !input || !filter || !list || !status || !empty) return;
+    const currentVersion = ++searchVersion;
+    list.replaceChildren();
+    const query = input.value.trim();
+    if (!query) { status.textContent = ''; empty.hidden = true; return; }
+    status.textContent = '';
+    try {
+      const response = await pagefind.search(query, filter.value ? { filters: { collection: [filter.value] } } : undefined);
+      const results = await Promise.all(response.results.slice(0, 30).map((result) => result.data()));
+      if (currentVersion !== searchVersion) return;
+      for (const result of results) {
+        const item = document.createElement('li');
+        item.className = 'search-result';
+        const link = document.createElement('a');
+        link.href = result.url;
+        link.textContent = result.meta.title ?? result.url;
+        const collection = document.createElement('span');
+        collection.className = 'search-result-type';
+        collection.textContent = labels[result.meta.collection ?? ''] ?? '';
+        const excerpt = document.createElement('div');
+        excerpt.className = 'search-result-excerpt';
+        excerpt.innerHTML = result.excerpt;
+        item.append(link, collection, excerpt);
+        list.append(item);
+      }
+      empty.hidden = results.length > 0;
+      if (!results.length) empty.textContent = copy.noResults;
+    } catch {
+      if (currentVersion === searchVersion) status.textContent = copy.unavailable;
+    }
+  }
+
+  if (form && input && filter && status) {
+    try {
+      const loadPagefind = new Function('path', 'return import(path)') as (path: string) => Promise<Pagefind>;
+      pagefind = await loadPagefind('/pagefind/pagefind.js');
+      ready = true;
+      status.textContent = '';
+      const query = new URLSearchParams(location.search).get('q');
+      if (query) { input.value = query; void runSearch(); }
+    } catch {
+      status.textContent = copy.unavailable;
+    }
+    form.addEventListener('submit', (event) => { event.preventDefault(); void runSearch(); });
+    filter.addEventListener('change', () => { if (ready && input.value.trim()) void runSearch(); });
+  }
+</script>

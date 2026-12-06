@@ -10,7 +10,7 @@ interface Props {
 const { entry, featured = false, variant = 'highlight' } = Astro.props;
 const classes = variant === 'archive' ? 'highlight-card archive-card' : `highlight-card ${featured ? 'highlight-lead' : 'highlight-secondary'}`;
 ---
-<a class={classes} href={entry.href} data-entry data-search={`${entry.title} ${entry.collectionLabel} ${entry.description}`}>
+<a class={classes} href={entry.href} data-entry data-search={`${entry.title} ${entry.collectionLabel} ${entry.description}`} data-pagefind-ignore>
   {entry.cover && <span class="card-image" data-ratio={entry.cover.ratio}>
     <img src={entry.cover.image} alt={entry.cover.alt} loading={featured ? 'eager' : 'lazy'} />
   </span>}

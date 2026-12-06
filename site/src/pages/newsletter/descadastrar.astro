@@ -1,0 +1,32 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { messages } from '../../locales';
+import { defaultLocale, publicRoutes } from '../../data/routes';
+const path = `/${publicRoutes[defaultLocale].system.newsletter}/descadastrar`;
+---
+<SiteLayout title={messages.newsletter.unsubscribeTitle} description={messages.newsletter.unsubscribeText} canonical={path}>
+  <section class="system-page page-width" data-newsletter-action data-action="unsubscribe" data-messages={JSON.stringify({ missing: messages.newsletter.missingToken, success: messages.newsletter.unsubscribed, error: messages.newsletter.unsubscribeError })}>
+    <header class="system-heading"><p class="eyebrow">{messages.labels.newsletter}</p><h1 class="serif">{messages.newsletter.unsubscribeTitle}</h1><p>{messages.newsletter.unsubscribeText}</p></header>
+    <button class="button-primary" type="button" data-action-button>{messages.newsletter.unsubscribeButton}</button>
+    <p class="system-status" data-action-status role="status" aria-live="polite"></p>
+  </section>
+</SiteLayout>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-newsletter-action]');
+  const button = root?.querySelector<HTMLButtonElement>('[data-action-button]');
+  const status = root?.querySelector<HTMLElement>('[data-action-status]');
+  const copy = JSON.parse(root?.dataset.messages ?? '{}') as Record<string, string>;
+  button?.addEventListener('click', async () => {
+    const token = new URLSearchParams(location.search).get('token');
+    if (!token) { if (status) status.textContent = copy.missing; return; }
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`, { method: 'POST', headers: { accept: 'application/json' } });
+      if (!response.ok) throw new Error();
+      if (status) status.textContent = copy.success;
+    } catch {
+      if (status) status.textContent = copy.error;
+      button.disabled = false;
+    }
+  });
+</script>

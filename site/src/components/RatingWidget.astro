@@ -1,0 +1,109 @@
+---
+import { messages } from '../locales';
+
+interface Props { contentId: string; }
+const { contentId } = Astro.props;
+---
+<section class="rating-widget" data-rating-widget data-content={contentId} data-copy={JSON.stringify({ loading: messages.rating.loading, unavailable: messages.rating.unavailable, failed: messages.rating.failed, sending: messages.rating.sending, saved: messages.rating.saved, empty: messages.rating.empty, one: messages.rating.one, many: messages.rating.many, aggregate: messages.rating.aggregate, errors: messages.errors })} aria-labelledby="rating-title">
+  <h2 id="rating-title">{messages.rating.title}</h2>
+  <p class="rating-summary" data-rating-summary aria-live="polite">{messages.rating.loading}</p>
+  <div class="rating-stars" role="group" aria-label={messages.rating.choose} data-rating-stars>
+    {Array.from({ length: 5 }, (_, index) => <button type="button" class="rating-star" data-score={index + 1} aria-label={messages.rating.star.replace('{score}', String(index + 1))} aria-pressed="false" disabled>★</button>)}
+  </div>
+  <p class="rating-status" data-rating-status aria-live="polite"></p>
+</section>
+<script>
+  import { errorSchema, ratingResponseSchema, voteRequestSchema } from '@luanmonteiro/contract-api';
+
+  const readerKey = 'luanmonteiro.rating.reader.v1';
+  const scorePrefix = 'luanmonteiro.rating.score.v1:';
+  type Copy = { loading: string; unavailable: string; failed: string; sending: string; saved: string; empty: string; one: string; many: string; aggregate: string; errors: Record<string, string> };
+
+  function getReader(): string {
+    const existing = localStorage.getItem(readerKey);
+    if (existing && /^[A-Za-z0-9_-]{43}$/.test(existing)) return existing;
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    const token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    localStorage.setItem(readerKey, token);
+    return token;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-rating-widget]').forEach((widget) => {
+    const content = widget.dataset.content;
+    const summary = widget.querySelector<HTMLElement>('[data-rating-summary]');
+    const status = widget.querySelector<HTMLElement>('[data-rating-status]');
+    const stars = [...widget.querySelectorAll<HTMLButtonElement>('[data-score]')];
+    if (!content || !summary || !status) return;
+    const copy = JSON.parse(widget.dataset.copy ?? '{}') as Copy;
+    const scoreKey = `${scorePrefix}${content}`;
+    let currentScore = Number(localStorage.getItem(scoreKey)) || 0;
+    let busy = false;
+
+    const paint = (score: number) => stars.forEach((star) => {
+      const value = Number(star.dataset.score);
+      star.classList.toggle('is-selected', value <= score);
+      star.setAttribute('aria-pressed', String(value === currentScore));
+    });
+    const updateSummary = (average: number | null, total: number) => {
+      summary.textContent = total === 0 ? copy.empty : copy.aggregate
+        .replace('{average}', String(average?.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })) )
+        .replace('{total}', String(total))
+        .replace('{countLabel}', total === 1 ? copy.one : copy.many);
+      paint(currentScore);
+    };
+    const load = async () => {
+      summary.textContent = copy.loading;
+      try {
+        const response = await fetch(`/api/ratings/${encodeURIComponent(content.split('/')[0] ?? '')}/${encodeURIComponent(content.split('/')[1] ?? '')}`, { headers: { accept: 'application/json' } });
+        const value: unknown = await response.json();
+        if (!response.ok) throw new Error('unavailable');
+        const parsed = ratingResponseSchema.safeParse(value);
+        if (!parsed.success) throw new Error('invalid response');
+        updateSummary(parsed.data.average, parsed.data.total);
+        stars.forEach((star) => { star.disabled = false; });
+      } catch {
+        summary.textContent = copy.unavailable;
+        stars.forEach((star) => { star.disabled = false; });
+      }
+    };
+
+    for (const star of stars) {
+      const score = Number(star.dataset.score);
+      star.addEventListener('mouseenter', () => { if (!busy) paint(score); });
+      star.addEventListener('focus', () => { if (!busy) paint(score); });
+      star.addEventListener('blur', () => paint(currentScore));
+      star.addEventListener('mouseleave', () => paint(currentScore));
+      star.addEventListener('click', async () => {
+        if (busy) return;
+        busy = true;
+        status.textContent = copy.sending;
+        stars.forEach((item) => { item.disabled = true; });
+        try {
+          const body = voteRequestSchema.parse({ score, reader: getReader() });
+          const response = await fetch(`/api/ratings/${encodeURIComponent(content.split('/')[0] ?? '')}/${encodeURIComponent(content.split('/')[1] ?? '')}`, {
+            method: 'PUT', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body),
+          });
+          const value: unknown = await response.json();
+          if (!response.ok) {
+            const parsedError = errorSchema.safeParse(value);
+            status.textContent = parsedError.success ? copy.errors[parsedError.data.error.code] ?? copy.failed : copy.failed;
+            return;
+          }
+          const parsed = ratingResponseSchema.safeParse(value);
+          if (!parsed.success) throw new Error('invalid response');
+          currentScore = score;
+          localStorage.setItem(scoreKey, String(score));
+          updateSummary(parsed.data.average, parsed.data.total);
+          status.textContent = copy.saved;
+        } catch {
+          status.textContent = copy.failed;
+        } finally {
+          busy = false;
+          stars.forEach((item) => { item.disabled = false; });
+        }
+      });
+    }
+    paint(currentScore);
+    void load();
+  });
+</script>

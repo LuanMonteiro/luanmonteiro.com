@@ -2,6 +2,7 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ContentCard from '../components/ContentCard.astro';
 import ImageGallery from '../components/ImageGallery.astro';
+import RatingWidget from '../components/RatingWidget.astro';
 import type { EditorialEntry } from '../data/editorial';
 import { collectionUrl, defaultLocale, publicRoutes } from '../data/routes';
 import { messages } from '../locales';
@@ -43,7 +44,9 @@ const jsonLd = entry ? {
   </SiteLayout>
 ) : entry && (
   <SiteLayout title={entry.title} description={entry.description} canonical={entry.href} image={entry.image} jsonLd={jsonLd}>
-    <article class:list={['article-layout', `layout-${entry.layout}`]}>
+    {import.meta.env.DEV && entry.draft && <div class="draft-preview" role="status">{messages.editorial.localDraft}</div>}
+    <article class:list={['article-layout', `layout-${entry.layout}`]} data-pagefind-body>
+      <span class="visually-hidden" data-pagefind-filter="collection" data-pagefind-meta="collection">{entry.collection}</span>
       <div class="article-main">
         <header class="article-header">
           <p class="eyebrow">{messages.collections[entry.collection]}{entry.type ? ` · ${messages.publicationTypes[entry.type as keyof typeof messages.publicationTypes] ?? messages.resourceTypes[entry.type as keyof typeof messages.resourceTypes] ?? entry.type}` : ''}</p>
@@ -59,6 +62,7 @@ const jsonLd = entry ? {
           {entry.website && <div class="project-fact"><dt>{messages.labels.website}</dt><dd><a href={entry.website}>{messages.labels.website} ↗</a></dd></div>}
         </dl>}
         {Body ? <div class="article-content prose"><Body /></div> : <div class="article-content prose" set:html={entry.bodyHtml} />}
+        {!entry.draft && (entry.collection === 'publications' || entry.collection === 'resources') && entry.rateable !== false && <RatingWidget contentId={entry.id} />}
       </div>
       <aside class="article-aside" aria-label={messages.labels.publication}>
         {seriesRoot && seriesRoot.children.length > 0 && <nav class="aside-block" aria-label={messages.labels.seriesIndex}>

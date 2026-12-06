@@ -1,0 +1,22 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { messages } from '../locales';
+import { defaultLocale, publicRoutes } from '../data/routes';
+
+const privacyPath = `/${publicRoutes[defaultLocale].system.privacy}`;
+---
+<SiteLayout title={messages.privacy.title} description={messages.privacy.description} canonical={privacyPath}>
+  <article class="system-page page-width" data-pagefind-body>
+    <header class="system-heading"><p class="eyebrow">{messages.labels.privacy}</p><h1 class="serif">{messages.privacy.title}</h1><p>{messages.privacy.description}</p></header>
+    <div class="article-content prose">
+      <h2>{messages.privacy.ratingsTitle}</h2>
+      <p>{messages.privacy.ratingsText}</p>
+      <p>{messages.privacy.ratingsLimits}</p>
+      <h2>{messages.privacy.newsletterTitle}</h2>
+      <p>{messages.privacy.newsletterText}</p>
+      <p>{messages.privacy.unsubscribeText}</p>
+      <p>{messages.privacy.apiText}</p>
+      <p class="system-notice">{messages.privacy.providerNotice}</p>
+    </div>
+  </article>
+</SiteLayout>
