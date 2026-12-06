@@ -87,8 +87,9 @@ describe('sistema editorial da Content Layer', () => {
     expect(page).toContain('Astro');
     expect(page).toContain('application/ld+json');
     expect(readFileSync(path.join(dist, 'projetos', 'projeto.html'), 'utf8')).toContain('Série de validação');
-    const openSource = readFileSync(path.join(dist, 'codigo-aberto.html'), 'utf8');
+    const openSource = readFileSync(path.join(dist, 'open-source.html'), 'utf8');
     expect(openSource).toContain('Ferramenta aberta');
+    expect(openSource).toContain('rel="canonical" href="https://luanmonteiro.com/open-source"');
     expect(openSource).not.toContain('Projeto relacionado');
     const openSourceEntry = readFileSync(path.join(dist, 'recursos', 'ferramenta-aberta.html'), 'utf8');
     expect(openSourceEntry).toContain('href="https://github.com/example/ferramenta"');
@@ -98,7 +99,7 @@ describe('sistema editorial da Content Layer', () => {
     expect(home).toContain('href="/recursos/"');
     expect(home).toContain('>Todos os assuntos</a>');
     expect(home).toContain('>Open Source</a>');
-    expect(home).toContain('href="/codigo-aberto"');
+    expect(home).toContain('href="/open-source"');
     expect(home).toContain('>Sobre</summary>');
     expect(home).not.toContain('href="/assuntos/astro"');
     expect(existsSync(path.join(dist, 'publicacoes', 'serie', 'primeira-parte.html'))).toBe(false);
@@ -106,6 +107,7 @@ describe('sistema editorial da Content Layer', () => {
     expect(readFileSync(path.join(dist, 'rss.xml'), 'utf8')).toContain('Primeira etapa');
     const sitemap = readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
     expect(sitemap).toContain('/publicacoes/primeira-etapa');
+    expect(sitemap).toContain('https://luanmonteiro.com/open-source');
     expect(sitemap).not.toContain('/search');
     expect(sitemap).not.toContain('/privacy');
     expect(sitemap).not.toContain('/publications/');
@@ -142,6 +144,17 @@ describe('sistema editorial da Content Layer', () => {
     expect(unsubscribe).toContain('rel="canonical" href="https://luanmonteiro.com/newsletter/descadastrar"');
     expect(unsubscribe).toContain('/api/newsletter/unsubscribe');
     expect(readFileSync(path.join(dist, 'privacidade.html'), 'utf8')).toContain('rel="canonical" href="https://luanmonteiro.com/privacidade"');
+  });
+
+  test('área Open Source permanece disponível sem registros classificados', () => {
+    const resourcePath = path.join(fixture, 'resources', 'ferramenta-aberta.md');
+    writeFileSync(resourcePath, `---\ntitle: Ferramenta sem classificação\ntype: tool\nrepository: https://github.com/example/ferramenta\n---\n\nA URL do repositório não classifica o conteúdo automaticamente.\n`);
+    const result = build();
+    expect(result.status).toBe(0);
+    expect(existsSync(path.join(dist, 'open-source.html'))).toBe(true);
+    const openSource = readFileSync(path.join(dist, 'open-source.html'), 'utf8');
+    expect(openSource).toContain('Ainda não há conteúdos Open Source publicados');
+    expect(openSource).not.toContain('Ferramenta sem classificação');
   });
 
   test('Pagefind indexa a saída editorial gerada', () => {

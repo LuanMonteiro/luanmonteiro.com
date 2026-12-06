@@ -142,6 +142,7 @@ describe("nomenclatura técnica", () => {
     expect(system.privacy).toBe("privacidade");
     expect(system.editorialCatalog).toBe("catalogo-editorial");
     expect(system.subjects).toBe("assuntos");
+    expect(system.openSource).toBe("open-source");
   });
 
   test("arquivos versionados não reintroduzem nomes técnicos antigos", () => {

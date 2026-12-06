@@ -97,7 +97,7 @@ Chaves em inglês (camelCase). Valores textuais em português. Uma chave desconh
 | `layout` | não | Padrão da coleção (§2), ou herdado na série | `editorial` \| `technical` \| `project` \| `freeform` |
 | `subjects` | não | Herdado na série | §7 |
 | `related` | não | Herdado na série | §6 |
-| `openSource` | não | `false` | Somente `true` inclui o conteúdo em `/codigo-aberto`; a classificação é explícita e nunca inferida do repositório |
+| `openSource` | não | `false` | Somente `true` inclui o conteúdo em `/open-source`; a classificação é explícita e nunca inferida do repositório |
 | `repository` | não | — | URL do repositório associado; pode ser usada em qualquer coleção |
 | `license` | não | — | Identificador ou nome da licença, por exemplo `MIT` ou `Apache-2.0`; exibida nos conteúdos marcados como Open Source |
 | `cover` | não | — | §9 |
@@ -134,7 +134,7 @@ repository: https://github.com/autor/projeto
 license: MIT
 ```
 
-O campo `repository`, antes específico de `projects`, passa a ser comum às coleções. A página `/codigo-aberto` agrega os registros marcados em qualquer coleção e mantém cada conteúdo em sua localização editorial original.
+O campo `repository`, antes específico de `projects`, passa a ser comum às coleções. A página `/open-source` agrega os registros marcados em qualquer coleção e mantém cada conteúdo em sua localização editorial original.
 
 Os campos `projects` (de publicações e recursos) e `venture` (de projetos) foram substituídos por `related` (§6).
 

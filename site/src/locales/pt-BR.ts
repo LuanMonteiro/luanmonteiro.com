@@ -56,11 +56,11 @@ export const messages = {
   },
   openSource: {
     title: 'Open Source',
-    description: 'Projetos, ferramentas, bibliotecas e recursos identificados como abertos.',
+    description: 'Projetos, ferramentas, bibliotecas e recursos identificados como Open Source.',
     emptyTitle: 'Ainda não há conteúdos Open Source publicados',
     emptyText: 'Conteúdos identificados como Open Source aparecerão aqui.',
     details: 'Open Source',
-    marked: 'Identificado como conteúdo aberto.',
+    marked: 'Identificado como Open Source.',
     license: 'Licença',
   },
   labels: {

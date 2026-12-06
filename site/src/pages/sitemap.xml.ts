@@ -9,6 +9,7 @@ export async function GET() {
   const routes = new Map<string, string | undefined>([
     ['/', undefined], [`/${publicRoutes[defaultLocale].system.editorialCatalog}`, undefined],
     [`/${publicRoutes[defaultLocale].system.subjects}`, undefined],
+    [`/${publicRoutes[defaultLocale].system.openSource}`, undefined],
   ]);
   for (const collection of new Set(entries.map(({ collection }) => collection))) {
     const segment = publicRoutes[defaultLocale].collections[collection];

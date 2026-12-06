@@ -20,7 +20,7 @@ As subpáginas da newsletter entram no mapa (`newsletterConfirm`, `newsletterChe
 
 **Decisão:** [D32](../adr/README.md). **Contrato:** [conteúdo §4](content.md#4-metadados).
 
-O campo opcional `openSource: true` inclui um registro editorial existente na área `/codigo-aberto`, sem duplicar seu conteúdo e sem classificar repositórios automaticamente. `repository`, antes disponível somente em `projects`, passa a ser opcional em todas as coleções; `license` é texto opcional para informar o identificador ou nome da licença. Nenhum dos campos é obrigatório para publicar.
+O campo opcional `openSource: true` inclui um registro editorial existente na área `/open-source`, sem duplicar seu conteúdo e sem classificar repositórios automaticamente. `repository`, antes disponível somente em `projects`, passa a ser opcional em todas as coleções; `license` é texto opcional para informar o identificador ou nome da licença. Nenhum dos campos é obrigatório para publicar.
 
 O site agrega somente registros publicados marcados explicitamente. Não há API externa, sincronização, métrica de repositório ou alteração no fluxo de publicação.
 
