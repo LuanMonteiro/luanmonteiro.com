@@ -52,6 +52,8 @@ describe('sistema editorial da Content Layer', () => {
     write('publications/serie/primeira-parte/primeira-etapa.md', `---\ntitle: Primeira etapa\norder: 1\n---\n\nConteúdo da etapa.\n`);
     write('publications/rascunho/index.md', `---\ntitle: Rascunho invisível\ndraft: true\ncover:\n  image: ./images/capa.svg\n  alt: Capa de rascunho\n---\n\nEste rascunho nunca deve aparecer publicamente.\n`);
     write('publications/rascunho/images/capa.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><title>Rascunho</title></svg>`);
+    write('pages/contato.md', `---\ntitle: Contato\ndescription: Apresentação exclusiva da fixture de contato.\ndate: 2026-12-06\npurpose: contact\nchannels:\n  - label: Correio de exemplo\n    url: mailto:pessoa@example.com\n    group: direct\n  - label: Perfil de exemplo\n    url: https://example.com/perfil\n    group: distribution\n---\n\nApresentação exclusiva da fixture de contato.\n`);
+    write('areas.yaml', `publications: Apresentação editorial das publicações.\nbusiness: Apresentação editorial de Business, sem limitar a negócios do autor.\nopenSource: Apresentação editorial de Open Source.\nsubjects: Apresentação editorial dos assuntos.\n`);
     commitFixture('fixture editorial válido');
   });
 
@@ -64,8 +66,17 @@ describe('sistema editorial da Content Layer', () => {
     expect(`${result.stdout}\n${result.stderr}`).not.toContain('No files found matching');
     expect(readFileSync(path.join(dist, 'index.html'), 'utf8')).toContain('<link rel="canonical" href="https://luanmonteiro.com/"');
     expect(existsSync(path.join(dist, 'publicacoes', 'so-um-arquivo.html'))).toBe(true);
-    expect(existsSync(path.join(dist, 'empreendimentos', 'index.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'business', 'index.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'empreendimentos', 'index.html'))).toBe(false);
     expect(existsSync(path.join(dist, 'recursos', 'index.html'))).toBe(false);
+    const publicationsIndex = readFileSync(path.join(dist, 'publicacoes', 'index.html'), 'utf8');
+    expect(publicationsIndex).toContain('Apresentação editorial das publicações.');
+    const businessIndex = readFileSync(path.join(dist, 'business', 'index.html'), 'utf8');
+    expect(businessIndex).toContain('Apresentação editorial de Business, sem limitar a negócios do autor.');
+    expect(businessIndex).toContain('Ainda não há conteúdos publicados');
+    expect(businessIndex).not.toContain('Empreendimentos');
+    expect(readFileSync(path.join(dist, 'projetos', 'index.html'), 'utf8')).toContain('Iniciativas técnicas, pessoais ou experimentais, com ou sem finalidade comercial.');
+    expect(readFileSync(path.join(dist, 'assuntos.html'), 'utf8')).toContain('Apresentação editorial dos assuntos.');
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte', 'images', 'capa.svg'))).toBe(true);
     expect(readFileSync(path.join(dist, 'publicacoes', 'primeira-parte.html'), 'utf8')).toContain('/publicacoes/primeira-parte/images/capa.svg');
@@ -92,17 +103,22 @@ describe('sistema editorial da Content Layer', () => {
     expect(readFileSync(path.join(dist, 'projetos', 'projeto.html'), 'utf8')).toContain('Série de validação');
     const openSource = readFileSync(path.join(dist, 'open-source.html'), 'utf8');
     expect(openSource).toContain('Ferramenta aberta');
+    expect(openSource).toContain('Apresentação editorial de Open Source.');
     expect(openSource).toContain('rel="canonical" href="https://luanmonteiro.com/open-source"');
     expect(openSource).not.toContain('Projeto relacionado');
     const openSourceEntry = readFileSync(path.join(dist, 'projetos', 'ferramenta-aberta.html'), 'utf8');
     expect(openSourceEntry).toContain('href="https://github.com/example/ferramenta"');
     expect(openSourceEntry).toContain('MIT');
     const home = readFileSync(path.join(dist, 'index.html'), 'utf8');
-    expect(home).toContain('href="/empreendimentos/"');
+    expect(home).toContain('href="/business/"');
+    expect(home).toContain('>Business</a>');
+    expect(home).not.toContain('href="/empreendimentos/"');
+    expect(home).not.toContain('>Empreendimentos<');
     expect(home).not.toContain('href="/recursos/"');
     expect(home).not.toContain('>Recursos<');
     expect(home).toContain('href="/sobre"');
-    expect(home).toContain('>Todos os assuntos</a>');
+    expect(home).toContain('>Assuntos</a>');
+    expect(home).not.toContain('>Todos os assuntos</a>');
     expect(home).toContain('>Open Source</a>');
     expect(home).toContain('href="/open-source"');
     expect(home).toContain('>Sobre</summary>');
@@ -112,6 +128,7 @@ describe('sistema editorial da Content Layer', () => {
     expect(readFileSync(path.join(dist, 'rss.xml'), 'utf8')).toContain('Primeira etapa');
     const sitemap = readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
     expect(sitemap).toContain('/publicacoes/primeira-etapa');
+    expect(sitemap).toContain('https://luanmonteiro.com/contato');
     expect(sitemap).toContain('https://luanmonteiro.com/open-source');
     expect(sitemap).not.toContain('/search');
     expect(sitemap).not.toContain('/privacy');
@@ -135,12 +152,33 @@ describe('sistema editorial da Content Layer', () => {
     expect(search).not.toContain('Recursos');
     const about = readFileSync(path.join(dist, 'sobre.html'), 'utf8');
     expect(about).toContain('rel="canonical" href="https://luanmonteiro.com/sobre"');
-    expect(about).toContain('Sobre este espaço');
-    expect(about).toContain('Não existe a intenção de restringir o conteúdo a uma única área de conhecimento.');
-    expect(readFileSync(path.join(dist, 'index.html'), 'utf8')).toContain('href="/sobre"');
+    expect(about).toContain('<title>Sobre · luanmonteiro.com</title>');
+    expect(about).toContain('<strong>MEU espaço na internet</strong>');
+    expect(about).toContain('<strong>vai me dizer que nunca pensou nisso?</strong>');
+    expect(about).toContain('href="/contato">canais disponibilizados</a>');
+    expect(about).not.toContain('Sobre este espaço');
+    const contact = readFileSync(path.join(dist, 'contato.html'), 'utf8');
+    expect(contact).toContain('rel="canonical" href="https://luanmonteiro.com/contato"');
+    expect(contact).toContain('name="description" content="Apresentação exclusiva da fixture de contato."');
+    expect(contact).toContain('property="og:url" content="https://luanmonteiro.com/contato"');
+    expect(contact).toContain('"@type":"ContactPage"');
+    expect(contact).toContain('class="contact-group"');
+    expect(contact).toContain('class="contact-group contact-group-distribution"');
+    expect(contact).toContain('>Contato direto</h2>');
+    expect(contact).toContain('>Plataformas de distribuição</h2>');
+    expect(contact).toContain('href="mailto:pessoa@example.com"');
+    expect(contact).toContain('href="https://example.com/perfil"');
+    expect(contact).not.toContain('<form');
+    expect(contact).not.toContain('data-rating-widget');
+    const home = readFileSync(path.join(dist, 'index.html'), 'utf8');
+    expect(home).toContain('href="/sobre"');
+    expect(home).toContain('href="/contato"');
+    expect(readFileSync(path.join(root, 'site/src/components/Header.astro'), 'utf8')).not.toContain('/contato');
+    expect(readFileSync(path.join(root, 'site/src/data/public-routes.json'), 'utf8')).not.toContain('contato');
     expect(search).not.toContain('/@vite/client');
     expect(search).toContain('Pesquise em publicações, projetos e outros conteúdos públicos do site.');
     expect(search).not.toContain('value="ventures"');
+    expect(search).not.toContain('value="business"');
     expect(readFileSync(path.join(dist, 'publicacoes', 'index.html'), 'utf8')).toContain('data-entry-no-results');
     expect(readFileSync(path.join(dist, 'favicon.svg'), 'utf8')).toContain('viewBox="0 0 64 64"');
     expect(readFileSync(path.join(root, 'site', 'src', 'components', 'RatingWidget.astro'), 'utf8')).toContain('AbortSignal.timeout(apiTimeout)');
@@ -167,6 +205,7 @@ describe('sistema editorial da Content Layer', () => {
     expect(existsSync(path.join(dist, 'open-source.html'))).toBe(true);
     const openSource = readFileSync(path.join(dist, 'open-source.html'), 'utf8');
     expect(openSource).toContain('Ainda não há conteúdos Open Source publicados');
+    expect(openSource).toContain('Apresentação editorial de Open Source.');
     expect(openSource).not.toContain('Ferramenta sem classificação');
   }, 180_000);
 
@@ -180,6 +219,14 @@ describe('sistema editorial da Content Layer', () => {
     expect(indexedText).not.toContain('Rascunho invisível');
     expect(indexedText).not.toContain('Componente de conteúdo usados para apresentar');
   }, 60_000);
+
+  test('duas páginas de contato publicadas falham o build', () => {
+    write('pages/outro-contato.md', `---\ntitle: Outro contato\npurpose: contact\ndate: 2026-12-06\n---\n\nSegunda página de contato.\n`);
+    const result = build();
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}\n${result.stderr}`).toContain('purpose contact');
+    rmSync(path.join(fixture, 'pages', 'outro-contato.md'));
+  }, 180_000);
 
   test('referências inválidas e IDs duplicados falham o build', () => {
     write('publications/referencia-invalida.md', `---\ntitle: Referência inválida\ndate: 2026-12-05\nrelated: [projects/inexistente]\n---\n\nDescrição.\n`);

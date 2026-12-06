@@ -10,7 +10,7 @@ const routes = {
   collections: {
     publications: 'publicacoes',
     projects: 'projetos',
-    ventures: 'empreendimentos',
+    business: 'business',
     pages: '',
   },
   packageDirectories: { files: 'arquivos', data: 'dados' },

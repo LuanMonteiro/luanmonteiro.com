@@ -1,6 +1,6 @@
 # Contrato de conteúdo
 
-- **Status:** Aceito em 2026-12-03. Revisado em 2026-12-05 para nomes técnicos em inglês e preparação para internacionalização. Revisado de novo em 2026-12-05 para o sistema editorial ([D28–D31](../adr/README.md), [ADR 0028](../adr/0028-editorial-system.md)): fonte independente, descoberta automática, metadados mínimos, séries, relações, assuntos, mídia e rascunhos ([CHANGELOG](CHANGELOG.md)).
+- **Status:** Aceito em 2026-12-03. Revisado em 2026-12-05 para nomes técnicos em inglês e preparação para internacionalização. Revisado de novo em 2026-12-05 para o sistema editorial ([D28–D31](../adr/README.md), [ADR 0028](../adr/0028-editorial-system.md)): fonte independente, descoberta automática, metadados mínimos, séries, relações, assuntos, mídia e rascunhos. Revisado em 2026-12-06 para a página de contato ([D34](../adr/README.md)) e para a coleção Business e as apresentações das áreas ([D35](../adr/README.md)). Histórico em [CHANGELOG](CHANGELOG.md).
 - **Partes:** autores (humanos e agentes) ↔ pacote editorial e site.
 - **Implementação dos schemas:** `packages/editorial/` (Codex). Leitura e índice editorial: `site/` (Codex).
 - **Mudanças:** por proposta no registro de decisões, com aprovação do autor. Toda mudança entra no [CHANGELOG](CHANGELOG.md).
@@ -52,10 +52,10 @@ Salvo como `publications/como-organizei-os-contratos.md` na raiz da fonte editor
 |---|---|---|---|---|
 | `publications` | `publications/` | `/publicacoes/` | Artigos, investigações, documentação, séries e outros textos | `technical` para `type` `investigation` ou `documentation`; senão `editorial` |
 | `projects` | `projects/` | `/projetos/` | Iniciativas técnicas, pessoais ou experimentais, com ou sem finalidade comercial | `project` |
-| `ventures` | `ventures/` | `/empreendimentos/` | Empresas e iniciativas empresariais | `project` |
+| `business` | `business/` | `/business/` | Negócios, empresas e iniciativas comerciais, próprias ou de terceiros | `project` |
 | `pages` | `pages/` | raiz (`/{slug}`) | Páginas simples sem coleção | `freeform` |
 
-Os diretórios são relativos à fonte editorial. Arquivos de dados na raiz da fonte: `home.yaml` e `navigation.yaml` (§10).
+Os diretórios são relativos à fonte editorial. Arquivos de dados na raiz da fonte: `home.yaml`, `navigation.yaml` e `areas.yaml` (§10). O segmento `/business/` é o termo público em inglês, como `/open-source`, e está declarado no mapa de rotas. A área não se restringe a negócios do autor. Não há rota `/empreendimentos/`.
 
 - O **mapa de rotas** (chave técnica → segmento público, por idioma) fica em um único lugar do site e é a única ponte entre nomes técnicos e URLs.
 - Os segmentos públicos dos arquivos de pacote também estão no mapa: `files` → `arquivos`, `data` → `dados`.
@@ -116,10 +116,30 @@ Sem `date` e sem histórico Git disponível para a fonte editorial, o build falh
 | | `order` | inteiro | — | Só tem efeito dentro de uma série (§5) |
 | `projects` | `status` | `planned` \| `active` \| `paused` \| `ended` | — | Sem o campo, a situação não é exibida |
 | | `website` | URL | — | — |
-| `ventures` | `website` | URL | — | — |
+| `business` | `website` | URL | — | — |
 | | `founded` | ano ou data | — | — |
+| `pages` | `purpose` | `contact` | — | No máximo uma página publicada com `contact`. O slug continua editorial |
+| | `channels` | lista | — | Só junto com `purpose: contact`. Cada item tem `label`, `url` e `group` |
 
 Os rótulos exibidos para valores enumerados (ex.: `active` → "Ativo") vêm dos dicionários de interface, nunca do conteúdo.
+
+`channels` lista os canais que o autor quer mostrar. `group` é `direct` (contato direto) ou `distribution` (plataforma de distribuição de conteúdo). `url` aceita apenas `http`, `https` ou `mailto`. O rótulo visível é o `label` escrito na fonte. Os títulos dos dois grupos vêm do dicionário `pt-BR`. Um grupo sem itens não é exibido. Não há formulário, endpoint nem integração com rede social.
+
+```yaml
+title: Contato
+purpose: contact
+channels:
+  - label: E-mail
+    url: mailto:pessoa@example.com
+    group: direct
+  - label: Perfil
+    url: https://example.com/perfil
+    group: distribution
+```
+
+Os endereços do exemplo são ilustrativos. A página publicada só mostra as URLs que o autor escreve na fonte. O aplicativo descobre a página pelo `purpose`, não por um slug fixo no código. O menu principal, o rodapé e a seção Contato de `/sobre` usam o título e o `href` dessa página. Sem a página, esses links não aparecem. Duas páginas publicadas com `purpose: contact` falham o build.
+
+A página entra no sitemap, na busca e nas outras saídas do índice, com título, descrição, `canonical`, Open Graph e JSON-LD `ContactPage`. Ela não entra na seleção automática de destaques e recentes da home. Um destaque explícito em `home.yaml` continua valendo. Não há `sameAs` enquanto os perfis oficiais não forem decididos ([P07](../adr/README.md)).
 
 Para incluir um conteúdo na área Open Source, use a marcação explícita. Os campos são opcionais; não há licença ou repositório obrigatório, e a existência de uma URL pública não classifica o conteúdo automaticamente:
 
@@ -166,14 +186,14 @@ publications/construcao-do-luanmonteiro-com/   série
 
 ## 6. Relações
 
-- O campo `related` recebe uma lista de identificadores de qualquer coleção: `related: [projects/luanmonteiro-com, ventures/i3tdm]`.
+- O campo `related` recebe uma lista de identificadores de qualquer coleção: `related: [projects/luanmonteiro-com, business/exemplo]`.
 - A relação é declarada **uma vez, em qualquer um dos lados**. O build calcula o inverso. Declarar nos dois lados não é erro: a relação é contada uma vez.
 - O significado vem do par de coleções:
 
 | De → para | Significado | JSON-LD |
 |---|---|---|
 | publicação → projeto | Trata do projeto ou pertence a ele | `about` |
-| projeto → empreendimento | Projeto do empreendimento | `producer` |
+| projeto → business | Projeto associado ao registro de Business | `producer` |
 | qualquer outro par | Conteúdo relacionado | `mentions` |
 
 - As páginas exibem as relações agrupadas pela coleção do outro lado. Partes e etapas que só herdam a relação aparecem pela raiz da série.
@@ -254,6 +274,21 @@ about:
 - Os links fixos do sistema (catálogo editorial, busca) são da aplicação, e seus rótulos vêm dos dicionários.
 - O arquivo serve só para ligar a navegação a conteúdos específicos. Nenhum identificador de conteúdo fica no código.
 
+### 10.3 `areas.yaml` (opcional)
+
+```yaml
+publications: Texto da listagem de publicações.
+projects: Texto da listagem de projetos.
+business: Texto da listagem de Business.
+openSource: Texto da área Open Source.
+subjects: Texto da listagem de assuntos.
+```
+
+- Cada chave é a apresentação da área principal correspondente.
+- O texto aparece no cabeçalho da área, também quando não há conteúdos publicados.
+- Sem o arquivo, ou sem uma chave, a área usa o texto do dicionário `pt-BR`.
+- O arquivo não cria rotas nem entradas. Uma chave desconhecida falha o build.
+
 ---
 
 ## 11. URLs públicas
@@ -263,7 +298,7 @@ Todas em português (`pt-BR` na raiz, sem prefixo de idioma).
 | Caminho | Conteúdo |
 |---|---|
 | `/` | Home |
-| `/{segmento}/` | Listagem da coleção (`/publicacoes/`, `/projetos/`, `/empreendimentos/`) |
+| `/{segmento}/` | Listagem da coleção (`/publicacoes/`, `/projetos/`, `/business/`) |
 | `/{segmento}/{slug}` | Conteúdo, inclusive partes e etapas de séries |
 | `/{segmento}/{slug}/arquivos/...`, `/dados/...` | Arquivos do pacote |
 | `/{slug}` | Páginas (`pages` em Markdown, ou Astro) |
@@ -356,6 +391,8 @@ Falham o build:
 - HTML bruto em Markdown.
 - Hierarquia de títulos inválida.
 - Colisão com nome reservado.
+- Mais de uma página publicada com `purpose: contact`.
+- `channels` sem `purpose: contact`, ou URL de canal fora de `http`, `https` e `mailto`.
 - Arquivo `index.{locale}.*`, ainda não suportado.
 - Código na fonte editorial: arquivos `.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`, `.astro`, `.css`, `.scss`, `.vue`, `.svelte` ou `package.json`.
 

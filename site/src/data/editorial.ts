@@ -16,12 +16,14 @@ export type EditorialEntry = {
   openSource?: boolean; repository?: string; license?: string; website?: string; subjects: { slug: string; label: string }[];
   related: string[]; relatedEntries: EditorialEntry[]; bodyHtml: string; body: string;
   bodyComponent?: any; order?: number;
+  purpose?: 'contact';
+  channels: { label: string; url: string; group: 'direct' | 'distribution' }[];
   parent?: string; children: EditorialEntry[]; sequence: EditorialEntry[]; sequenceIndex?: number;
   seriesPosition?: number; seriesLevel?: number;
   lastmod?: string; sourcePath: string;
 };
 
-const keys: Collection[] = ['publications', 'projects', 'ventures', 'pages'];
+const keys: Collection[] = ['publications', 'projects', 'business', 'pages'];
 const workingDirectory = resolve(process.cwd());
 export const applicationRoot = existsSync(resolve(workingDirectory, 'site', 'astro.config.mjs'))
   ? workingDirectory
@@ -180,7 +182,7 @@ export async function loadEditorialIndex() {
       if (!description) throw new Error(`Não foi possível inferir description para ${sourcePath}; informe description ou escreva um primeiro parágrafo.`);
       const normalizedMedia = (item: any) => item ? ({ ...item, image: mediaUrl(collection, slug, item.image), ratio: imageRatio(sourcePath, item.image) }) : undefined;
       const shareImage = data.image ? mediaUrl(collection, slug, data.image) : data.cover ? mediaUrl(collection, slug, data.cover.image) : undefined;
-      const requestedLayout = data.layout ?? (collection === 'projects' || collection === 'ventures' ? 'project' : collection === 'pages' ? 'freeform' : collection === 'publications' && ['investigation', 'documentation'].includes(data.type) ? 'technical' : 'editorial');
+      const requestedLayout = data.layout ?? (collection === 'projects' || collection === 'business' ? 'project' : collection === 'pages' ? 'freeform' : collection === 'publications' && ['investigation', 'documentation'].includes(data.type) ? 'technical' : 'editorial');
       const layout = requestedLayout === 'editorial' || requestedLayout === 'freeform' ? 'technical' : requestedLayout;
       const title = data.title;
       if (Boolean(data.image) !== Boolean(data.imageAlt)) throw new Error(`image e imageAlt precisam ser informados juntos em ${sourcePath}.`);
@@ -196,7 +198,8 @@ export async function loadEditorialIndex() {
         openSource: data.openSource, repository: data.repository, license: data.license,
         website: data.website, subjects: (data.subjects ?? []).map((label: string) => ({ slug: slugifySubject(label), label })),
         related: data.related ?? [], relatedEntries: [], bodyHtml: '',
-        body, bodyComponent: rendered?.Content, order: data.order, children: [], sequence: [], lastmod: dateInfo.lastmod, sourcePath,
+        body, bodyComponent: rendered?.Content, order: data.order, purpose: data.purpose, channels: data.channels ?? [],
+        children: [], sequence: [], lastmod: dateInfo.lastmod, sourcePath,
         parent: pathParts.length > 1 ? `${collection}/${pathParts.at(-2)}` : undefined,
       });
     }
@@ -206,6 +209,10 @@ export async function loadEditorialIndex() {
   for (const entry of entries) {
     if (byId.has(entry.id)) throw new Error(`ID duplicado: ${entry.id}. Slugs devem ser únicos em cada coleção, inclusive dentro de séries.`);
     byId.set(entry.id, entry);
+  }
+  const contactPages = entries.filter((entry) => entry.purpose === 'contact' && !entry.draft);
+  if (contactPages.length > 1) {
+    throw new Error(`Há mais de uma página publicada com purpose contact: ${contactPages.map((entry) => entry.id).join(', ')}.`);
   }
   const sourceEntries = new Map(entries.map((entry) => [resolve(entry.sourcePath), entry]));
   for (const entry of [...entries].sort((a, b) => (a.parent?.split('/').length ?? 0) - (b.parent?.split('/').length ?? 0))) {

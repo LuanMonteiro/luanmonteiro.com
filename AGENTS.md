@@ -60,3 +60,6 @@ Detalhes em [`docs/architecture.md` §5](docs/architecture.md#5-idiomas-nomencla
 - Marco atual: **Marco 1 (validação visual)**. Não implementar itens do Marco 2 antes da aprovação, exceto nas frentes independentes listadas em [`docs/architecture.md` §12](docs/architecture.md#12-execução-por-marcos).
 - A correção do sistema editorial (D28–D31) integra o Marco 1. As ações por agente estão no [CHANGELOG dos contratos](docs/contracts/CHANGELOG.md).
 - A coleção `resources` e o segmento `/recursos/` não fazem parte do escopo (D33). Não recriar a coleção, a rota nem um substituto. Os pacotes das coleções restantes continuam com `images/`, `data/` e `files/`.
+- A página de contato é editorial (D34): uma entrada de `pages` com `purpose: contact`. O slug não fica no código. Não criar rota de sistema, formulário, endpoint nem integração para ela.
+- A coleção técnica `business` usa o segmento público `/business` e o rótulo Business (D35). Não há coleção `ventures` nem rota `/empreendimentos/`. A área não se limita a negócios do autor.
+- As apresentações das áreas principais ficam em `areas.yaml` na fonte editorial (D35). Sem o arquivo, vale o dicionário `pt-BR`. Elas aparecem também quando a área não tem conteúdos.

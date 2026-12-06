@@ -16,13 +16,13 @@ const highlights = configuredHighlights.length
       if (!entry) throw new Error(`Destaque da Home aponta para conteúdo inexistente: ${ref}`);
       return entry.draft ? undefined : entry;
     }).filter((entry): entry is EditorialEntry => entry !== undefined)
-  : orderedEntries.filter((entry) => !entry.parent).slice(0, 3);
+  : orderedEntries.filter((entry) => !entry.parent && entry.purpose !== 'contact').slice(0, 3);
 const featuredFamilies = new Set(highlights.map((entry) => entry.sequence[0]?.id ?? entry.id));
 const recentEntries: EditorialEntry[] = [];
 const recentFamilies = new Set<string>();
 for (const entry of orderedEntries) {
   const family = entry.sequence[0]?.id ?? entry.id;
-  if (featuredFamilies.has(family) || recentFamilies.has(family)) continue;
+  if (entry.purpose === 'contact' || featuredFamilies.has(family) || recentFamilies.has(family)) continue;
   recentEntries.push(entry);
   recentFamilies.add(family);
   if (recentEntries.length === 4) break;

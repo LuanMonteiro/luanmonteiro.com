@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, type Collection } from '@luanmonteiro/contract-api';
 import publicRoutesData from './public-routes.json';
 
 export const defaultLocale = DEFAULT_LOCALE;
-export const contentCollectionKeys = ['publications', 'projects', 'ventures'] as const;
+export const contentCollectionKeys = ['publications', 'projects', 'business'] as const;
 export const publicRoutes = publicRoutesData;
 
 export function collectionSegment(collection: Collection): string {

@@ -127,10 +127,11 @@ A v1 publica somente em `pt-BR`. A arquitetura evita decisões que impediriam ou
 ```
 /
 ├── content/                      checkout da fonte editorial no pipeline; não versionado aqui (D28, D29)
-│   ├── publications/  projects/  ventures/  pages/
+│   ├── publications/  projects/  business/  pages/
 │   ├── _templates/               exemplos para copiar (não é gerador)
 │   ├── home.yaml                 opcional
-│   └── navigation.yaml           opcional
+│   ├── navigation.yaml           opcional
+│   └── areas.yaml                apresentações das áreas, opcional
 ├── packages/
 │   ├── editorial/                contrato de conteúdo, catálogo, tokens, textos de interface (sem Astro)
 │   └── contract-api/             tipos e schemas HTTP compartilhados por site e API
@@ -200,7 +201,7 @@ A v1 publica somente em `pt-BR`. A arquitetura evita decisões que impediriam ou
 
 - **Pagefind**, com índice gerado sobre a saída estática no pipeline do site. Sem servidor, sem serviço externo, portável.
 - Página `/busca`. Interface implementada pelo Codex sobre a API JavaScript do Pagefind, com o visual do design system.
-- Indexa o conteúdo principal de publicações (inclusive partes e etapas de séries), projetos, empreendimentos e páginas publicados, além das páginas fixas do sistema que marcam o corpo para busca. Rascunhos nunca entram, porque não geram HTML. Exclui navegação, rodapé e os exemplos do catálogo de demonstração.
+- Indexa o conteúdo principal de publicações (inclusive partes e etapas de séries), projetos, Business e páginas publicados, além das páginas fixas do sistema que marcam o corpo para busca. Rascunhos nunca entram, porque não geram HTML. Exclui navegação, rodapé e os exemplos do catálogo de demonstração.
 - Filtro por coleção.
 - Idioma do índice derivado de `defaultLocale`.
 - Exige JavaScript. Sem ele, a página explica a indisponibilidade da busca.

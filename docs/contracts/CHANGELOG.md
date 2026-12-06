@@ -4,6 +4,28 @@ Mudanças nos contratos de [`content.md`](content.md), [`editorial-catalog.md`](
 
 ---
 
+## 2026-12-06 — Business e apresentações das áreas (D35)
+
+**Decisão:** [D35](../adr/README.md). **Contrato:** [conteúdo §2, §6, §10 e §11](content.md#2-coleções-e-mapa-de-rotas).
+
+A coleção `ventures` passa a se chamar `business`. O diretório é `business/` e o segmento público, definido no mapa de rotas, é `/business/`. O rótulo da interface é Business, no mesmo critério de Open Source. A área reúne negócios, empresas e iniciativas comerciais, próprias ou de terceiros, e não se restringe a negócios do autor. Não há rota de compatibilidade para `/empreendimentos/`: o site ainda não foi publicado. Imagens, dados e arquivos continuam nos pacotes das coleções.
+
+`areas.yaml` guarda as apresentações de `publications`, `projects`, `business`, `openSource` e `subjects`. O texto aparece no cabeçalho da área, também quando ela não tem conteúdos. Sem o arquivo, ou sem uma chave, vale o dicionário `pt-BR`.
+
+---
+
+## 2026-12-06 — Página de contato editorial (D34)
+
+**Decisão:** [D34](../adr/README.md). **Contrato:** [conteúdo §4 e §16](content.md#4-metadados).
+
+A página de contato é uma entrada da coleção `pages`, com `purpose: contact`. O slug fica na fonte editorial e a URL pública é `/{slug}`. O código não reserva nem fixa esse slug. Textos, links e canais mudam no repositório de conteúdo.
+
+`channels` é opcional e só vale com `purpose: contact`. Cada canal tem `label`, `url` (`http`, `https` ou `mailto`) e `group` (`direct` ou `distribution`). Grupos vazios não aparecem. Os títulos dos grupos vêm do dicionário. Menu, rodapé e a seção Contato de `/sobre` apontam para a única página publicada com esse `purpose`. Duas páginas publicadas assim falham o build.
+
+Não há formulário, chat, CAPTCHA, endpoint, persistência nem integração com rede social. A página entra no sitemap e no SEO do índice (`ContactPage`). Não entra na seleção automática da home.
+
+---
+
 ## 2026-12-06 — Saída da coleção Recursos e página Sobre (D33)
 
 **Decisão:** [D33](../adr/README.md). **Contrato:** [conteúdo §2, §4, §6 e §11](content.md#2-coleções-e-mapa-de-rotas), [API §1 e §5.1](api.md).

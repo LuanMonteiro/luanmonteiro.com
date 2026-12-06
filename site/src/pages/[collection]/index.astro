@@ -1,5 +1,6 @@
 ---
 import CollectionIndex from '../../templates/collection-index.astro';
+import { areaPresentation } from '../../data/areas';
 import { loadEditorialIndex } from '../../data/editorial';
 import { collectionUrl, contentCollectionKeys, defaultLocale, publicRoutes } from '../../data/routes';
 import { messages } from '../../locales';
@@ -13,5 +14,6 @@ export async function getStaticPaths() {
 const { collection } = Astro.props;
 const { entries } = await loadEditorialIndex();
 const collectionEntries = entries.filter((entry) => entry.collection === collection && !entry.parent);
+const description = await areaPresentation(collection);
 ---
-<CollectionIndex title={messages.collections[collection]} description={messages.collectionDescriptions[collection]} entries={collectionEntries} collectionName={messages.collections[collection]} canonical={collectionUrl(collection)} />
+<CollectionIndex title={messages.collections[collection]} description={description} entries={collectionEntries} collectionName={messages.collections[collection]} canonical={collectionUrl(collection)} />

@@ -33,7 +33,7 @@
 
 - **Endpoints públicos de escrita** exigem `Origin` da própria origem ou `Sec-Fetch-Site: same-origin`, e corpo de até 2 KB.
 - **Endpoints internos** (`/api/internal/*`) exigem `Authorization: Bearer <token>`. O token é um segredo por ambiente, armazenado no Cloudflare e no GitHub Secrets.
-- `{collection}` usa as **chaves técnicas** do [contrato de conteúdo](content.md#2-coleções-e-mapa-de-rotas) (`publications`, `projects`, `ventures`, `pages`), nunca os segmentos públicos.
+- `{collection}` usa as **chaves técnicas** do [contrato de conteúdo](content.md#2-coleções-e-mapa-de-rotas) (`publications`, `projects`, `business`, `pages`), nunca os segmentos públicos.
 
 ---
 

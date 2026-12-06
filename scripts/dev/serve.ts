@@ -335,6 +335,10 @@ function accepts(status: number, ceiling: number): boolean {
   return status >= 200 && status < ceiling;
 }
 
+export function probesToRequest<T extends { url: string }>(probes: readonly T[], accepted: ReadonlySet<string>): T[] {
+  return probes.filter((probe) => !accepted.has(probe.url));
+}
+
 async function waitUntilReady(): Promise<string | null> {
   const started = Date.now();
   const probes = [
@@ -343,18 +347,21 @@ async function waitUntilReady(): Promise<string | null> {
     { name: "proxy", url: `${proxyOrigin()}/`, ceiling: 400 },
     { name: "proxy", url: `${proxyOrigin()}${API_PROBE}`, ceiling: 500 },
   ];
+  const accepted = new Set<string>();
   let last = "the services did not respond";
   while (!state.shuttingDown) {
     const crashed = state.children.find((child) => child.exitCode !== null);
     if (crashed) return `${crashed.name} exited during startup (exit ${crashed.exitCode}).`;
     const failures: string[] = [];
-    for (const probe of probes) {
+    for (const probe of probesToRequest(probes, accepted)) {
       const status = await serviceStatus(probe.url);
-      if (!accepts(status, probe.ceiling)) {
-        failures.push(`${probe.name} is not ready at ${probe.url} (${status === 0 ? "connection failed" : `HTTP ${status}`})`);
+      if (accepts(status, probe.ceiling)) {
+        accepted.add(probe.url);
+        continue;
       }
+      failures.push(`${probe.name} is not ready at ${probe.url} (${status === 0 ? "connection failed" : `HTTP ${status}`})`);
     }
-    if (failures.length === 0) return null;
+    if (accepted.size === probes.length) return null;
     last = failures.join("; ");
     if (Date.now() - started > READY_TIMEOUT_MS) return last;
     await Bun.sleep(300);

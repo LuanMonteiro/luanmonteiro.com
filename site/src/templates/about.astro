@@ -1,33 +1,41 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { loadNavigation } from '../data/navigation';
 import { messages } from '../locales';
 import { systemPath } from '../data/routes';
 
 const aboutPath = systemPath('about');
 const { about } = messages;
+const { contact } = await loadNavigation();
 ---
 <SiteLayout title={about.title} description={about.description} canonical={aboutPath}>
   <article class="system-page page-width" data-pagefind-body>
     <header class="system-heading">
       <p class="eyebrow">{messages.navigation.about}</p>
       <h1 class="serif">{about.title}</h1>
-      <p>{about.description}</p>
     </header>
     <div class="article-content prose">
-      <p>{about.proposal}</p>
-      <h2>{about.knowledgeTitle}</h2>
-      <p>{about.knowledgeProcess}</p>
-      <p>{about.knowledgeRecord}</p>
-      <h2>{about.independenceTitle}</h2>
-      <p>{about.independenceOrganization}</p>
-      <p>{about.independenceGoal}</p>
-      <h2>{about.platformTitle}</h2>
-      <p>{about.platformProject}</p>
-      <p>{about.platformContent}</p>
-      <p>{about.platformStructure}</p>
-      <h2>{about.authorshipTitle}</h2>
-      <p>{about.authorshipSpace}</p>
-      <p>{about.authorshipScope}</p>
+      <p>{about.openingBefore}<strong>{about.openingEmphasis}</strong>{about.openingAfter}</p>
+      <p>{about.scope}</p>
+      <h2>{about.ownSiteTitle}</h2>
+      <p>{about.ownSiteQuestionBefore}<strong>{about.ownSiteQuestionEmphasis}</strong></p>
+      <p>{about.ownSiteInfluencer}</p>
+      <p>{about.ownSiteCredibility}</p>
+      <p>{about.ownSiteSearch}</p>
+      <p>{about.ownSitePurpose}</p>
+      <h2>{about.publishTitle}</h2>
+      <p>{about.publishScope}</p>
+      <p>{about.publishFreedom}</p>
+      <p>{about.publishProjects}</p>
+      <p>{about.publishSeries}</p>
+      <h2>{about.constructionTitle}</h2>
+      <p>{about.constructionProject}</p>
+      <p>{about.constructionEvolution}</p>
+      <h2>{about.contactTitle}</h2>
+      <p>
+        {about.contactBefore}{contact ? <a href={contact.href}>{about.contactLink}</a> : about.contactLink}{about.contactAfter}
+      </p>
+      <p>{about.contactIdea}</p>
     </div>
   </article>
 </SiteLayout>

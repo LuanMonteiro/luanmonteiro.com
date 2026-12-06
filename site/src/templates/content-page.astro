@@ -4,13 +4,15 @@ import ContentCard from '../components/ContentCard.astro';
 import ImageGallery from '../components/ImageGallery.astro';
 import RatingWidget from '../components/RatingWidget.astro';
 import type { EditorialEntry } from '../data/editorial';
+import { areaPresentation } from '../data/areas';
 import { collectionUrl, defaultLocale, publicRoutes } from '../data/routes';
 import { messages } from '../locales';
 
 interface Props { entry?: EditorialEntry; subject?: { slug: string; label: string }; subjects?: { slug: string; label: string }[]; entries?: EditorialEntry[]; }
 const { entry, subject, subjects, entries = [] } = Astro.props;
+const subjectsIntro = subjects ? await areaPresentation('subjects') : undefined;
 const title = entry?.title ?? subject?.label ?? messages.labels.subjects;
-const description = entry?.description ?? (subject ? messages.subjects.withLabel.replace('{label}', subject.label) : messages.subjects.description);
+const description = entry?.description ?? (subject ? messages.subjects.withLabel.replace('{label}', subject.label) : subjectsIntro ?? messages.subjects.description);
 const Body = entry?.bodyComponent;
 const relatedByCollection = entry ? Object.groupBy(entry.relatedEntries, (item) => item.collection) : {};
 const sequence = entry?.sequence ?? [];
@@ -18,10 +20,17 @@ const seriesRoot = sequence[0];
 const previous = entry?.sequenceIndex ? sequence[entry.sequenceIndex - 1] : undefined;
 const next = entry?.sequenceIndex !== undefined ? sequence[entry.sequenceIndex + 1] : undefined;
 const aboutItems = entry?.relatedEntries.filter((item) => entry.collection === 'publications' && item.collection === 'projects') ?? [];
-const producerItems = entry?.relatedEntries.filter((item) => entry.collection === 'projects' && item.collection === 'ventures') ?? [];
+const producerItems = entry?.relatedEntries.filter((item) => entry.collection === 'projects' && item.collection === 'business') ?? [];
 const mentionedItems = entry?.relatedEntries.filter((item) => !aboutItems.includes(item) && !producerItems.includes(item)) ?? [];
 const formattedDate = entry ? new Intl.DateTimeFormat(defaultLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${entry.date}T00:00:00Z`)) : '';
-const jsonLd = entry ? {
+const directChannels = entry?.channels.filter((channel) => channel.group === 'direct') ?? [];
+const distributionChannels = entry?.channels.filter((channel) => channel.group === 'distribution') ?? [];
+const contactJsonLd = entry?.purpose === 'contact' ? {
+  '@context': 'https://schema.org', '@type': 'ContactPage',
+  '@id': new URL(`${entry.href}#content`, Astro.site).href, url: new URL(entry.href, Astro.site).href,
+  name: entry.title, description: entry.description, inLanguage: defaultLocale,
+} : undefined;
+const jsonLd = entry && entry.purpose !== 'contact' ? {
   '@context': 'https://schema.org', '@type': entry.collection === 'projects' ? 'SoftwareSourceCode' : entry.type === 'investigation' || entry.type === 'documentation' ? 'TechArticle' : 'Article',
   '@id': new URL(`${entry.href}#content`, Astro.site).href, url: new URL(entry.href, Astro.site).href,
   headline: entry.title, description: entry.description, datePublished: entry.date,
@@ -38,9 +47,30 @@ const jsonLd = entry ? {
 {subject || subjects ? (
   <SiteLayout title={title} description={description} canonical={subject ? `/${publicRoutes[defaultLocale].system.subjects}/${subject.slug}` : `/${publicRoutes[defaultLocale].system.subjects}`}>
     <section class="page-width archive-page">
-      <header class="archive-header"><div><p class="eyebrow">{messages.labels.subjects}</p><h1 class="serif">{title}</h1></div></header>
+      <header class="archive-header"><div><p class="eyebrow">{messages.labels.subjects}</p><h1 class="serif">{title}</h1></div>{subjects && <p class="description">{description}</p>}</header>
       <div class="archive-grid">{subject ? entries.map((item) => <ContentCard entry={item} variant="archive" />) : subjects?.map((item) => <a class="highlight-card archive-card" href={`/${publicRoutes[defaultLocale].system.subjects}/${item.slug}`}><span class="card-title">{item.label}</span></a>)}</div>
     </section>
+  </SiteLayout>
+) : entry?.purpose === 'contact' ? (
+  <SiteLayout title={entry.title} description={entry.description} canonical={entry.href} image={entry.image} jsonLd={contactJsonLd}>
+    {import.meta.env.DEV && entry.draft && <div class="draft-preview" role="status">{messages.editorial.localDraft}</div>}
+    <article class="system-page page-width" data-pagefind-body>
+      <span class="visually-hidden" data-pagefind-filter="collection" data-pagefind-meta="collection">{entry.collection}</span>
+      <header class="system-heading">
+        <h1 class="serif">{entry.title}</h1>
+      </header>
+      {Body ? <div class="article-content prose"><Body /></div> : <div class="article-content prose" set:html={entry.bodyHtml} />}
+      {(directChannels.length > 0 || distributionChannels.length > 0) && <div class="contact-channels">
+        {directChannels.length > 0 && <section class="contact-group" aria-labelledby="contact-direct">
+          <h2 id="contact-direct">{messages.contact.direct}</h2>
+          <ul>{directChannels.map((channel) => <li><a href={channel.url}>{channel.label}</a></li>)}</ul>
+        </section>}
+        {distributionChannels.length > 0 && <section class="contact-group contact-group-distribution" aria-labelledby="contact-distribution">
+          <h2 id="contact-distribution">{messages.contact.distribution}</h2>
+          <ul>{distributionChannels.map((channel) => <li><a href={channel.url}>{channel.label}</a></li>)}</ul>
+        </section>}
+      </div>}
+    </article>
   </SiteLayout>
 ) : entry && (
   <SiteLayout title={entry.title} description={entry.description} canonical={entry.href} image={entry.image} jsonLd={jsonLd}>

@@ -1,15 +1,17 @@
 ---
 import CollectionIndex from './collection-index.astro';
+import { areaPresentation } from '../data/areas';
 import { loadEditorialIndex } from '../data/editorial';
 import { systemPath } from '../data/routes';
 import { messages } from '../locales';
 
 const { entries } = await loadEditorialIndex();
 const openSourceEntries = entries.filter((entry) => entry.openSource === true);
+const description = await areaPresentation('openSource');
 ---
 <CollectionIndex
   title={messages.openSource.title}
-  description={messages.openSource.description}
+  description={description}
   entries={openSourceEntries}
   collectionName={messages.openSource.title}
   canonical={systemPath('openSource')}

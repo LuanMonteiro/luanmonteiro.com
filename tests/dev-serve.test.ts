@@ -8,6 +8,7 @@ import {
   inspectLocalDev,
   migrationIsLocal,
   portAccepts,
+  probesToRequest,
   readRepositoryDev,
   signalProcessGroup,
   type LocalDevInspection,
@@ -80,6 +81,22 @@ describe("local dev command", () => {
     expect(devVarProblems("ALLOWED_ORIGINS=http://localhost:8080\n")).toContain(
       "api/.dev.vars ALLOWED_ORIGINS must include http://127.0.0.1:8080.",
     );
+  });
+
+  it("does not repeat a readiness probe that already succeeded", () => {
+    const site = "http://127.0.0.1:8786/";
+    const api = "http://127.0.0.1:8787/api/ratings/publications/dev-probe";
+    const proxy = "http://127.0.0.1:8080/";
+    const proxyApi = "http://127.0.0.1:8080/api/ratings/publications/dev-probe";
+    const probes = [
+      { name: "site", url: site },
+      { name: "api", url: api },
+      { name: "proxy", url: proxy },
+      { name: "proxy", url: proxyApi },
+    ];
+    const remaining = probesToRequest(probes, new Set([api, proxyApi]));
+    expect(remaining.map((probe) => probe.url)).toEqual([site, proxy]);
+    expect(remaining.some((probe) => probe.url.includes("dev-probe"))).toBe(false);
   });
 
   it("detects a listening port and stops a detached process group", async () => {

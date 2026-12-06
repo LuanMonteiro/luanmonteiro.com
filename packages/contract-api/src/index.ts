@@ -14,7 +14,7 @@ export const ERROR_CODES = [
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
-export const COLLECTIONS = ["publications", "projects", "ventures", "pages"] as const;
+export const COLLECTIONS = ["publications", "projects", "business", "pages"] as const;
 
 export type Collection = (typeof COLLECTIONS)[number];
 
