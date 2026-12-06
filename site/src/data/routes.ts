@@ -22,9 +22,15 @@ export function contentUrl(collection: Collection, slug: string): string {
 export function contentUrlFromId(id: string): string {
   const [collection, slug] = id.split('/') as [Collection, string | undefined];
   if (!slug || !(collection in publicRoutes[defaultLocale].collections)) {
-    throw new Error(`Identificador de conteúdo inválido: ${id}`);
+    throw new Error(`Invalid content identifier: ${id}`);
   }
   return contentUrl(collection, slug);
 }
 
-export const systemPaths = Object.values(publicRoutes[defaultLocale].system).map((slug) => `/${slug}`);
+type SystemPage = keyof (typeof publicRoutes)[typeof defaultLocale]['system'];
+
+export function systemPath(page: SystemPage): string {
+  return `/${publicRoutes[defaultLocale].system[page]}`;
+}
+
+export const systemPaths = Object.values(publicRoutes[defaultLocale].system).map((route) => `/${route}`);

@@ -295,13 +295,16 @@ Todas em português (`pt-BR` na raiz, sem prefixo de idioma).
 
 Liberdade preservada: a página livre é a válvula para o que não cabe em template.
 
-- **Local:** `site/src/pages/{slug}.astro` ou `site/src/pages/{slug}/index.astro`. O nome do arquivo é a URL pública, por isso fica em português. Componentes, estilos e scripts locais da página ficam ao lado, com nomes em inglês.
-- **Pode:** usar ou ignorar o design system e o catálogo, ter layout próprio, scripts próprios e componentes locais.
+- **Arquivo técnico em inglês**, em `site/src/templates/`. O endereço público não vem do nome do arquivo.
+- **Endereço público** no mapa de rotas (`site/src/data/public-routes.json`), em português. A configuração do Astro registra a rota com `injectRoute`: o `pattern` é o caminho do mapa e o `entrypoint` é o template. Não há roteador próprio, redirecionamento nem segundo endereço.
+- Conteúdos, assuntos e o catálogo continuam na rota dinâmica `site/src/pages/[...path].astro`, com `getStaticPaths` e os segmentos do mesmo mapa.
+- Endpoints de descoberta cujo caminho público já é técnico (`rss.xml`, `sitemap.xml`, `sitemap-index.xml`, `llms.txt`, `build-info.json`, `rateable-content.json`) permanecem como rotas por arquivo: o nome do arquivo é a URL, e essa URL já está em inglês.
+- **Pode:** usar ou ignorar o design system e o catálogo, ter layout próprio, scripts próprios e componentes locais, com nomes em inglês.
 - **Deve:**
-  1. Declarar título, descrição e `canonical` pelo componente de metadados compartilhado do site, para entrar corretamente em sitemap e buscadores.
+  1. Declarar título, descrição e `canonical` pelo componente de metadados compartilhado do site, para entrar corretamente em sitemap e buscadores. O `canonical` usa o caminho do mapa de rotas.
   2. Respeitar os nomes reservados.
   3. Manter acessibilidade básica: idioma, hierarquia de títulos, texto alternativo.
-- **Não pode:** criar rotas sob as coleções ou sob `/api`, nem depender da API além dos dois componentes previstos (estrelas e newsletter).
+- **Não pode:** criar rotas por arquivo cujo nome seja o segmento público em português, criar rotas sob as coleções ou sob `/api`, nem depender da API além dos dois componentes previstos (estrelas e newsletter).
 - **Portabilidade:** nenhuma garantia. Exceção deliberada, reescrita numa troca de gerador.
 
 Uma página livre é código da aplicação, não conteúdo editorial. Ela não substitui `pages/` em Markdown.

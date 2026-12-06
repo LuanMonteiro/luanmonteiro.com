@@ -1,10 +1,11 @@
+import { DEFAULT_LOCALE } from "@luanmonteiro/contract-api";
 import { request as forward, createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import publicRoutes from "../../site/src/data/public-routes.json" with { type: "json" };
 
 const PORTS = { api: 8787, site: 8786 } as const;
 const collectionPaths = new Set(
-  Object.values(publicRoutes["pt-BR"].collections)
+  Object.values(publicRoutes[DEFAULT_LOCALE].collections)
     .filter(Boolean)
     .map((segment) => `/${segment}/`),
 );

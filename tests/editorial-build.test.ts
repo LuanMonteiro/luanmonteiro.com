@@ -77,7 +77,11 @@ describe('sistema editorial da Content Layer', () => {
     expect(existsSync(path.join(dist, 'publicacoes', 'serie', 'primeira-parte.html'))).toBe(false);
     expect(existsSync(path.join(dist, 'assuntos', 'astro.html'))).toBe(true);
     expect(readFileSync(path.join(dist, 'rss.xml'), 'utf8')).toContain('Primeira etapa');
-    expect(readFileSync(path.join(dist, 'sitemap.xml'), 'utf8')).toContain('/publicacoes/primeira-etapa');
+    const sitemap = readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
+    expect(sitemap).toContain('/publicacoes/primeira-etapa');
+    expect(sitemap).not.toContain('/search');
+    expect(sitemap).not.toContain('/privacy');
+    expect(sitemap).not.toContain('/publications/');
     expect(readFileSync(path.join(dist, 'rateable-content.json'), 'utf8')).not.toContain('rascunho');
     expect(readFileSync(path.join(dist, 'llms.txt'), 'utf8')).not.toContain('rascunho');
     expect(readFileSync(path.join(dist, 'build-info.json'), 'utf8')).toContain('contentRevision');
@@ -85,6 +89,9 @@ describe('sistema editorial da Content Layer', () => {
 
   test('integrações de avaliação, newsletter e busca têm páginas públicas', () => {
     const search = readFileSync(path.join(dist, 'busca.html'), 'utf8');
+    expect(search).toContain('rel="canonical" href="https://luanmonteiro.com/busca"');
+    expect(existsSync(path.join(dist, 'search.html'))).toBe(false);
+    expect(existsSync(path.join(dist, 'privacy.html'))).toBe(false);
     expect(search).toContain('data-search-root');
     expect(search).toContain('/pagefind/pagefind.js');
     expect(search).not.toContain('/@vite/client');
@@ -93,10 +100,19 @@ describe('sistema editorial da Content Layer', () => {
     expect(readFileSync(path.join(dist, 'publicacoes', 'index.html'), 'utf8')).toContain('data-entry-no-results');
     expect(readFileSync(path.join(dist, 'favicon.svg'), 'utf8')).toContain('viewBox="0 0 64 64"');
     expect(readFileSync(path.join(root, 'site', 'src', 'components', 'RatingWidget.astro'), 'utf8')).toContain('AbortSignal.timeout(apiTimeout)');
-    expect(readFileSync(path.join(dist, 'newsletter.html'), 'utf8')).toContain('/api/newsletter/subscriptions');
-    expect(readFileSync(path.join(dist, 'newsletter', 'verifique-seu-email.html'), 'utf8')).toContain('O envio de e-mails ainda não está configurado');
-    expect(readFileSync(path.join(dist, 'newsletter', 'confirmar.html'), 'utf8')).toContain('/api/newsletter/confirmation');
-    expect(readFileSync(path.join(dist, 'newsletter', 'descadastrar.html'), 'utf8')).toContain('/api/newsletter/unsubscribe');
+    const newsletter = readFileSync(path.join(dist, 'newsletter.html'), 'utf8');
+    expect(newsletter).toContain('rel="canonical" href="https://luanmonteiro.com/newsletter"');
+    expect(newsletter).toContain('/api/newsletter/subscriptions');
+    const checkEmail = readFileSync(path.join(dist, 'newsletter', 'verifique-seu-email.html'), 'utf8');
+    expect(checkEmail).toContain('rel="canonical" href="https://luanmonteiro.com/newsletter/verifique-seu-email"');
+    expect(checkEmail).toContain('O envio de e-mails ainda não está configurado');
+    const confirm = readFileSync(path.join(dist, 'newsletter', 'confirmar.html'), 'utf8');
+    expect(confirm).toContain('rel="canonical" href="https://luanmonteiro.com/newsletter/confirmar"');
+    expect(confirm).toContain('/api/newsletter/confirmation');
+    const unsubscribe = readFileSync(path.join(dist, 'newsletter', 'descadastrar.html'), 'utf8');
+    expect(unsubscribe).toContain('rel="canonical" href="https://luanmonteiro.com/newsletter/descadastrar"');
+    expect(unsubscribe).toContain('/api/newsletter/unsubscribe');
+    expect(readFileSync(path.join(dist, 'privacidade.html'), 'utf8')).toContain('rel="canonical" href="https://luanmonteiro.com/privacidade"');
   });
 
   test('Pagefind indexa a saída editorial gerada', () => {

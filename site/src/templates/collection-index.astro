@@ -27,7 +27,7 @@ const { title, description, entries, collectionName, canonical, emptyTitle, empt
         <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder={messages.archive.search.replace('{collection}', title.toLowerCase())} aria-label={messages.archive.search.replace('{collection}', title.toLowerCase())} data-search-input /></label>
       </div>
     )}
-    <p class="archive-status" data-entry-status data-singular={messages.archive.entrySingular} data-plural={messages.archive.entryPlural} data-collection={collectionName.toLowerCase()} aria-live="polite">{entries.length} {entries.length === 1 ? messages.archive.entrySingular : messages.archive.entryPlural} em {collectionName.toLowerCase()}.</p>
+    <p class="archive-status" data-entry-status data-count-pattern={messages.archive.count} data-singular={messages.archive.entrySingular} data-plural={messages.archive.entryPlural} data-collection={collectionName.toLowerCase()} aria-live="polite">{messages.archive.count.replace('{count}', String(entries.length)).replace('{entries}', entries.length === 1 ? messages.archive.entrySingular : messages.archive.entryPlural).replace('{collection}', collectionName.toLowerCase())}</p>
     {entries.length > 0 && <p class="archive-empty" data-entry-no-results role="status" aria-live="polite" hidden>{messages.archive.noMatches}</p>}
     <div class="archive-grid" data-entry-list>
       {entries.length > 0 ? entries.map((entry) => <ContentCard entry={entry} variant="archive" />) : (
@@ -49,7 +49,7 @@ const { title, description, entries, collectionName, canonical, emptyTitle, empt
         card.hidden = !matchesSearch;
         if (matchesSearch) visible += 1;
       }
-      if (status) status.textContent = `${visible} ${visible === 1 ? status.dataset.singular : status.dataset.plural} em ${status.dataset.collection}.`;
+      if (status) status.textContent = (status.dataset.countPattern ?? '{count} {entries}').replace('{count}', String(visible)).replace('{entries}', visible === 1 ? status.dataset.singular ?? '' : status.dataset.plural ?? '').replace('{collection}', status.dataset.collection ?? '');
       if (noResults) noResults.hidden = !query || visible > 0;
     };
     input?.addEventListener('input', update);

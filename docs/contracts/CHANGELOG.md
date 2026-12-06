@@ -4,6 +4,18 @@ Mudanças nos contratos de [`content.md`](content.md), [`editorial-catalog.md`](
 
 ---
 
+## 2026-12-06 — Arquivos técnicos das páginas do sistema em inglês (D26, D27)
+
+**Decisões:** [D26 e D27](../adr/README.md). **Arquitetura:** [§5.1](../architecture.md#51-onde-se-usa-cada-idioma). **Contrato:** [conteúdo §13](content.md#13-páginas-livres-em-astro).
+
+A exceção que deixava o nome do arquivo em `site/src/pages/` igual à URL pública contradizia D27 e fazia o segmento em português voltar como nome técnico. As URLs públicas não mudam.
+
+Páginas fixas do sistema (`/busca`, `/privacidade`, `/newsletter` e as subpáginas `/newsletter/confirmar`, `/newsletter/descadastrar`, `/newsletter/verifique-seu-email`) passam a ser templates em inglês. O Astro as publica com `injectRoute`: o `pattern` vem do mapa de rotas e o `entrypoint` é o template. Não há roteador próprio, redirecionamento nem alias. Conteúdos, assuntos e `/catalogo-editorial` continuam em `[...path].astro`. Endpoints de descoberta permanecem rotas por arquivo, porque a URL deles já é técnica.
+
+As subpáginas da newsletter entram no mapa (`newsletterConfirm`, `newsletterCheckEmail`, `newsletterUnsubscribe`). Os valores continuam iguais às constantes públicas do contrato da API.
+
+---
+
 ## 2026-12-05 — Separação do repositório editorial (P12, P13)
 
 **Decisões:** [P12, P13](../adr/README.md). **Arquitetura:** [§6.1](../architecture.md#61-fonte-editorial-e-repositório-de-conteúdo).

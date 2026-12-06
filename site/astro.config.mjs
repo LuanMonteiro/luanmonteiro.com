@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from '@luanmonteiro/contract-api';
 import { defineConfig } from 'astro/config';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -7,8 +8,26 @@ import publicRoutes from './src/data/public-routes.json' with { type: 'json' };
 const siteRoot = fileURLToPath(new URL('.', import.meta.url));
 const repositoryRoot = path.resolve(siteRoot, '..');
 const contentRoot = path.resolve(repositoryRoot, process.env.CONTENT_DIR ?? 'content');
-const collectionRoutes = publicRoutes['pt-BR'].collections;
+const localeRoutes = publicRoutes[DEFAULT_LOCALE];
+const collectionRoutes = localeRoutes.collections;
+const packageDirectories = localeRoutes.packageDirectories;
+const publicMediaNames = { images: 'images', files: packageDirectories.files, data: packageDirectories.data };
+const publicMediaSegments = new Set(Object.values(publicMediaNames));
 const ignored = new Set(['README.md']);
+const systemPageEntrypoints = {
+  search: './src/templates/search.astro',
+  privacy: './src/templates/privacy.astro',
+  newsletter: './src/templates/newsletter-form.astro',
+  newsletterCheckEmail: './src/templates/newsletter-check-email.astro',
+  newsletterConfirm: './src/templates/newsletter-confirm.astro',
+  newsletterUnsubscribe: './src/templates/newsletter-unsubscribe.astro',
+};
+
+function technicalMediaFolder(publicSegment) {
+  if (publicSegment === packageDirectories.files) return 'files';
+  if (publicSegment === packageDirectories.data) return 'data';
+  return 'images';
+}
 
 function copyPackageAssets(outputDirectory) {
   const copyTree = (collection, directory, inheritedDraft = false) => {
@@ -21,7 +40,7 @@ function copyPackageAssets(outputDirectory) {
       if (!draft && indexFile) {
         const publicSegment = collectionRoutes[collection];
         const baseUrl = path.posix.join(publicSegment, item.name);
-        for (const [directoryName, urlName] of [['images', 'images'], ['files', 'arquivos'], ['data', 'dados']]) {
+        for (const [directoryName, urlName] of Object.entries(publicMediaNames)) {
           const source = path.join(packageDir, directoryName);
           if (!existsSync(source)) continue;
           const target = path.join(outputDirectory, baseUrl, urlName);
@@ -65,13 +84,13 @@ const localEditorialMedia = {
       const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
       const parts = pathname.split('/').filter(Boolean);
       const matchedCollection = Object.entries(collectionRoutes).find(([, segment]) => segment && segment === parts[0]);
-      const collection = matchedCollection?.[0] ?? (['images', 'arquivos', 'dados'].includes(parts[1]) ? 'pages' : undefined);
+      const collection = matchedCollection?.[0] ?? (publicMediaSegments.has(parts[1]) ? 'pages' : undefined);
       const packageIndex = matchedCollection ? 1 : 0;
       const mediaIndex = packageIndex + 1;
-      if (!collection || parts.length <= mediaIndex + 1 || !['images', 'arquivos', 'dados'].includes(parts[mediaIndex])) return next();
+      if (!collection || parts.length <= mediaIndex + 1 || !publicMediaSegments.has(parts[mediaIndex])) return next();
       let relativeMedia;
       try { relativeMedia = parts.slice(mediaIndex + 1).map(decodeURIComponent); } catch { return next(); }
-      const folder = parts[mediaIndex] === 'arquivos' ? 'files' : parts[mediaIndex] === 'dados' ? 'data' : 'images';
+      const folder = technicalMediaFolder(parts[mediaIndex]);
       const packageDirectory = path.resolve(contentRoot, collection, parts[packageIndex]);
       const target = path.resolve(packageDirectory, folder, ...relativeMedia);
       if (!target.startsWith(`${path.resolve(packageDirectory)}${path.sep}`)) return next();
@@ -90,7 +109,21 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },
-  integrations: [editorialOutput],
+  integrations: [
+    {
+      name: 'public-system-routes',
+      hooks: {
+        'astro:config:setup'({ injectRoute }) {
+          for (const [key, entrypoint] of Object.entries(systemPageEntrypoints)) {
+            const pattern = localeRoutes.system[key];
+            if (!pattern) throw new Error(`Missing public route for system page ${key}.`);
+            injectRoute({ pattern: `/${pattern}`, entrypoint, prerender: true });
+          }
+        },
+      },
+    },
+    editorialOutput,
+  ],
   vite: {
     plugins: [localEditorialMedia],
     server: { fs: { allow: [repositoryRoot, contentRoot] } },

@@ -1,8 +1,8 @@
 ---
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import { messages } from '../../locales';
-import { defaultLocale, publicRoutes } from '../../data/routes';
-const path = `/${publicRoutes[defaultLocale].system.newsletter}/verifique-seu-email`;
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { messages } from '../locales';
+import { systemPath } from '../data/routes';
+const path = systemPath('newsletterCheckEmail');
 ---
 <SiteLayout title={messages.newsletter.checkTitle} description={messages.newsletter.checkText} canonical={path}>
   <section class="system-page page-width">

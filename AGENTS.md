@@ -49,7 +49,7 @@ Detalhes em [`docs/architecture.md` §5](docs/architecture.md#5-idiomas-nomencla
 - **Inglês:** código-fonte e identificadores; arquivos, diretórios, pacotes e componentes; schemas, chaves de metadados, tabelas, colunas, interfaces, endpoints, campos JSON, códigos de erro, variáveis de ambiente, mensagens técnicas e logs.
 - **Português:** documentação textual, fichas dos componentes, mensagens de commit e descrições de PR.
 - **pt-BR (inicialmente):** conteúdo editorial, interface do site, e-mails aos leitores e mensagens de validação para autores.
-- **URLs públicas editoriais em português**, via mapa de rotas. Chaves técnicas nunca aparecem em URLs públicas. Exceção: arquivos de rota em `site/src/pages/` cujo nome é a própria URL pública.
+- **URLs públicas editoriais em português**, via mapa de rotas. Chaves técnicas nunca aparecem em URLs públicas. Arquivos de rota e templates ficam em inglês. Páginas fixas do sistema usam `injectRoute` do Astro: o padrão vem do mapa e o template é inglês. Não há roteador próprio, redirecionamento nem segundo endereço. Endpoints de descoberta (`rss.xml`, sitemaps, `llms.txt`, `build-info.json`) mantêm o nome do arquivo porque essa URL pública já é técnica.
 - **Preparação para outros idiomas, sem implementação:** nada de traduções, seletor de idioma, rotas alternativas ou `hreflang` até decisão do autor.
 - **Convenções:** kebab-case para arquivos e diretórios; camelCase para chaves, propriedades e JSON; snake_case para SQL e valores enumerados; UPPER_SNAKE_CASE para variáveis de ambiente; PascalCase para componentes MDX e tipos.
 

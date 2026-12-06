@@ -92,7 +92,7 @@ Fonte editorial (CONTENT_DIR)           Repositório da aplicação (GitHub, pú
 | Interface do site e e-mails enviados aos leitores | Português brasileiro, inicialmente |
 | URLs públicas editoriais (segmentos de seção, slugs, páginas do sistema) | Português |
 
-Exceção: em `site/src/pages/`, nomes de arquivo que **são** a URL pública (roteamento por arquivo do Astro) seguem a URL em português.
+Arquivos e diretórios técnicos ficam em inglês, inclusive em `site/src/pages/`. O segmento público não é o nome do arquivo. Páginas fixas do sistema usam `injectRoute` do Astro: o padrão vem do mapa de rotas e o template, em `site/src/templates/`, tem nome em inglês. Conteúdos editoriais, assuntos e o catálogo continuam na rota dinâmica `[...path].astro`, com `getStaticPaths`. Endpoints de descoberta (`rss.xml`, sitemaps, `llms.txt`, `build-info.json`, `rateable-content.json`) mantêm o nome do arquivo, porque a URL pública desses recursos já é técnica e está em inglês. Não há roteador próprio, redirecionamento nem alias de URL.
 
 ### 5.2 Convenções de nomenclatura
 
@@ -327,6 +327,7 @@ Antes do primeiro envio real da newsletter: **P01**, **P02** e **P03** resolvida
 
 | Data | Mudança |
 |---|---|
+| 2026-12-06 | D26 e D27: páginas fixas do sistema deixam de usar o segmento público como nome de arquivo. `injectRoute` emite o caminho do mapa de rotas a partir de templates em inglês. URLs públicas inalteradas |
 | 2026-12-05 | Separação operacional (P12, P13): a fonte editorial passa ao repositório privado `luanmonteiro-content`. O pipeline faz o checkout por `CONTENT_DIR`, registra as duas revisões e publica só as pontas de `main` |
 | 2026-12-05 | Sistema editorial (D28–D31): fonte editorial independente via `CONTENT_DIR` e Content Layer, descoberta automática, templates genéricos, rotas automáticas, índice editorial único, séries, relações, assuntos, mídia, rascunhos, metadados mínimos, separação futura do repositório de conteúdo sem submodules, builds reproduzíveis. Stack, API, infraestrutura, D25, D26 e D27 preservados |
 | 2026-12-05 | Integração do backend: D25 registra o roteamento na mesma origem. D26, D27 e os contratos permanecem |

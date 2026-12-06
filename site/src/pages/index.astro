@@ -36,7 +36,7 @@ const collections = contentCollectionKeys.filter((key) => index.entries.some((en
       <p>{home?.data.intro ?? messages.home.featuredSummary}</p>
     </header>
 
-    <section class="home-highlights" aria-label="Conteúdos em destaque">
+    <section class="home-highlights" aria-label={messages.home.featured}>
       {highlights.map((entry, index) => <ContentCard entry={entry} featured={index === 0} />)}
     </section>
 

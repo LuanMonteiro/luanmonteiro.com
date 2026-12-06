@@ -10,7 +10,7 @@ import { messages } from '../locales';
 interface Props { entry?: EditorialEntry; subject?: { slug: string; label: string }; subjects?: { slug: string; label: string }[]; entries?: EditorialEntry[]; }
 const { entry, subject, subjects, entries = [] } = Astro.props;
 const title = entry?.title ?? subject?.label ?? messages.labels.subjects;
-const description = entry?.description ?? (subject ? `Conteúdos publicados sobre ${subject.label}.` : messages.subjects.description);
+const description = entry?.description ?? (subject ? messages.subjects.withLabel.replace('{label}', subject.label) : messages.subjects.description);
 const Body = entry?.bodyComponent;
 const relatedByCollection = entry ? Object.groupBy(entry.relatedEntries, (item) => item.collection) : {};
 const sequence = entry?.sequence ?? [];

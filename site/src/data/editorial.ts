@@ -31,7 +31,8 @@ const contentRoot = contentDirectory;
 const slugs = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const reservedPageSlugs = new Set([
   ...Object.values(publicRoutes[defaultLocale].collections).filter(Boolean),
-  ...Object.values(publicRoutes[defaultLocale].system), 'api', 'rss.xml', 'sitemap.xml',
+  ...Object.values(publicRoutes[defaultLocale].system).map((route) => route.split('/')[0]),
+  'api', 'rss.xml', 'sitemap.xml',
   'sitemap-index.xml', 'llms.txt', 'robots.txt', 'build-info.json',
 ]);
 

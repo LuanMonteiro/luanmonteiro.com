@@ -27,11 +27,17 @@ Os documentos em `docs/planning/` continuam com os nomes de arquivo em portuguê
 - E-mails de confirmação e o rodapé de descadastro em pt-BR, fora da lógica de domínio.
 - Manifesto de sincronização: corpo de `PUT /api/internal/content`, gravado pelo build em `site/dist/rateable-content.json`.
 
-## O que ainda depende do Codex
+## Estado em integration/v1
 
-`dev/frontend` não entrou nesta integração. Enquanto não houver `astro.config`, o pipeline do site não faz build, Pagefind, verificação de links nem sincronização.
+A lista numerada abaixo é o retrato de `dev/frontend` antes de entrar nesta branch. Não descreve o código atual e não autoriza nome técnico em português.
 
-O que essa branch já mostra, e que a integração do frontend precisa conciliar com os contratos consolidados:
+No código atual, templates e arquivos de rota estão em inglês. As páginas fixas do sistema saem de `injectRoute`, com o caminho público vindo de `site/src/data/public-routes.json`. Propriedades, coleções e identificadores de conteúdo usam as chaves em inglês. Os documentos em `docs/planning/` continuam com os nomes históricos.
+
+## Retrato de dev/frontend antes da integração
+
+Enquanto não havia `astro.config`, o pipeline do site não fazia build, Pagefind, verificação de links nem sincronização.
+
+O retrato abaixo registrava o que `dev/frontend` ainda precisava conciliar. A integração superou essa lista:
 
 1. As pastas dos componentes já estão em inglês (`figure`, `metrics`, `timeline`, `references`), mas as propriedades ainda estão em português: `imagem`, `legenda`, `credito`, `descricao_longa`, `largura` (`texto`, `larga`, `total`), `rotulo`, `valor`, `data`, `titulo`, `texto`, `publicacao`. O catálogo consolidado usa `image`, `caption`, `credit`, `longDescription`, `width` (`reading`, `wide`, `full`), `label`, `value`, `unit`, `date`, `title`, `text`, `source`. Os blocos de exemplo ainda se chamam `linha-do-tempo` e `referencias`.
 2. Os identificadores de conteúdo ainda usam o segmento público: `publicacoes/otcc-001` e `projetos/operon-task-community-edition`. A API e o manifesto exigem a chave técnica (`publications/otcc-001`, `projects/operon-task-community-edition`). As URLs públicas `/publicacoes/…` e `/projetos/…` permanecem.

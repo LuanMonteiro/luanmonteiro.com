@@ -19,7 +19,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
       <a href={`/${publicRoutes[defaultLocale].system.search}`} aria-current={currentPath.startsWith(`/${publicRoutes[defaultLocale].system.search}`) ? 'page' : undefined}>{messages.labels.search}</a>
       {subjectNavigation.length > 0 && <details class="nav-dropdown" name="primary-menu">
         <summary aria-current={currentPath.startsWith(`/${publicRoutes[defaultLocale].system.subjects}/`) ? 'page' : undefined}>{messages.navigation.subjects}</summary>
-        <div class="nav-menu" aria-label="Navegar por assunto">
+        <div class="nav-menu" aria-label={messages.navigation.browseSubjects}>
           {subjectNavigation.map(({ label, href }) => <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>)}
         </div>
       </details>}

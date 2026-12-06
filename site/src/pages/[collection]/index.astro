@@ -1,13 +1,13 @@
 ---
 import CollectionIndex from '../../templates/collection-index.astro';
 import { loadEditorialIndex } from '../../data/editorial';
-import { collectionUrl, contentCollectionKeys, publicRoutes } from '../../data/routes';
+import { collectionUrl, contentCollectionKeys, defaultLocale, publicRoutes } from '../../data/routes';
 import { messages } from '../../locales';
 
 export async function getStaticPaths() {
   const { entries } = await loadEditorialIndex();
   return contentCollectionKeys.filter((key) => entries.some((entry) => entry.collection === key)).map((collection) => ({
-    params: { collection: publicRoutes['pt-BR'].collections[collection] }, props: { collection },
+    params: { collection: publicRoutes[defaultLocale].collections[collection] }, props: { collection },
   }));
 }
 

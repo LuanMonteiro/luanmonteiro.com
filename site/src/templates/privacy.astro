@@ -1,9 +1,9 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { messages } from '../locales';
-import { defaultLocale, publicRoutes } from '../data/routes';
+import { systemPath } from '../data/routes';
 
-const privacyPath = `/${publicRoutes[defaultLocale].system.privacy}`;
+const privacyPath = systemPath('privacy');
 ---
 <SiteLayout title={messages.privacy.title} description={messages.privacy.description} canonical={privacyPath}>
   <article class="system-page page-width" data-pagefind-body>

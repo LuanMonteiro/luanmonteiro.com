@@ -1,0 +1,43 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { messages } from '../locales';
+import { systemPath } from '../data/routes';
+
+interface Props { action: 'confirm' | 'unsubscribe'; }
+const { action } = Astro.props;
+const confirm = action === 'confirm';
+const path = systemPath(confirm ? 'newsletterConfirm' : 'newsletterUnsubscribe');
+const copy = confirm
+  ? { title: messages.newsletter.confirmTitle, text: messages.newsletter.confirmText, button: messages.newsletter.confirmButton, success: messages.newsletter.confirmed, error: messages.newsletter.confirmationError }
+  : { title: messages.newsletter.unsubscribeTitle, text: messages.newsletter.unsubscribeText, button: messages.newsletter.unsubscribeButton, success: messages.newsletter.unsubscribed, error: messages.newsletter.unsubscribeError };
+const endpoint = confirm ? '/api/newsletter/confirmation' : '/api/newsletter/unsubscribe';
+---
+<SiteLayout title={copy.title} description={copy.text} canonical={path}>
+  <section class="system-page page-width" data-newsletter-action data-endpoint={endpoint} data-token-in={confirm ? 'body' : 'query'} data-messages={JSON.stringify({ missing: messages.newsletter.missingToken, success: copy.success, error: copy.error })}>
+    <header class="system-heading"><p class="eyebrow">{messages.labels.newsletter}</p><h1 class="serif">{copy.title}</h1><p>{copy.text}</p></header>
+    <button class="button-primary" type="button" data-action-button>{copy.button}</button>
+    <p class="system-status" data-action-status role="status" aria-live="polite"></p>
+  </section>
+</SiteLayout>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-newsletter-action]');
+  const button = root?.querySelector<HTMLButtonElement>('[data-action-button]');
+  const status = root?.querySelector<HTMLElement>('[data-action-status]');
+  const copy = JSON.parse(root?.dataset.messages ?? '{}') as Record<string, string>;
+  button?.addEventListener('click', async () => {
+    const token = new URLSearchParams(location.search).get('token');
+    if (!token || !root || !button) { if (status) status.textContent = copy.missing; return; }
+    button.disabled = true;
+    const endpoint = root.dataset.endpoint ?? '';
+    try {
+      const response = root.dataset.tokenIn === 'query'
+        ? await fetch(`${endpoint}?token=${encodeURIComponent(token)}`, { method: 'POST', headers: { accept: 'application/json' } })
+        : await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ token }) });
+      if (!response.ok) throw new Error();
+      if (status) status.textContent = copy.success;
+    } catch {
+      if (status) status.textContent = copy.error;
+      button.disabled = false;
+    }
+  });
+</script>

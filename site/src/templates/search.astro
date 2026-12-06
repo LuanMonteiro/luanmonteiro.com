@@ -1,7 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { messages } from '../locales';
-import { defaultLocale, publicRoutes } from '../data/routes';
+import { systemPath } from '../data/routes';
 
 const options = JSON.stringify({
   publications: messages.collections.publications,
@@ -10,7 +10,7 @@ const options = JSON.stringify({
   resources: messages.collections.resources,
   pages: messages.collections.pages,
 });
-const searchPath = `/${publicRoutes[defaultLocale].system.search}`;
+const searchPath = systemPath('search');
 ---
 <SiteLayout title={messages.search.title} description={messages.search.description} canonical={searchPath}>
   <section class="system-page page-width" data-pagefind-ignore data-search-root data-options={options} data-copy={JSON.stringify({ unavailable: messages.search.unavailable, noResults: messages.search.noResults })}>

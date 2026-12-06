@@ -10,6 +10,9 @@
     "system": {
       "search": "busca",
       "newsletter": "newsletter",
+      "newsletterCheckEmail": "newsletter/verifique-seu-email",
+      "newsletterConfirm": "newsletter/confirmar",
+      "newsletterUnsubscribe": "newsletter/descadastrar",
       "privacy": "privacidade",
       "editorialCatalog": "catalogo-editorial",
       "subjects": "assuntos"
