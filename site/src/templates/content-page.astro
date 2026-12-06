@@ -56,10 +56,15 @@ const jsonLd = entry ? {
         </header>
         {entry.cover && <figure class="project-cover"><img src={entry.cover.image} alt={entry.cover.alt} />{entry.cover.caption && <figcaption>{entry.cover.caption}</figcaption>}</figure>}
         <ImageGallery images={entry.gallery} />
-        {entry.layout === 'project' && (entry.status || entry.repository || entry.website) && <dl class="project-facts">
+        {entry.layout === 'project' && (entry.status || (entry.repository && !entry.openSource) || entry.website) && <dl class="project-facts">
           {entry.status && <div class="project-fact"><dt>{messages.labels.status}</dt><dd>{messages.statuses[entry.status as keyof typeof messages.statuses]}</dd></div>}
-          {entry.repository && <div class="project-fact"><dt>{messages.labels.repository}</dt><dd><a href={entry.repository}>{messages.labels.repository} ↗</a></dd></div>}
+          {entry.repository && !entry.openSource && <div class="project-fact"><dt>{messages.labels.repository}</dt><dd><a href={entry.repository}>{messages.labels.repository} ↗</a></dd></div>}
           {entry.website && <div class="project-fact"><dt>{messages.labels.website}</dt><dd><a href={entry.website}>{messages.labels.website} ↗</a></dd></div>}
+        </dl>}
+        {entry.openSource && <dl class="project-facts">
+          <div class="project-fact"><dt>{messages.openSource.title}</dt><dd>{messages.openSource.marked}</dd></div>
+          {entry.repository && <div class="project-fact"><dt>{messages.labels.repository}</dt><dd><a href={entry.repository}>{messages.labels.repository} ↗</a></dd></div>}
+          {entry.license && <div class="project-fact"><dt>{messages.openSource.license}</dt><dd>{entry.license}</dd></div>}
         </dl>}
         {Body ? <div class="article-content prose"><Body /></div> : <div class="article-content prose" set:html={entry.bodyHtml} />}
         {!entry.draft && (entry.collection === 'publications' || entry.collection === 'resources') && entry.rateable !== false && <RatingWidget contentId={entry.id} />}

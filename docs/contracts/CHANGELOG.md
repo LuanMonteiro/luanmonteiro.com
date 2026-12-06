@@ -16,6 +16,16 @@ As subpáginas da newsletter entram no mapa (`newsletterConfirm`, `newsletterChe
 
 ---
 
+## 2026-12-06 — Extensão editorial Open Source (D32)
+
+**Decisão:** [D32](../adr/README.md). **Contrato:** [conteúdo §4](content.md#4-metadados).
+
+O campo opcional `openSource: true` inclui um registro editorial existente na área `/codigo-aberto`, sem duplicar seu conteúdo e sem classificar repositórios automaticamente. `repository`, antes disponível somente em `projects`, passa a ser opcional em todas as coleções; `license` é texto opcional para informar o identificador ou nome da licença. Nenhum dos campos é obrigatório para publicar.
+
+O site agrega somente registros publicados marcados explicitamente. Não há API externa, sincronização, métrica de repositório ou alteração no fluxo de publicação.
+
+---
+
 ## 2026-12-05 — Separação do repositório editorial (P12, P13)
 
 **Decisões:** [P12, P13](../adr/README.md). **Arquitetura:** [§6.1](../architecture.md#61-fonte-editorial-e-repositório-de-conteúdo).

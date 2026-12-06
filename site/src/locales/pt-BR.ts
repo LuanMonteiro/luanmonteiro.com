@@ -7,6 +7,8 @@ export const messages = {
     primary: 'Navegação principal',
     browseSubjects: 'Navegar por assunto',
     subjects: 'Assuntos',
+    allSubjects: 'Todos os assuntos',
+    openSource: 'Open Source',
     about: 'Sobre',
     footer: 'Links do rodapé',
   },
@@ -51,6 +53,15 @@ export const messages = {
   subjects: {
     description: 'Assuntos atribuídos aos conteúdos publicados.',
     withLabel: 'Conteúdos publicados sobre {label}.',
+  },
+  openSource: {
+    title: 'Open Source',
+    description: 'Projetos, ferramentas, bibliotecas e recursos identificados como abertos.',
+    emptyTitle: 'Ainda não há conteúdos Open Source publicados',
+    emptyText: 'Conteúdos identificados como Open Source aparecerão aqui.',
+    details: 'Open Source',
+    marked: 'Identificado como conteúdo aberto.',
+    license: 'Licença',
   },
   labels: {
     aboutProject: 'Projeto luanmonteiro.com',

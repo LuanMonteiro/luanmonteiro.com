@@ -5,8 +5,7 @@ import { collectionUrl, contentCollectionKeys, defaultLocale, publicRoutes } fro
 import { messages } from '../../locales';
 
 export async function getStaticPaths() {
-  const { entries } = await loadEditorialIndex();
-  return contentCollectionKeys.filter((key) => entries.some((entry) => entry.collection === key)).map((collection) => ({
+  return contentCollectionKeys.map((collection) => ({
     params: { collection: publicRoutes[defaultLocale].collections[collection] }, props: { collection },
   }));
 }

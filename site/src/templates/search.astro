@@ -13,7 +13,7 @@ const options = JSON.stringify({
 const searchPath = systemPath('search');
 ---
 <SiteLayout title={messages.search.title} description={messages.search.description} canonical={searchPath}>
-  <section class="system-page page-width" data-pagefind-ignore data-search-root data-options={options} data-copy={JSON.stringify({ unavailable: messages.search.unavailable, noResults: messages.search.noResults })}>
+  <section class="system-page page-width" data-pagefind-ignore data-search-root data-options={options} data-copy={JSON.stringify({ unavailable: messages.search.unavailable, noResults: messages.search.noResults, loading: messages.search.status })}>
     <header class="system-heading">
       <p class="eyebrow">{messages.labels.search}</p>
       <h1 class="serif">{messages.search.title}</h1>
@@ -49,11 +49,28 @@ const searchPath = systemPath('search');
   const status = root?.querySelector<HTMLElement>('[data-search-status]');
   const list = root?.querySelector<HTMLOListElement>('[data-search-results]');
   const empty = root?.querySelector<HTMLElement>('[data-search-empty]');
-  const copy = JSON.parse(root?.dataset.copy ?? '{}') as { unavailable: string; noResults: string };
+  const copy = JSON.parse(root?.dataset.copy ?? '{}') as { unavailable: string; noResults: string; loading: string };
   const labels = JSON.parse(root?.dataset.options ?? '{}') as Record<string, string>;
   let pagefind: Pagefind | undefined;
-  let ready = false;
+  let initialization: Promise<void> | undefined;
   let searchVersion = 0;
+
+  function withTimeout<T>(promise: Promise<T>, timeoutMs = 15_000): Promise<T> {
+    return new Promise((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error('Pagefind request timed out.')), timeoutMs);
+      promise.then(
+        (value) => { window.clearTimeout(timer); resolve(value); },
+        (error) => { window.clearTimeout(timer); reject(error); },
+      );
+    });
+  }
+
+  function publicResultUrl(url: string): string {
+    const result = new URL(url, location.origin);
+    if (result.origin !== location.origin) return url;
+    result.pathname = result.pathname.replace(/index\.html$/, '').replace(/\.html$/, '');
+    return `${result.pathname}${result.search}${result.hash}`;
+  }
 
   async function runSearch() {
     if (!pagefind || !input || !filter || !list || !status || !empty) return;
@@ -63,14 +80,14 @@ const searchPath = systemPath('search');
     if (!query) { status.textContent = ''; empty.hidden = true; return; }
     status.textContent = '';
     try {
-      const response = await pagefind.search(query, filter.value ? { filters: { collection: [filter.value] } } : undefined);
-      const results = await Promise.all(response.results.slice(0, 30).map((result) => result.data()));
+      const response = await withTimeout(pagefind.search(query, filter.value ? { filters: { collection: [filter.value] } } : undefined));
+      const results = await withTimeout(Promise.all(response.results.slice(0, 30).map((result) => result.data())));
       if (currentVersion !== searchVersion) return;
       for (const result of results) {
         const item = document.createElement('li');
         item.className = 'search-result';
         const link = document.createElement('a');
-        link.href = result.url;
+        link.href = publicResultUrl(result.url);
         link.textContent = result.meta.title ?? result.url;
         const collection = document.createElement('span');
         collection.className = 'search-result-type';
@@ -88,27 +105,44 @@ const searchPath = systemPath('search');
     }
   }
 
-  if (form && input && filter && status) {
-    try {
+  async function initializePagefind(): Promise<void> {
+    if (pagefind || !filter || !status) return;
+    if (initialization) return initialization;
+    initialization = (async () => {
       const loadPagefind = new Function('path', 'return import(path)') as (path: string) => Promise<Pagefind>;
-      pagefind = await loadPagefind('/pagefind/pagefind.js');
-      const availableFilters = await pagefind.filters();
+      const loaded = await withTimeout(loadPagefind('/pagefind/pagefind.js'), 30_000);
+      const availableFilters = await withTimeout(loaded.filters(), 30_000);
       const collections = availableFilters.collection ?? {};
       for (const [key, label] of Object.entries(labels)) {
-        if (!collections[key]) continue;
+        if (!collections[key] || [...filter.options].some((option) => option.value === key)) continue;
         const option = document.createElement('option');
         option.value = key;
         option.textContent = label;
         filter.add(option);
       }
-      ready = true;
+      pagefind = loaded;
       status.textContent = '';
-      const query = new URLSearchParams(location.search).get('q');
-      if (query) { input.value = query; void runSearch(); }
-    } catch {
+    })().catch(() => {
       status.textContent = copy.unavailable;
+    }).finally(() => {
+      initialization = undefined;
+    });
+    return initialization;
+  }
+
+  if (form && input && filter && status) {
+    void initializePagefind();
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (pagefind) { void runSearch(); return; }
+      status.textContent = copy.loading;
+      void initializePagefind().then(() => { if (pagefind) void runSearch(); });
+    });
+    filter.addEventListener('change', () => { if (pagefind && input.value.trim()) void runSearch(); });
+    const query = new URLSearchParams(location.search).get('q');
+    if (query) {
+      input.value = query;
+      void initializePagefind().then(() => { if (pagefind) void runSearch(); });
     }
-    form.addEventListener('submit', (event) => { event.preventDefault(); void runSearch(); });
-    filter.addEventListener('change', () => { if (ready && input.value.trim()) void runSearch(); });
   }
 </script>

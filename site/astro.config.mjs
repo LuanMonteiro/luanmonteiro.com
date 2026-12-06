@@ -1,6 +1,7 @@
 import { DEFAULT_LOCALE } from '@luanmonteiro/contract-api';
 import { defineConfig } from 'astro/config';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import publicRoutes from './src/data/public-routes.json' with { type: 'json' };
@@ -14,8 +15,11 @@ const packageDirectories = localeRoutes.packageDirectories;
 const publicMediaNames = { images: 'images', files: packageDirectories.files, data: packageDirectories.data };
 const publicMediaSegments = new Set(Object.values(publicMediaNames));
 const ignored = new Set(['README.md']);
+const astroBinary = path.join(siteRoot, 'node_modules', '.bin', 'astro');
+const pagefindBinary = path.join(siteRoot, 'node_modules', '.bin', 'pagefind');
 const systemPageEntrypoints = {
   search: './src/templates/search.astro',
+  openSource: './src/templates/open-source.astro',
   privacy: './src/templates/privacy.astro',
   newsletter: './src/templates/newsletter-form.astro',
   newsletterCheckEmail: './src/templates/newsletter-check-email.astro',
@@ -104,6 +108,106 @@ const localEditorialMedia = {
   },
 };
 
+function runLocalCommand(command, args, timeoutMs = 120_000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd: siteRoot, env: process.env, stdio: 'ignore' });
+    const timer = setTimeout(() => child.kill('SIGTERM'), timeoutMs);
+    child.once('error', (error) => { clearTimeout(timer); reject(error); });
+    child.once('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve();
+      else reject(new Error(`Local indexing command exited with code ${code ?? 'unknown'}.`));
+    });
+  });
+}
+
+const pagefindMediaTypes = {
+  '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.wasm': 'application/wasm', '.pf_filter': 'application/octet-stream', '.pf_fragment': 'application/octet-stream',
+  '.pf_index': 'application/octet-stream', '.pf_meta': 'application/octet-stream',
+};
+
+const localPagefindIndex = {
+  name: 'local-pagefind-index',
+  async configureServer(server) {
+    if (!process.argv.includes('dev')) return;
+    const buildDirectory = path.join(siteRoot, 'dist');
+    mkdirSync(buildDirectory, { recursive: true });
+    const temporaryRoot = mkdtempSync(path.join(buildDirectory, '.local-pagefind-'));
+    let activeIndexDirectory;
+    let building = false;
+    let rebuildRequested = false;
+    let rebuildTimer;
+
+    const buildIndex = async () => {
+      if (building) { rebuildRequested = true; return; }
+      building = true;
+      try {
+        do {
+          rebuildRequested = false;
+          const outputDirectory = mkdtempSync(path.join(temporaryRoot, 'snapshot-'));
+          await runLocalCommand(astroBinary, ['build', '--devOutput', '--force', '--outDir', outputDirectory]);
+          await runLocalCommand(pagefindBinary, ['--site', outputDirectory, '--quiet']);
+          const previousIndexDirectory = activeIndexDirectory;
+          activeIndexDirectory = path.join(outputDirectory, 'pagefind');
+          if (previousIndexDirectory) rmSync(path.dirname(previousIndexDirectory), { recursive: true, force: true });
+          if (previousIndexDirectory) server.ws.send({ type: 'full-reload' });
+        } while (rebuildRequested);
+      } catch {
+        server.config.logger.error('Pagefind local index could not be generated.');
+      } finally {
+        building = false;
+      }
+    };
+
+    server.middlewares.use((request, response, next) => {
+      let pathname;
+      try { pathname = new URL(request.url ?? '/', 'http://localhost').pathname; } catch { return next(); }
+      if (!pathname.startsWith('/pagefind/')) return next();
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        response.writeHead(405, { allow: 'GET, HEAD' });
+        response.end();
+        return;
+      }
+      if (!activeIndexDirectory) {
+        response.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '2' });
+        response.end('Pagefind index is not available.');
+        return;
+      }
+      let relativePath;
+      try { relativePath = pathname.slice('/pagefind/'.length).split('/').map(decodeURIComponent); } catch { relativePath = []; }
+      const target = path.resolve(activeIndexDirectory, ...relativePath);
+      if (!relativePath.length || !target.startsWith(`${path.resolve(activeIndexDirectory)}${path.sep}`)) {
+        response.writeHead(404);
+        response.end();
+        return;
+      }
+      try {
+        if (!statSync(target).isFile()) { response.writeHead(404); response.end(); return; }
+        response.writeHead(200, {
+          'content-type': pagefindMediaTypes[path.extname(target)] ?? 'application/octet-stream',
+          'cache-control': 'no-store',
+        });
+        if (request.method === 'HEAD') { response.end(); return; }
+        createReadStream(target).pipe(response);
+      } catch { response.writeHead(404); response.end(); }
+    });
+
+    server.watcher.add(contentRoot);
+    server.watcher.on('all', (_event, filename) => {
+      const absolute = path.resolve(filename);
+      if (!absolute.startsWith(`${contentRoot}${path.sep}`) || !/\.(?:md|mdx)$/i.test(absolute)) return;
+      clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(() => { void buildIndex(); }, 700);
+    });
+    server.httpServer?.once('close', () => {
+      clearTimeout(rebuildTimer);
+      rmSync(temporaryRoot, { recursive: true, force: true });
+    });
+    await buildIndex();
+  },
+};
+
 export default defineConfig({
   site: 'https://luanmonteiro.com',
   output: 'static',
@@ -125,7 +229,7 @@ export default defineConfig({
     editorialOutput,
   ],
   vite: {
-    plugins: [localEditorialMedia],
+    plugins: [localEditorialMedia, localPagefindIndex],
     server: { fs: { allow: [repositoryRoot, contentRoot] } },
     ssr: { noExternal: ['@luanmonteiro/editorial'] },
   },

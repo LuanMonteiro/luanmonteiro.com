@@ -13,7 +13,7 @@ export type EditorialEntry = {
   layout: string; type?: string; status?: string; rateable?: boolean;
   image?: string; imageAlt?: string; cover?: { image: string; alt: string; caption?: string; credit?: string; ratio: string };
   gallery: { image: string; alt: string; caption?: string; credit?: string; ratio: string }[];
-  repository?: string; website?: string; subjects: { slug: string; label: string }[];
+  openSource?: boolean; repository?: string; license?: string; website?: string; subjects: { slug: string; label: string }[];
   related: string[]; relatedEntries: EditorialEntry[]; bodyHtml: string; body: string;
   bodyComponent?: any; order?: number;
   parent?: string; children: EditorialEntry[]; sequence: EditorialEntry[]; sequenceIndex?: number;
@@ -97,6 +97,18 @@ function validateSourceFiles(directory: string): void {
   visit(directory);
 }
 
+function hasEditorialFiles(directory: string): boolean {
+  if (!existsSync(directory)) return false;
+  for (const item of readdirSync(directory, { withFileTypes: true })) {
+    if (item.name.startsWith('_') || item.name.startsWith('.') || item.name.toLowerCase() === 'readme.md') continue;
+    if (item.isDirectory()) {
+      if (['images', 'data', 'files'].includes(item.name)) continue;
+      if (hasEditorialFiles(resolve(directory, item.name))) return true;
+    } else if (item.isFile() && /\.(?:md|mdx)$/i.test(item.name)) return true;
+  }
+  return false;
+}
+
 function validateUniqueSlugs(): void {
   for (const collection of keys) {
     const collectionDirectory = resolve(contentRoot, collection);
@@ -143,7 +155,11 @@ function publicDate(date: Date | string): string {
 export async function loadEditorialIndex() {
   validateSourceFiles(contentRoot);
   validateUniqueSlugs();
-  const raw = await Promise.all(keys.map(async (collection) => [collection, await getCollection(collection)] as const));
+  const raw = await Promise.all(keys.map(async (collection) => {
+    const directory = resolve(contentRoot, collection);
+    const collectionEntries = hasEditorialFiles(directory) ? await getCollection(collection) : [];
+    return [collection, collectionEntries] as const;
+  }));
   const entries: EditorialEntry[] = [];
   for (const [collection, collectionEntries] of raw) {
     for (const source of collectionEntries) {
@@ -176,7 +192,8 @@ export async function loadEditorialIndex() {
         description, date, updated: data.updated ? publicDate(data.updated) : undefined,
         draft: Boolean(data.draft), layout, type: data.type, status: data.status,
         rateable: data.rateable, image: shareImage, imageAlt: data.image ? data.imageAlt : data.cover?.alt,
-        cover: normalizedMedia(data.cover), gallery: (data.gallery ?? []).map(normalizedMedia), repository: data.repository,
+        cover: normalizedMedia(data.cover), gallery: (data.gallery ?? []).map(normalizedMedia),
+        openSource: data.openSource, repository: data.repository, license: data.license,
         website: data.website, subjects: (data.subjects ?? []).map((label: string) => ({ slug: slugifySubject(label), label })),
         related: data.related ?? [], relatedEntries: [], bodyHtml: '',
         body, bodyComponent: rendered?.Content, order: data.order, children: [], sequence: [], lastmod: dateInfo.lastmod, sourcePath,

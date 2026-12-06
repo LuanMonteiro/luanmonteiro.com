@@ -15,7 +15,8 @@
       "newsletterUnsubscribe": "newsletter/descadastrar",
       "privacy": "privacidade",
       "editorialCatalog": "catalogo-editorial",
-      "subjects": "assuntos"
+      "subjects": "assuntos",
+      "openSource": "codigo-aberto"
     },
     "packageDirectories": {
       "files": "arquivos",

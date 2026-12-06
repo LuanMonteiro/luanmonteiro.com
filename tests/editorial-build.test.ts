@@ -44,7 +44,8 @@ describe('sistema editorial da Content Layer', () => {
     write('publications/com-imagem/images/corpo.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><title>Imagem do corpo</title></svg>`);
     write('publications/com-imagem/files/documento.txt', 'Anexo de teste.');
     write('publications/com-imagem/data/dados.json', '{"ok":true}');
-    write('projects/projeto/index.md', `---\ntitle: Projeto relacionado\n---\n\nApresentação do projeto.\n`);
+    write('projects/projeto/index.md', `---\ntitle: Projeto relacionado\nrepository: https://github.com/example/projeto\n---\n\nApresentação do projeto.\n`);
+    write('resources/ferramenta-aberta.md', `---\ntitle: Ferramenta aberta\ntype: tool\nopenSource: true\nrepository: https://github.com/example/ferramenta\nlicense: MIT\n---\n\nFerramenta declarada como Open Source.\n`);
     write('publications/serie/index.md', `---\ntitle: Série de validação\nsubjects: [Astro, Editorial]\nrelated: [projects/projeto]\n---\n\nApresentação da série.\n`);
     write('publications/serie/primeira-parte/index.md', `---\ntitle: Primeira parte\norder: 1\n---\n\nConteúdo da parte.\n`);
     write('publications/serie/primeira-parte/primeira-etapa.md', `---\ntitle: Primeira etapa\norder: 1\n---\n\nConteúdo da etapa.\n`);
@@ -58,8 +59,12 @@ describe('sistema editorial da Content Layer', () => {
   test('Markdown mínimo, mídia, série, relação, assuntos, rascunhos e saídas', () => {
     const result = build();
     expect(result.status).toBe(0);
+    expect(`${result.stdout}\n${result.stderr}`).not.toContain('does not exist or is empty');
+    expect(`${result.stdout}\n${result.stderr}`).not.toContain('No files found matching');
     expect(readFileSync(path.join(dist, 'index.html'), 'utf8')).toContain('<link rel="canonical" href="https://luanmonteiro.com/"');
     expect(existsSync(path.join(dist, 'publicacoes', 'so-um-arquivo.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'empreendimentos', 'index.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'recursos', 'index.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-etapa.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'com-imagem', 'images', 'capa.svg'))).toBe(true);
@@ -82,6 +87,20 @@ describe('sistema editorial da Content Layer', () => {
     expect(page).toContain('Astro');
     expect(page).toContain('application/ld+json');
     expect(readFileSync(path.join(dist, 'projetos', 'projeto.html'), 'utf8')).toContain('Série de validação');
+    const openSource = readFileSync(path.join(dist, 'codigo-aberto.html'), 'utf8');
+    expect(openSource).toContain('Ferramenta aberta');
+    expect(openSource).not.toContain('Projeto relacionado');
+    const openSourceEntry = readFileSync(path.join(dist, 'recursos', 'ferramenta-aberta.html'), 'utf8');
+    expect(openSourceEntry).toContain('href="https://github.com/example/ferramenta"');
+    expect(openSourceEntry).toContain('MIT');
+    const home = readFileSync(path.join(dist, 'index.html'), 'utf8');
+    expect(home).toContain('href="/empreendimentos/"');
+    expect(home).toContain('href="/recursos/"');
+    expect(home).toContain('>Todos os assuntos</a>');
+    expect(home).toContain('>Open Source</a>');
+    expect(home).toContain('href="/codigo-aberto"');
+    expect(home).toContain('>Sobre</summary>');
+    expect(home).not.toContain('href="/assuntos/astro"');
     expect(existsSync(path.join(dist, 'publicacoes', 'serie', 'primeira-parte.html'))).toBe(false);
     expect(existsSync(path.join(dist, 'assuntos', 'astro.html'))).toBe(true);
     expect(readFileSync(path.join(dist, 'rss.xml'), 'utf8')).toContain('Primeira etapa');
@@ -102,6 +121,8 @@ describe('sistema editorial da Content Layer', () => {
     expect(existsSync(path.join(dist, 'privacy.html'))).toBe(false);
     expect(search).toContain('data-search-root');
     expect(search).toContain('/pagefind/pagefind.js');
+    expect(readFileSync(path.join(root, 'site', 'src', 'templates', 'search.astro'), 'utf8')).toContain('publicResultUrl');
+    expect(readFileSync(path.join(root, 'site', 'src', 'templates', 'search.astro'), 'utf8')).toContain('30_000');
     expect(search).not.toContain('/@vite/client');
     expect(search).toContain('Pesquise em publicações, projetos e outros conteúdos públicos do site.');
     expect(search).not.toContain('value="ventures"');
@@ -126,6 +147,7 @@ describe('sistema editorial da Content Layer', () => {
   test('Pagefind indexa a saída editorial gerada', () => {
     const result = spawnSync(path.join(root, 'site', 'node_modules', '.bin', 'pagefind'), ['--site', 'dist'], { cwd: path.join(root, 'site'), encoding: 'utf8', timeout: 60_000 });
     expect(result.status).toBe(0);
+    expect(existsSync(path.join(dist, 'pagefind', 'pagefind.js'))).toBe(true);
     expect(existsSync(path.join(dist, 'pagefind', 'pagefind-entry.json'))).toBe(true);
     const fragments = readdirSync(path.join(dist, 'pagefind', 'fragment'), { recursive: true }).filter((file) => typeof file === 'string');
     const indexedText = fragments.map((file) => readFileSync(path.join(dist, 'pagefind', 'fragment', file), 'utf8')).join('\n');

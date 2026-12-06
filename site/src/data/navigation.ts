@@ -4,12 +4,11 @@ import { collectionUrl, contentCollectionKeys, defaultLocale, publicRoutes } fro
 import { messages } from '../locales';
 
 export async function loadNavigation() {
-  const { entries, byId, subjects } = await loadEditorialIndex();
+  const { byId } = await loadEditorialIndex();
   const config = await getEntry('editorialNavigation', 'navigation');
-  const collections = contentCollectionKeys.filter((key) => entries.some((entry) => entry.collection === key)).map((key) => ({
+  const collections = contentCollectionKeys.map((key) => ({
     id: publicRoutes[defaultLocale].collections[key], label: messages.collections[key], href: collectionUrl(key),
   }));
-  const subjectNavigation = subjects.map((subject) => ({ label: subject.label, href: `/${publicRoutes[defaultLocale].system.subjects}/${subject.slug}` }));
   const configuredAbout: { ref: string; label?: string }[] = config?.data.about ?? [];
   const aboutNavigation: { label: string; href: string }[] = configuredAbout.flatMap(({ ref, label }) => {
     const entry = byId.get(ref);
@@ -17,5 +16,5 @@ export async function loadNavigation() {
     return entry.draft ? [] : [{ label: label ?? entry.title, href: entry.href }];
   });
   aboutNavigation.push({ label: messages.labels.editorialCatalog, href: `/${publicRoutes[defaultLocale].system.editorialCatalog}` });
-  return { collections, subjectNavigation, aboutNavigation };
+  return { collections, aboutNavigation };
 }

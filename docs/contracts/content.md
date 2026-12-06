@@ -97,6 +97,9 @@ Chaves em inglês (camelCase). Valores textuais em português. Uma chave desconh
 | `layout` | não | Padrão da coleção (§2), ou herdado na série | `editorial` \| `technical` \| `project` \| `freeform` |
 | `subjects` | não | Herdado na série | §7 |
 | `related` | não | Herdado na série | §6 |
+| `openSource` | não | `false` | Somente `true` inclui o conteúdo em `/codigo-aberto`; a classificação é explícita e nunca inferida do repositório |
+| `repository` | não | — | URL do repositório associado; pode ser usada em qualquer coleção |
+| `license` | não | — | Identificador ou nome da licença, por exemplo `MIT` ou `Apache-2.0`; exibida nos conteúdos marcados como Open Source |
 | `cover` | não | — | §9 |
 | `gallery` | não | — | §9 |
 | `image`, `imageAlt` | não | Capa; senão, a imagem padrão do site | Compartilhamento (§9). `imageAlt` é obrigatório quando `image` está presente |
@@ -113,7 +116,6 @@ Sem `date` e sem histórico Git disponível para a fonte editorial, o build falh
 | | `rateable` | booleano | `true` | — |
 | | `order` | inteiro | — | Só tem efeito dentro de uma série (§5) |
 | `projects` | `status` | `planned` \| `active` \| `paused` \| `ended` | — | Sem o campo, a situação não é exibida |
-| | `repository` | URL | — | Ativa `SoftwareSourceCode` |
 | | `website` | URL | — | — |
 | `ventures` | `website` | URL | — | — |
 | | `founded` | ano ou data | — | — |
@@ -123,6 +125,16 @@ Sem `date` e sem histórico Git disponível para a fonte editorial, o build falh
 | | `rateable` | booleano | `true` | — |
 
 Os rótulos exibidos para valores enumerados (ex.: `active` → "Ativo") vêm dos dicionários de interface, nunca do conteúdo.
+
+Para incluir um conteúdo na área Open Source, use a marcação explícita. Os campos são opcionais; não há licença ou repositório obrigatório, e a existência de uma URL pública não classifica o conteúdo automaticamente:
+
+```yaml
+openSource: true
+repository: https://github.com/autor/projeto
+license: MIT
+```
+
+O campo `repository`, antes específico de `projects`, passa a ser comum às coleções. A página `/codigo-aberto` agrega os registros marcados em qualquer coleção e mantém cada conteúdo em sua localização editorial original.
 
 Os campos `projects` (de publicações e recursos) e `venture` (de projetos) foram substituídos por `related` (§6).
 

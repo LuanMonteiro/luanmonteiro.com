@@ -19,6 +19,9 @@ const common = {
   layout: z.enum(['editorial', 'technical', 'project', 'freeform']).optional(),
   subjects: z.array(z.string().trim().min(1)).optional(),
   related: z.array(z.string().regex(/^(publications|projects|ventures|resources|pages)\/[a-z0-9]+(?:-[a-z0-9]+)*$/)).optional(),
+  openSource: z.boolean().optional(),
+  repository: z.url().optional(),
+  license: z.string().trim().min(1).optional(),
   cover: mediaSchema.optional(),
   gallery: z.array(mediaSchema).optional(),
   image: z.string().min(1).optional(),
@@ -35,7 +38,6 @@ export const publicationSchema = z.strictObject({
 export const projectSchema = z.strictObject({
   ...common,
   status: z.enum(['planned', 'active', 'paused', 'ended']).optional(),
-  repository: z.url().optional(),
   website: z.url().optional(),
 });
 
