@@ -5,7 +5,7 @@
 ## Resultado
 
 - Os pacotes usam `packages/editorial/` e `packages/contract-api/`, sem diretórios paralelos ou aliases em português.
-- Componentes, propriedades, larguras e coleções usam as chaves aceitas em inglês: `image`, `caption`, `width`, `label`, `title`, `source`; `reading`, `wide`, `full`; `publications`, `projects`, `ventures`, `resources`, `pages`.
+- Componentes, propriedades, larguras e coleções usam as chaves aceitas em inglês: `image`, `caption`, `width`, `label`, `title`, `source`; `reading`, `wide`, `full`; `publications`, `projects`, `ventures`, `pages`.
 - IDs editoriais usam a chave técnica da coleção. O mapa de rotas mantém os segmentos e slugs públicos em português, sem alteração dos caminhos editoriais.
 - Páginas fixas do sistema são templates em inglês (`site/src/templates/`). O Astro as publica com `injectRoute`; o padrão vem de `site/src/data/public-routes.json`. Não há arquivo de rota com o segmento público no nome.
 - `defaultLocale` vem do pacote de contrato da API. O site deriva `lang`, textos e tradução de códigos de erro do dicionário `pt-BR`.

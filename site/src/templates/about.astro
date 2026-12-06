@@ -1,0 +1,33 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { messages } from '../locales';
+import { systemPath } from '../data/routes';
+
+const aboutPath = systemPath('about');
+const { about } = messages;
+---
+<SiteLayout title={about.title} description={about.description} canonical={aboutPath}>
+  <article class="system-page page-width" data-pagefind-body>
+    <header class="system-heading">
+      <p class="eyebrow">{messages.navigation.about}</p>
+      <h1 class="serif">{about.title}</h1>
+      <p>{about.description}</p>
+    </header>
+    <div class="article-content prose">
+      <p>{about.proposal}</p>
+      <h2>{about.knowledgeTitle}</h2>
+      <p>{about.knowledgeProcess}</p>
+      <p>{about.knowledgeRecord}</p>
+      <h2>{about.independenceTitle}</h2>
+      <p>{about.independenceOrganization}</p>
+      <p>{about.independenceGoal}</p>
+      <h2>{about.platformTitle}</h2>
+      <p>{about.platformProject}</p>
+      <p>{about.platformContent}</p>
+      <p>{about.platformStructure}</p>
+      <h2>{about.authorshipTitle}</h2>
+      <p>{about.authorshipSpace}</p>
+      <p>{about.authorshipScope}</p>
+    </div>
+  </article>
+</SiteLayout>

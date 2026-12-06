@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readdirSync } from 'node:fs';
 import {
-  publicationSchema, projectSchema, ventureSchema, resourceSchema, pageSchema,
+  publicationSchema, projectSchema, ventureSchema, pageSchema,
   homeSchema, navigationSchema,
   parseEditorialYaml,
 } from '@luanmonteiro/editorial';
@@ -62,7 +62,6 @@ export const collections = {
   publications: collection('publications', publicationSchema),
   projects: collection('projects', projectSchema),
   ventures: collection('ventures', ventureSchema),
-  resources: collection('resources', resourceSchema),
   pages: collection('pages', pageSchema),
   editorialHome: defineCollection({ loader: file(existsSync(homePath) ? homePath : fallbackHomePath, { parser: (source) => existsSync(homePath) ? ({ home: parseEditorialYaml(source) }) : parseEditorialYaml(source) }), schema: homeSchema }),
   editorialNavigation: defineCollection({ loader: file(existsSync(navigationPath) ? navigationPath : fallbackNavigationPath, { parser: (source) => existsSync(navigationPath) ? ({ navigation: parseEditorialYaml(source) }) : parseEditorialYaml(source) }), schema: navigationSchema }),

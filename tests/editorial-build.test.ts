@@ -45,9 +45,10 @@ describe('sistema editorial da Content Layer', () => {
     write('publications/com-imagem/files/documento.txt', 'Anexo de teste.');
     write('publications/com-imagem/data/dados.json', '{"ok":true}');
     write('projects/projeto/index.md', `---\ntitle: Projeto relacionado\nrepository: https://github.com/example/projeto\n---\n\nApresentação do projeto.\n`);
-    write('resources/ferramenta-aberta.md', `---\ntitle: Ferramenta aberta\ntype: tool\nopenSource: true\nrepository: https://github.com/example/ferramenta\nlicense: MIT\n---\n\nFerramenta declarada como Open Source.\n`);
+    write('projects/ferramenta-aberta.md', `---\ntitle: Ferramenta aberta\nopenSource: true\nrepository: https://github.com/example/ferramenta\nlicense: MIT\n---\n\nFerramenta declarada como Open Source.\n`);
     write('publications/serie/index.md', `---\ntitle: Série de validação\nsubjects: [Astro, Editorial]\nrelated: [projects/projeto]\n---\n\nApresentação da série.\n`);
-    write('publications/serie/primeira-parte/index.md', `---\ntitle: Primeira parte\norder: 1\n---\n\nConteúdo da parte.\n`);
+    write('publications/serie/primeira-parte/index.md', `---\ntitle: Primeira parte\norder: 1\ncover:\n  image: ./images/capa.svg\n  alt: Capa da parte aninhada\n---\n\nConteúdo da parte.\n`);
+    write('publications/serie/primeira-parte/images/capa.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><title>Capa aninhada</title></svg>`);
     write('publications/serie/primeira-parte/primeira-etapa.md', `---\ntitle: Primeira etapa\norder: 1\n---\n\nConteúdo da etapa.\n`);
     write('publications/rascunho/index.md', `---\ntitle: Rascunho invisível\ndraft: true\ncover:\n  image: ./images/capa.svg\n  alt: Capa de rascunho\n---\n\nEste rascunho nunca deve aparecer publicamente.\n`);
     write('publications/rascunho/images/capa.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><title>Rascunho</title></svg>`);
@@ -64,8 +65,10 @@ describe('sistema editorial da Content Layer', () => {
     expect(readFileSync(path.join(dist, 'index.html'), 'utf8')).toContain('<link rel="canonical" href="https://luanmonteiro.com/"');
     expect(existsSync(path.join(dist, 'publicacoes', 'so-um-arquivo.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'empreendimentos', 'index.html'))).toBe(true);
-    expect(existsSync(path.join(dist, 'recursos', 'index.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'recursos', 'index.html'))).toBe(false);
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte.html'))).toBe(true);
+    expect(existsSync(path.join(dist, 'publicacoes', 'primeira-parte', 'images', 'capa.svg'))).toBe(true);
+    expect(readFileSync(path.join(dist, 'publicacoes', 'primeira-parte.html'), 'utf8')).toContain('/publicacoes/primeira-parte/images/capa.svg');
     expect(existsSync(path.join(dist, 'publicacoes', 'primeira-etapa.html'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'com-imagem', 'images', 'capa.svg'))).toBe(true);
     expect(existsSync(path.join(dist, 'publicacoes', 'com-imagem', 'images', 'galeria.svg'))).toBe(true);
@@ -91,12 +94,14 @@ describe('sistema editorial da Content Layer', () => {
     expect(openSource).toContain('Ferramenta aberta');
     expect(openSource).toContain('rel="canonical" href="https://luanmonteiro.com/open-source"');
     expect(openSource).not.toContain('Projeto relacionado');
-    const openSourceEntry = readFileSync(path.join(dist, 'recursos', 'ferramenta-aberta.html'), 'utf8');
+    const openSourceEntry = readFileSync(path.join(dist, 'projetos', 'ferramenta-aberta.html'), 'utf8');
     expect(openSourceEntry).toContain('href="https://github.com/example/ferramenta"');
     expect(openSourceEntry).toContain('MIT');
     const home = readFileSync(path.join(dist, 'index.html'), 'utf8');
     expect(home).toContain('href="/empreendimentos/"');
-    expect(home).toContain('href="/recursos/"');
+    expect(home).not.toContain('href="/recursos/"');
+    expect(home).not.toContain('>Recursos<');
+    expect(home).toContain('href="/sobre"');
     expect(home).toContain('>Todos os assuntos</a>');
     expect(home).toContain('>Open Source</a>');
     expect(home).toContain('href="/open-source"');
@@ -125,6 +130,14 @@ describe('sistema editorial da Content Layer', () => {
     expect(search).toContain('/pagefind/pagefind.js');
     expect(readFileSync(path.join(root, 'site', 'src', 'templates', 'search.astro'), 'utf8')).toContain('publicResultUrl');
     expect(readFileSync(path.join(root, 'site', 'src', 'templates', 'search.astro'), 'utf8')).toContain('30_000');
+    expect(search).toContain('dataset.searchClient');
+    expect(search).toContain('data-search-status');
+    expect(search).not.toContain('Recursos');
+    const about = readFileSync(path.join(dist, 'sobre.html'), 'utf8');
+    expect(about).toContain('rel="canonical" href="https://luanmonteiro.com/sobre"');
+    expect(about).toContain('Sobre este espaço');
+    expect(about).toContain('Não existe a intenção de restringir o conteúdo a uma única área de conhecimento.');
+    expect(readFileSync(path.join(dist, 'index.html'), 'utf8')).toContain('href="/sobre"');
     expect(search).not.toContain('/@vite/client');
     expect(search).toContain('Pesquise em publicações, projetos e outros conteúdos públicos do site.');
     expect(search).not.toContain('value="ventures"');
@@ -147,15 +160,15 @@ describe('sistema editorial da Content Layer', () => {
   });
 
   test('área Open Source permanece disponível sem registros classificados', () => {
-    const resourcePath = path.join(fixture, 'resources', 'ferramenta-aberta.md');
-    writeFileSync(resourcePath, `---\ntitle: Ferramenta sem classificação\ntype: tool\nrepository: https://github.com/example/ferramenta\n---\n\nA URL do repositório não classifica o conteúdo automaticamente.\n`);
+    const resourcePath = path.join(fixture, 'projects', 'ferramenta-aberta.md');
+    writeFileSync(resourcePath, `---\ntitle: Ferramenta sem classificação\nrepository: https://github.com/example/ferramenta\n---\n\nA URL do repositório não classifica o conteúdo automaticamente.\n`);
     const result = build();
     expect(result.status).toBe(0);
     expect(existsSync(path.join(dist, 'open-source.html'))).toBe(true);
     const openSource = readFileSync(path.join(dist, 'open-source.html'), 'utf8');
     expect(openSource).toContain('Ainda não há conteúdos Open Source publicados');
     expect(openSource).not.toContain('Ferramenta sem classificação');
-  });
+  }, 180_000);
 
   test('Pagefind indexa a saída editorial gerada', () => {
     const result = spawnSync(path.join(root, 'site', 'node_modules', '.bin', 'pagefind'), ['--site', 'dist'], { cwd: path.join(root, 'site'), encoding: 'utf8', timeout: 60_000 });

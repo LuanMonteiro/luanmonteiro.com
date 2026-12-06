@@ -7,7 +7,6 @@ const options = JSON.stringify({
   publications: messages.collections.publications,
   projects: messages.collections.projects,
   ventures: messages.collections.ventures,
-  resources: messages.collections.resources,
   pages: messages.collections.pages,
 });
 const searchPath = systemPath('search');
@@ -34,9 +33,20 @@ const searchPath = systemPath('search');
     <ol class="search-results" data-search-results></ol>
     <p class="system-empty" data-search-empty hidden>{messages.search.noResults}</p>
     <noscript><p class="system-notice">{messages.search.unavailable}</p></noscript>
+    <script is:inline>
+      window.setTimeout(function () {
+        var root = document.querySelector('[data-search-root]');
+        var status = document.querySelector('[data-search-status]');
+        if (!root || !status || document.documentElement.dataset.searchClient === 'booted') return;
+        var copy = {};
+        try { copy = JSON.parse(root.getAttribute('data-copy') || '{}'); } catch (error) { copy = {}; }
+        if (status.textContent === copy.loading) status.textContent = copy.unavailable || '';
+      }, 8000);
+    </script>
   </section>
 </SiteLayout>
 <script>
+  document.documentElement.dataset.searchClient = 'booted';
   type PagefindResult = { url: string; excerpt: string; meta: { title?: string; collection?: string }; };
   type Pagefind = {
     filters(): Promise<Record<string, Record<string, number>>>;
@@ -110,18 +120,31 @@ const searchPath = systemPath('search');
     if (initialization) return initialization;
     initialization = (async () => {
       const loadPagefind = new Function('path', 'return import(path)') as (path: string) => Promise<Pagefind>;
-      const loaded = await withTimeout(loadPagefind('/pagefind/pagefind.js'), 30_000);
-      const availableFilters = await withTimeout(loaded.filters(), 30_000);
-      const collections = availableFilters.collection ?? {};
-      for (const [key, label] of Object.entries(labels)) {
-        if (!collections[key] || [...filter.options].some((option) => option.value === key)) continue;
-        const option = document.createElement('option');
-        option.value = key;
-        option.textContent = label;
-        filter.add(option);
+      const started = Date.now();
+      let lastError: unknown;
+      while (Date.now() - started < 30_000) {
+        try {
+          const loaded = await withTimeout(loadPagefind(`/pagefind/pagefind.js?ts=${Date.now()}`), 8_000);
+          const availableFilters = await withTimeout(loaded.filters(), 8_000);
+          const collections = availableFilters.collection ?? {};
+          for (const [key, label] of Object.entries(labels)) {
+            if (!collections[key] || [...filter.options].some((option) => option.value === key)) continue;
+            const option = document.createElement('option');
+            option.value = key;
+            option.textContent = label;
+            filter.add(option);
+          }
+          pagefind = loaded;
+          status.textContent = '';
+          return;
+        } catch (error) {
+          lastError = error;
+          const remaining = 30_000 - (Date.now() - started);
+          if (remaining <= 0) break;
+          await new Promise((resolve) => window.setTimeout(resolve, Math.min(1_000, remaining)));
+        }
       }
-      pagefind = loaded;
-      status.textContent = '';
+      throw lastError ?? new Error('Pagefind request timed out.');
     })().catch(() => {
       status.textContent = copy.unavailable;
     }).finally(() => {

@@ -17,7 +17,7 @@ const sequence = entry?.sequence ?? [];
 const seriesRoot = sequence[0];
 const previous = entry?.sequenceIndex ? sequence[entry.sequenceIndex - 1] : undefined;
 const next = entry?.sequenceIndex !== undefined ? sequence[entry.sequenceIndex + 1] : undefined;
-const aboutItems = entry?.relatedEntries.filter((item) => (entry.collection === 'publications' || entry.collection === 'resources') && item.collection === 'projects') ?? [];
+const aboutItems = entry?.relatedEntries.filter((item) => entry.collection === 'publications' && item.collection === 'projects') ?? [];
 const producerItems = entry?.relatedEntries.filter((item) => entry.collection === 'projects' && item.collection === 'ventures') ?? [];
 const mentionedItems = entry?.relatedEntries.filter((item) => !aboutItems.includes(item) && !producerItems.includes(item)) ?? [];
 const formattedDate = entry ? new Intl.DateTimeFormat(defaultLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${entry.date}T00:00:00Z`)) : '';
@@ -49,7 +49,7 @@ const jsonLd = entry ? {
       <span class="visually-hidden" data-pagefind-filter="collection" data-pagefind-meta="collection">{entry.collection}</span>
       <div class="article-main">
         <header class="article-header">
-          <p class="eyebrow">{messages.collections[entry.collection]}{entry.type ? ` · ${messages.publicationTypes[entry.type as keyof typeof messages.publicationTypes] ?? messages.resourceTypes[entry.type as keyof typeof messages.resourceTypes] ?? entry.type}` : ''}</p>
+          <p class="eyebrow">{messages.collections[entry.collection]}{entry.collection === 'publications' && entry.type && messages.publicationTypes[entry.type as keyof typeof messages.publicationTypes] ? ` · ${messages.publicationTypes[entry.type as keyof typeof messages.publicationTypes]}` : ''}</p>
           <h1 class="serif">{entry.title}</h1>
           <p class="article-deck">{entry.description}</p>
           <div class="article-meta"><span>{messages.labels.date}: <time datetime={entry.date}>{formattedDate}</time></span><span>{messages.labels.author}: {messages.labels.authorName}</span></div>
@@ -67,7 +67,7 @@ const jsonLd = entry ? {
           {entry.license && <div class="project-fact"><dt>{messages.openSource.license}</dt><dd>{entry.license}</dd></div>}
         </dl>}
         {Body ? <div class="article-content prose"><Body /></div> : <div class="article-content prose" set:html={entry.bodyHtml} />}
-        {!entry.draft && (entry.collection === 'publications' || entry.collection === 'resources') && entry.rateable !== false && <RatingWidget contentId={entry.id} />}
+        {!entry.draft && entry.collection === 'publications' && entry.rateable !== false && <RatingWidget contentId={entry.id} />}
       </div>
       <aside class="article-aside" aria-label={messages.labels.publication}>
         {seriesRoot && seriesRoot.children.length > 0 && <nav class="aside-block" aria-label={messages.labels.seriesIndex}>

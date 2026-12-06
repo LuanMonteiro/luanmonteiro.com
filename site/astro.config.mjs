@@ -4,6 +4,7 @@ import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSy
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createEditorialMediaMiddleware } from './editorial-media.mjs';
 import publicRoutes from './src/data/public-routes.json' with { type: 'json' };
 
 const siteRoot = fileURLToPath(new URL('.', import.meta.url));
@@ -13,7 +14,6 @@ const localeRoutes = publicRoutes[DEFAULT_LOCALE];
 const collectionRoutes = localeRoutes.collections;
 const packageDirectories = localeRoutes.packageDirectories;
 const publicMediaNames = { images: 'images', files: packageDirectories.files, data: packageDirectories.data };
-const publicMediaSegments = new Set(Object.values(publicMediaNames));
 const ignored = new Set(['README.md']);
 const astroBinary = path.join(siteRoot, 'node_modules', '.bin', 'astro');
 const pagefindBinary = path.join(siteRoot, 'node_modules', '.bin', 'pagefind');
@@ -21,17 +21,12 @@ const systemPageEntrypoints = {
   search: './src/templates/search.astro',
   openSource: './src/templates/open-source.astro',
   privacy: './src/templates/privacy.astro',
+  about: './src/templates/about.astro',
   newsletter: './src/templates/newsletter-form.astro',
   newsletterCheckEmail: './src/templates/newsletter-check-email.astro',
   newsletterConfirm: './src/templates/newsletter-confirm.astro',
   newsletterUnsubscribe: './src/templates/newsletter-unsubscribe.astro',
 };
-
-function technicalMediaFolder(publicSegment) {
-  if (publicSegment === packageDirectories.files) return 'files';
-  if (publicSegment === packageDirectories.data) return 'data';
-  return 'images';
-}
 
 function copyPackageAssets(outputDirectory) {
   const copyTree = (collection, directory, inheritedDraft = false) => {
@@ -75,48 +70,26 @@ const editorialOutput = {
   },
 };
 
-const mediaTypes = {
-  '.avif': 'image/avif', '.csv': 'text/csv; charset=utf-8', '.gif': 'image/gif', '.jpeg': 'image/jpeg',
-  '.jpg': 'image/jpeg', '.json': 'application/json; charset=utf-8', '.pdf': 'application/pdf', '.png': 'image/png',
-  '.svg': 'image/svg+xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.webp': 'image/webp',
-};
 const localEditorialMedia = {
   name: 'local-editorial-media',
   configureServer(server) {
     server.watcher.add(contentRoot);
-    server.middlewares.use((request, response, next) => {
-      const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
-      const parts = pathname.split('/').filter(Boolean);
-      const matchedCollection = Object.entries(collectionRoutes).find(([, segment]) => segment && segment === parts[0]);
-      const collection = matchedCollection?.[0] ?? (publicMediaSegments.has(parts[1]) ? 'pages' : undefined);
-      const packageIndex = matchedCollection ? 1 : 0;
-      const mediaIndex = packageIndex + 1;
-      if (!collection || parts.length <= mediaIndex + 1 || !publicMediaSegments.has(parts[mediaIndex])) return next();
-      let relativeMedia;
-      try { relativeMedia = parts.slice(mediaIndex + 1).map(decodeURIComponent); } catch { return next(); }
-      const folder = technicalMediaFolder(parts[mediaIndex]);
-      const packageDirectory = path.resolve(contentRoot, collection, parts[packageIndex]);
-      const target = path.resolve(packageDirectory, folder, ...relativeMedia);
-      if (!target.startsWith(`${path.resolve(packageDirectory)}${path.sep}`)) return next();
-      try {
-        if (!statSync(target).isFile()) return next();
-        response.setHeader('content-type', mediaTypes[path.extname(target).toLowerCase()] ?? 'application/octet-stream');
-        response.setHeader('cache-control', 'no-store');
-        response.end(readFileSync(target));
-      } catch { next(); }
-    });
+    server.middlewares.use(createEditorialMediaMiddleware(contentRoot, localeRoutes));
   },
 };
 
 function runLocalCommand(command, args, timeoutMs = 120_000) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd: siteRoot, env: process.env, stdio: 'ignore' });
+    const child = spawn(command, args, { cwd: siteRoot, env: process.env, stdio: ['ignore', 'ignore', 'pipe'] });
+    let stderr = '';
+    child.stderr?.setEncoding('utf8');
+    child.stderr?.on('data', (chunk) => { stderr = `${stderr}${chunk}`.slice(-4_000); });
     const timer = setTimeout(() => child.kill('SIGTERM'), timeoutMs);
     child.once('error', (error) => { clearTimeout(timer); reject(error); });
     child.once('close', (code) => {
       clearTimeout(timer);
       if (code === 0) resolve();
-      else reject(new Error(`Local indexing command exited with code ${code ?? 'unknown'}.`));
+      else reject(new Error(stderr.trim() || `Local indexing command exited with code ${code ?? 'unknown'}.`));
     });
   });
 }
@@ -153,8 +126,9 @@ const localPagefindIndex = {
           if (previousIndexDirectory) rmSync(path.dirname(previousIndexDirectory), { recursive: true, force: true });
           if (previousIndexDirectory) server.ws.send({ type: 'full-reload' });
         } while (rebuildRequested);
-      } catch {
-        server.config.logger.error('Pagefind local index could not be generated.');
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : 'unknown error';
+        server.config.logger.error(`Pagefind local index could not be generated. ${detail}`);
       } finally {
         building = false;
       }

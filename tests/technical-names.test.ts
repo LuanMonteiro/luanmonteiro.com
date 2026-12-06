@@ -140,6 +140,7 @@ describe("nomenclatura técnica", () => {
     expect(`/${system.newsletterUnsubscribe}`).toBe(UNSUBSCRIBE_PAGE_PATH);
     expect(system.search).toBe("busca");
     expect(system.privacy).toBe("privacidade");
+    expect(system.about).toBe("sobre");
     expect(system.editorialCatalog).toBe("catalogo-editorial");
     expect(system.subjects).toBe("assuntos");
     expect(system.openSource).toBe("open-source");

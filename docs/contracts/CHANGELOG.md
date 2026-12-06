@@ -4,6 +4,18 @@ Mudanças nos contratos de [`content.md`](content.md), [`editorial-catalog.md`](
 
 ---
 
+## 2026-12-06 — Saída da coleção Recursos e página Sobre (D33)
+
+**Decisão:** [D33](../adr/README.md). **Contrato:** [conteúdo §2, §4, §6 e §11](content.md#2-coleções-e-mapa-de-rotas), [API §1 e §5.1](api.md).
+
+O autor retirou a área Recursos do escopo. A coleção `resources` e o segmento `/recursos/` deixam de existir. Não há coleção substituta nem rota de compatibilidade: o site ainda não foi publicado. As decisões anteriores permanecem no histórico.
+
+Imagens, dados, arquivos e anexos continuam nos pacotes das coleções restantes (`images/`, `data/`, `files/`). A avaliação pública fica nas publicações. A relação `about` passa a ser publicação → projeto.
+
+`/sobre` entra como página fixa do sistema, com texto no dicionário `pt-BR` e rota pelo mapa. O menu Sobre continua podendo apontar para conteúdos editoriais, além dessa página.
+
+---
+
 ## 2026-12-06 — Arquivos técnicos das páginas do sistema em inglês (D26, D27)
 
 **Decisões:** [D26 e D27](../adr/README.md). **Arquitetura:** [§5.1](../architecture.md#51-onde-se-usa-cada-idioma). **Contrato:** [conteúdo §13](content.md#13-páginas-livres-em-astro).

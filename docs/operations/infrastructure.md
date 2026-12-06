@@ -27,7 +27,7 @@ Worker único com `run_worker_first` ou subdomínio ficaram de fora: o primeiro 
 
 `assets.html_handling` é `auto-trailing-slash` e `not_found_handling` é `404-page`.
 
-Isso acompanha o contrato de conteúdo do lado do servidor: listagem `/{segmento}/` em `index.html`; conteúdo `/{segmento}/{slug}` em `{slug}.html`. Os segmentos são os públicos do mapa de rotas (`/publicacoes/`, `/projetos/`, `/empreendimentos/`, `/recursos/`), não as chaves técnicas. P08 continua delegada. Canonical, sitemap e a forma emitida pelo build são do Codex. Os dois lados precisam coincidir antes de a decisão ser aceita.
+Isso acompanha o contrato de conteúdo do lado do servidor: listagem `/{segmento}/` em `index.html`; conteúdo `/{segmento}/{slug}` em `{slug}.html`. Os segmentos são os públicos do mapa de rotas (`/publicacoes/`, `/projetos/`, `/empreendimentos/`), não as chaves técnicas. P08 continua delegada. Canonical, sitemap e a forma emitida pelo build são do Codex. Os dois lados precisam coincidir antes de a decisão ser aceita.
 
 ## O que o repositório já faz
 

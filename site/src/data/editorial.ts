@@ -21,7 +21,7 @@ export type EditorialEntry = {
   lastmod?: string; sourcePath: string;
 };
 
-const keys: Collection[] = ['publications', 'projects', 'ventures', 'resources', 'pages'];
+const keys: Collection[] = ['publications', 'projects', 'ventures', 'pages'];
 const workingDirectory = resolve(process.cwd());
 export const applicationRoot = existsSync(resolve(workingDirectory, 'site', 'astro.config.mjs'))
   ? workingDirectory

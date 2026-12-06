@@ -4,7 +4,6 @@
       "publications": "publicacoes",
       "projects": "projetos",
       "ventures": "empreendimentos",
-      "resources": "recursos",
       "pages": ""
     },
     "system": {
@@ -14,6 +13,7 @@
       "newsletterConfirm": "newsletter/confirmar",
       "newsletterUnsubscribe": "newsletter/descadastrar",
       "privacy": "privacidade",
+      "about": "sobre",
       "editorialCatalog": "catalogo-editorial",
       "subjects": "assuntos",
       "openSource": "open-source"

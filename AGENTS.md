@@ -59,3 +59,4 @@ Detalhes em [`docs/architecture.md` §5](docs/architecture.md#5-idiomas-nomencla
 - O PR indica qual contrato ou decisão implementa.
 - Marco atual: **Marco 1 (validação visual)**. Não implementar itens do Marco 2 antes da aprovação, exceto nas frentes independentes listadas em [`docs/architecture.md` §12](docs/architecture.md#12-execução-por-marcos).
 - A correção do sistema editorial (D28–D31) integra o Marco 1. As ações por agente estão no [CHANGELOG dos contratos](docs/contracts/CHANGELOG.md).
+- A coleção `resources` e o segmento `/recursos/` não fazem parte do escopo (D33). Não recriar a coleção, a rota nem um substituto. Os pacotes das coleções restantes continuam com `images/`, `data/` e `files/`.

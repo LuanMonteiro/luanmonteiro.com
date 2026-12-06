@@ -5,7 +5,7 @@ export const prerender = true;
 
 export async function GET() {
   const { entries } = await loadEditorialIndex();
-  const contents = entries.filter(({ collection }) => collection === 'publications' || collection === 'resources').map(({ id, rateable }) => ({ id, rateable: rateable ?? true }));
+  const contents = entries.filter(({ collection }) => collection === 'publications').map(({ id, rateable }) => ({ id, rateable: rateable ?? true }));
   let version = process.env.CONTENT_REVISION?.trim();
   if (!version) {
     version = (await import('node:child_process')).execFileSync('git', ['rev-parse', 'HEAD'], { cwd: contentDirectory, encoding: 'utf8' }).trim();

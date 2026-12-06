@@ -53,7 +53,6 @@ Salvo como `publications/como-organizei-os-contratos.md` na raiz da fonte editor
 | `publications` | `publications/` | `/publicacoes/` | Artigos, investigações, documentação, séries e outros textos | `technical` para `type` `investigation` ou `documentation`; senão `editorial` |
 | `projects` | `projects/` | `/projetos/` | Iniciativas técnicas, pessoais ou experimentais, com ou sem finalidade comercial | `project` |
 | `ventures` | `ventures/` | `/empreendimentos/` | Empresas e iniciativas empresariais | `project` |
-| `resources` | `resources/` | `/recursos/` | Ferramentas, arquivos, materiais, referências e conteúdos disponibilizados | `editorial` |
 | `pages` | `pages/` | raiz (`/{slug}`) | Páginas simples sem coleção | `freeform` |
 
 Os diretórios são relativos à fonte editorial. Arquivos de dados na raiz da fonte: `home.yaml` e `navigation.yaml` (§10).
@@ -119,10 +118,6 @@ Sem `date` e sem histórico Git disponível para a fonte editorial, o build falh
 | | `website` | URL | — | — |
 | `ventures` | `website` | URL | — | — |
 | | `founded` | ano ou data | — | — |
-| `resources` | `type` | `file` \| `tool` \| `reference` \| `material` | `material` | — |
-| | `file` | caminho relativo | — | Arquivo principal oferecido pelo recurso |
-| | `url` | URL | — | Endereço principal do recurso |
-| | `rateable` | booleano | `true` | — |
 
 Os rótulos exibidos para valores enumerados (ex.: `active` → "Ativo") vêm dos dicionários de interface, nunca do conteúdo.
 
@@ -136,7 +131,7 @@ license: MIT
 
 O campo `repository`, antes específico de `projects`, passa a ser comum às coleções. A página `/open-source` agrega os registros marcados em qualquer coleção e mantém cada conteúdo em sua localização editorial original.
 
-Os campos `projects` (de publicações e recursos) e `venture` (de projetos) foram substituídos por `related` (§6).
+Os campos `projects` (de publicações) e `venture` (de projetos) foram substituídos por `related` (§6). A coleção `resources` não faz parte do escopo (D33). Imagens, dados, arquivos e outros anexos continuam nos pacotes das coleções restantes.
 
 ---
 
@@ -177,7 +172,7 @@ publications/construcao-do-luanmonteiro-com/   série
 
 | De → para | Significado | JSON-LD |
 |---|---|---|
-| publicação ou recurso → projeto | Trata do projeto ou pertence a ele | `about` |
+| publicação → projeto | Trata do projeto ou pertence a ele | `about` |
 | projeto → empreendimento | Projeto do empreendimento | `producer` |
 | qualquer outro par | Conteúdo relacionado | `mentions` |
 
@@ -268,18 +263,18 @@ Todas em português (`pt-BR` na raiz, sem prefixo de idioma).
 | Caminho | Conteúdo |
 |---|---|
 | `/` | Home |
-| `/{segmento}/` | Listagem da coleção (`/publicacoes/`, `/projetos/`, `/empreendimentos/`, `/recursos/`) |
+| `/{segmento}/` | Listagem da coleção (`/publicacoes/`, `/projetos/`, `/empreendimentos/`) |
 | `/{segmento}/{slug}` | Conteúdo, inclusive partes e etapas de séries |
 | `/{segmento}/{slug}/arquivos/...`, `/dados/...` | Arquivos do pacote |
 | `/{slug}` | Páginas (`pages` em Markdown, ou Astro) |
 | `/assuntos`, `/assuntos/{slug}` | Listagens de assunto (§7) |
-| `/busca`, `/newsletter` (e subpáginas `/newsletter/confirmar`, `/newsletter/descadastrar`, `/newsletter/verifique-seu-email`), `/privacidade`, `/catalogo-editorial` | Páginas do sistema |
+| `/busca`, `/newsletter` (e subpáginas `/newsletter/confirmar`, `/newsletter/descadastrar`, `/newsletter/verifique-seu-email`), `/privacidade`, `/sobre`, `/catalogo-editorial` | Páginas do sistema |
 | `/rss.xml`, `/sitemap-index.xml`, `/llms.txt`, `/robots.txt`, `/build-info.json` | Descoberta e registro do build |
 | `/api/...` | API (técnica, em inglês: [contrato da API](api.md)) |
 
 - **Nomes reservados** (não podem ser slugs de páginas):
   - segmentos públicos das coleções;
-  - `api`, `assuntos`, `busca`, `newsletter`, `privacidade`, `catalogo-editorial`;
+  - `api`, `assuntos`, `busca`, `newsletter`, `privacidade`, `sobre`, `open-source`, `catalogo-editorial`;
   - nomes de arquivos de descoberta e `build-info.json`;
   - qualquer slug com formato de código de idioma (`^[a-z]{2}(-[a-z]{2,4})?$`), reservado para prefixos futuros.
 

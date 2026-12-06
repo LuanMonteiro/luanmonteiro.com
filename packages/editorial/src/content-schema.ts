@@ -18,7 +18,7 @@ const common = {
   draft: z.boolean().default(false),
   layout: z.enum(['editorial', 'technical', 'project', 'freeform']).optional(),
   subjects: z.array(z.string().trim().min(1)).optional(),
-  related: z.array(z.string().regex(/^(publications|projects|ventures|resources|pages)\/[a-z0-9]+(?:-[a-z0-9]+)*$/)).optional(),
+  related: z.array(z.string().regex(/^(publications|projects|ventures|pages)\/[a-z0-9]+(?:-[a-z0-9]+)*$/)).optional(),
   openSource: z.boolean().optional(),
   repository: z.url().optional(),
   license: z.string().trim().min(1).optional(),
@@ -42,11 +42,6 @@ export const projectSchema = z.strictObject({
 });
 
 export const ventureSchema = z.strictObject({ ...common, website: z.url().optional(), founded: z.union([z.string(), z.number()]).optional() });
-export const resourceSchema = z.strictObject({
-  ...common,
-  type: z.enum(['file', 'tool', 'reference', 'material']).default('material'),
-  file: z.string().optional(), url: z.url().optional(), rateable: z.boolean().default(true),
-});
 export const pageSchema = z.strictObject(common);
 
 export const homeSchema = z.strictObject({
@@ -57,5 +52,5 @@ export const navigationSchema = z.strictObject({
   about: z.array(z.strictObject({ ref: z.string(), label: z.string().optional() })).optional(),
 });
 
-export type EditorialCollection = 'publications' | 'projects' | 'ventures' | 'resources' | 'pages';
-export type EditorialData = z.infer<typeof publicationSchema | typeof projectSchema | typeof ventureSchema | typeof resourceSchema | typeof pageSchema>;
+export type EditorialCollection = 'publications' | 'projects' | 'ventures' | 'pages';
+export type EditorialData = z.infer<typeof publicationSchema | typeof projectSchema | typeof ventureSchema | typeof pageSchema>;

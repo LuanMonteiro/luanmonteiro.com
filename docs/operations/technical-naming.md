@@ -15,14 +15,14 @@ Os contratos consolidados e D26 e D27 são a fonte da verdade. A API implementa 
 
 `error.message` é diagnóstico técnico em inglês. A interface traduz `error.code` e não mostra `message`. Não há biblioteca de internacionalização e não há segundo idioma. O único catálogo de textos do leitor, na API, é `api/src/locales/pt-BR.ts`, escolhido por `DEFAULT_LOCALE` (`pt-BR`) em `packages/contract-api`. A lógica de domínio só monta URLs e cabeçalhos.
 
-URLs que permanecem: `/publicacoes/…`, `/projetos/…`, `/empreendimentos/…`, `/recursos/…`, `/paginas/…`, `/busca`, `/newsletter`, `/newsletter/confirmar`, `/newsletter/descadastrar`, `/newsletter/verifique-seu-email`, `/privacidade`, `/catalogo-editorial`, `/arquivos/…`, `/dados/…`.
+URLs que permanecem: `/publicacoes/…`, `/projetos/…`, `/empreendimentos/…`, `/paginas/…`, `/busca`, `/newsletter`, `/newsletter/confirmar`, `/newsletter/descadastrar`, `/newsletter/verifique-seu-email`, `/privacidade`, `/sobre`, `/catalogo-editorial`, `/arquivos/…`, `/dados/…`.
 
 Os documentos em `docs/planning/` continuam com os nomes de arquivo em português. São histórico. Só o diretório foi renomeado.
 
 ## O que a API já expõe
 
 - Endpoints, JSON, SQL, códigos de erro e `error.message` em inglês.
-- Chaves técnicas: `publications`, `projects`, `ventures`, `resources`, `pages`. Identificador `publications/otcc-001`.
+- Chaves técnicas: `publications`, `projects`, `ventures`, `pages`. Identificador `publications/otcc-001`. A coleção `resources` saiu do escopo (D33).
 - Páginas públicas da newsletter em português. O endpoint `POST /api/newsletter/unsubscribe` continua em inglês.
 - E-mails de confirmação e o rodapé de descadastro em pt-BR, fora da lógica de domínio.
 - Manifesto de sincronização: corpo de `PUT /api/internal/content`, gravado pelo build em `site/dist/rateable-content.json`.

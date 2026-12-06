@@ -116,6 +116,8 @@ describe("links and proxy", () => {
     expect(portOf("/api/newsletter/subscriptions")).toBe(8787);
     expect(upstreamPath("/publicacoes/?q=1")).toBe("/publicacoes?q=1");
     expect(upstreamPath("/publicacoes/otcc-001")).toBe("/publicacoes/otcc-001");
+    expect(upstreamPath("/recursos/")).toBe("/recursos/");
+    expect(upstreamPath("/publicacoes/serie/images/capa.svg")).toBe("/publicacoes/serie/images/capa.svg");
     expect(upstreamPath("/api/ratings/publications/otcc-001")).toBe("/api/ratings/publications/otcc-001");
   });
 
