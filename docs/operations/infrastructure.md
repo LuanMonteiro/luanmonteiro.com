@@ -38,10 +38,23 @@ Isso acompanha o contrato de conteúdo do lado do servidor: listagem `/{segmento
 - Limpeza diária `15 4 * * *` UTC chama `cleanup` no domínio.
 - Workflows em `.github/workflows/` só chamam scripts do projeto. Publicar em `main` define `PUBLISH_AUTHORIZED=1`, mas o script termina com sucesso e uma linha `BLOCKED` enquanto faltar token, conta ou o `database_id` real. Não chama `wrangler deploy` nesse caso.
 - Verificação local: `bun run check` (tipos, fronteiras, testes, migração D1 local, dry-run da API e do site).
+- Execução local: `bun run dev`. O detalhe está em [Execução local](#execução-local).
 
 Segredos, fora do repositório: `INTERNAL_TOKEN`, `RATE_LIMIT_SECRET`, `EMAIL_SECRET`, `AUTHOR_EMAIL`. No GitHub: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `API_INTERNAL_TOKEN`. Exemplo local sem valores reais: `api/.dev.vars.example`. O arquivo `.dev.vars` é ignorado.
 
 Origens locais de desenvolvimento entram em `ALLOWED_ORIGINS` no `.dev.vars`, não nas variáveis de produção.
+
+## Execução local
+
+`bun run dev` sobe o ambiente de quem mexe no código. O comando conserva os scripts `site:dev`, `api:dev`, `api:migrate:local` e `dev:proxy`.
+
+1. Confere a instalação, `site/astro.config.mjs`, `api/wrangler.jsonc`, a fonte editorial (`CONTENT_DIR`, padrão `content/`) e `api/.dev.vars`.
+2. Aplica as migrações do D1 pelo script `api:migrate:local`, somente com `--local`. Migração já registrada permanece aplicada. Se o script deixar de ser local, a preparação é recusada.
+3. Inicia o Astro em `127.0.0.1:8786`, o Wrangler local em `127.0.0.1:8787` e o proxy em `127.0.0.1:8080`.
+
+O ensaio de mesma origem fica em `http://127.0.0.1:8080`. Os logs levam o prefixo do serviço (`site`, `api`, `proxy`, `d1`). Quando os três respondem, o comando informa que o ambiente está disponível. Ctrl+C encerra os três processos e os filhos. Dependência ausente, configuração ausente, falha de subida ou porta ocupada interrompe o comando com a causa.
+
+A prévia editorial continua no `astro dev`. Markdown, imagens e rascunhos da fonte atualizam nessa prévia. Quem mexe no código clona a fonte em `content/` e copia `api/.dev.vars.example` para `api/.dev.vars`.
 
 ## Publicação
 

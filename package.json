@@ -20,6 +20,7 @@
     "site:publish": "bun scripts/site/publish.ts",
     "site:sync": "bun scripts/site/sync-content.ts",
     "newsletter:send": "bun scripts/newsletter/send.ts",
+    "dev": "bun scripts/dev/serve.ts",
     "dev:proxy": "bun scripts/dev/proxy.ts"
   },
   "devDependencies": {

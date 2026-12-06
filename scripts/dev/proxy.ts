@@ -3,7 +3,8 @@ import { request as forward, createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import publicRoutes from "../../site/src/data/public-routes.json" with { type: "json" };
 
-const PORTS = { api: 8787, site: 8786 } as const;
+export const LOCAL_PORTS = { api: 8787, site: 8786, proxy: 8080 } as const;
+const PORTS = LOCAL_PORTS;
 const collectionPaths = new Set(
   Object.values(publicRoutes[DEFAULT_LOCALE].collections)
     .filter(Boolean)
@@ -52,8 +53,17 @@ function forwardRequest(req: IncomingMessage, res: ServerResponse): void {
 }
 
 if (import.meta.main) {
-  const port = 8080;
-  createServer(forwardRequest).listen(port, "127.0.0.1", () => {
+  const port = LOCAL_PORTS.proxy;
+  const server = createServer(forwardRequest);
+  server.on("error", (error: NodeJS.ErrnoException) => {
+    if (error.code === "EADDRINUSE") {
+      console.error(`Port ${port} is already in use (proxy). Stop the process listening on 127.0.0.1:${port}.`);
+    } else {
+      console.error(error.message);
+    }
+    process.exit(1);
+  });
+  server.listen(port, "127.0.0.1", () => {
     console.log(`Local proxy at http://127.0.0.1:${port} (site ${PORTS.site}, api ${PORTS.api}).`);
   });
 }

@@ -48,4 +48,4 @@ O retrato abaixo registrava o que `dev/frontend` ainda precisava conciliar. A in
 7. `site/package.json` nesta integração só tem os scripts do Wrangler. Em `dev/frontend` os scripts são os do Astro (`dev`, `build`, `preview`) e o pacote depende de Zod 3, enquanto `packages/contract-api` depende de Zod 4. A integração precisa manter os dois conjuntos de scripts, `site/wrangler.jsonc` e o Worker do site sem script (D25). O Zod de cada pacote fica no próprio pacote.
 8. Os `href` atuais levam barra final (`/publicacoes/otcc-001/`). O servidor está em `auto-trailing-slash` e `404-page`. P08 continua aberta até `canonical`, sitemap e build usarem a mesma forma. Listagem `/{segmento}/` em `index.html`; conteúdo `/{segmento}/{slug}` em `{slug}.html`.
 
-O ensaio de mesma origem no desenvolvimento é `bun run dev:proxy` em `http://127.0.0.1:8080`. A API local fica em `127.0.0.1:8787` e o site em `127.0.0.1:8786`.
+O ensaio de mesma origem no desenvolvimento é `bun run dev` em `http://127.0.0.1:8080`. O comando sobe o site em `127.0.0.1:8786`, a API em `127.0.0.1:8787` e o proxy. `bun run dev:proxy` continua disponível para iniciar somente o proxy.
