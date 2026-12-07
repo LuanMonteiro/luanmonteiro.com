@@ -45,6 +45,31 @@ export function upstreamPath(path: string): string {
   return `${pathname.slice(0, -1)}${queryAt < 0 ? "" : path.slice(queryAt)}`;
 }
 
+const SENSITIVE_QUERY = /(?:^|_)(?:token|secret|password|passwd|credential|cookie|authorization|auth|email|code|api_key)$/;
+
+export function accessPath(path: string): string {
+  const cleaned = path.replaceAll(/[\r\n]/g, "");
+  const queryAt = cleaned.indexOf("?");
+  const pathname = queryAt < 0 ? cleaned : cleaned.slice(0, queryAt);
+  const safePath = pathname || "/";
+  if (queryAt < 0) return safePath;
+  const kept: string[] = [];
+  for (const [name, value] of new URLSearchParams(cleaned.slice(queryAt + 1))) {
+    const normalized = name.toLowerCase().replaceAll("-", "_");
+    if (SENSITIVE_QUERY.test(normalized) || value.includes("@")) continue;
+    kept.push(`${name}=${value}`);
+  }
+  return kept.length === 0 ? safePath : `${safePath}?${kept.join("&")}`;
+}
+
+export function formatAccessArrival(method: string, path: string): string {
+  return `→ ${method} ${accessPath(path)}`;
+}
+
+export function formatAccessResult(method: string, path: string, outcome: string, elapsedMs: number): string {
+  return `← ${method} ${accessPath(path)} ${outcome} ${Math.max(0, Math.round(elapsedMs))}ms`;
+}
+
 type SocketMessage = string | Uint8Array;
 
 interface Tunnel {
@@ -115,7 +140,48 @@ function relay(ws: ServerWebSocket<Tunnel>): void {
   remote.addEventListener("error", finish);
 }
 
-export function startDevProxy(endpoints: ProxyEndpoints = LOCAL_PORTS): { port: number; stop: () => void } {
+function isTimeout(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "name" in error && error.name === "TimeoutError";
+}
+
+function observeBody(
+  body: ReadableStream<Uint8Array> | null,
+  signal: AbortSignal,
+  onEnd: () => void,
+  onStop: (outcome: "cancelled" | "failed") => void,
+): ReadableStream<Uint8Array> | null {
+  if (!body) {
+    onEnd();
+    return null;
+  }
+  const reader = body.getReader();
+  const stop = (outcome: "cancelled" | "failed") => onStop(signal.aborted ? "cancelled" : outcome);
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        const chunk = await reader.read();
+        if (chunk.done) {
+          onEnd();
+          controller.close();
+          return;
+        }
+        controller.enqueue(chunk.value);
+      } catch {
+        stop("failed");
+        controller.close();
+      }
+    },
+    cancel() {
+      stop("cancelled");
+      void reader.cancel().catch(() => undefined);
+    },
+  });
+}
+
+export function startDevProxy(
+  endpoints: ProxyEndpoints = LOCAL_PORTS,
+  log: (line: string) => void = (line) => console.log(line),
+): { port: number; stop: () => void } {
   // node:http on Bun 1.3 accepts an Upgrade and then discards the 101 response.
   // Firefox keeps that handshake open, and six of them block every later request.
   const server = Bun.serve<Tunnel>({
@@ -124,8 +190,18 @@ export function startDevProxy(endpoints: ProxyEndpoints = LOCAL_PORTS): { port: 
     idleTimeout: 0,
     async fetch(request, proxy) {
       const url = new URL(request.url);
-      const target = upstreamPath(`${url.pathname}${url.search}`);
+      const requested = `${url.pathname}${url.search}`;
+      const target = upstreamPath(requested);
       const upstreamPort = portOf(target, endpoints);
+      const started = performance.now();
+      let settled = false;
+      const finish = (outcome: string) => {
+        if (settled) return;
+        settled = true;
+        log(formatAccessResult(request.method, requested, outcome, performance.now() - started));
+      };
+      // Arrival is recorded before forwarding. A line with no result is a request that reached the proxy and did not finish.
+      log(formatAccessArrival(request.method, requested));
       if (request.headers.get("upgrade")?.toLowerCase() === "websocket") {
         const protocols = (request.headers.get("sec-websocket-protocol") ?? "")
           .split(",")
@@ -134,6 +210,7 @@ export function startDevProxy(endpoints: ProxyEndpoints = LOCAL_PORTS): { port: 
         const upgraded = proxy.upgrade(request, {
           data: { upstreamPort, target, protocols, pending: [], closed: false },
         });
+        finish(upgraded ? "101" : "failed");
         if (!upgraded) return new Response("Upgrade failed.", { status: 502, headers: { "cache-control": "no-store" } });
         return undefined;
       }
@@ -143,13 +220,23 @@ export function startDevProxy(endpoints: ProxyEndpoints = LOCAL_PORTS): { port: 
           headers: copyHeaders(request.headers, `127.0.0.1:${upstreamPort}`),
           body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
           redirect: "manual",
+          signal: request.signal,
         });
-        return new Response(response.body, {
+        const body = observeBody(
+          response.body,
+          request.signal,
+          () => finish(String(response.status)),
+          (outcome) => finish(outcome),
+        );
+        return new Response(body, {
           status: response.status,
           statusText: response.statusText,
           headers: copyHeaders(response.headers),
         });
-      } catch {
+      } catch (error) {
+        if (request.signal.aborted) finish("cancelled");
+        else if (isTimeout(error)) finish("timeout");
+        else finish("failed");
         return unavailable();
       }
     },
